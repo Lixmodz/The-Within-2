@@ -1,6 +1,11 @@
 package com.winlator.cmod;
 
 import android.graphics.Color;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.widget.ImageView;
+import java.io.InputStream;
+import java.io.IOException;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -39,6 +44,14 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
+        ImageView editorBackground = new ImageView(this);
+        editorBackground.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        try (InputStream backgroundStream = getAssets().open("app_image/controls/editor_background.png")) {
+            editorBackground.setImageDrawable(new BitmapDrawable(getResources(), BitmapFactory.decodeStream(backgroundStream)));
+        } catch (IOException ignored) {
+            // A black background is kept until the user adds editor_background.png.
+        }
+        root.addView(editorBackground, new FrameLayout.LayoutParams(-1, -1));
         controlsView = new InputControlsView(this);
         controlsView.setEditMode(true);
         controlsView.setOverlayOpacity(1.0f);
@@ -68,15 +81,15 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         Button smaller = makeButton("−");
         Button larger = makeButton("+");
         Button save = makeButton("GUARDAR");
-        bar.addView(smaller, new LinearLayout.LayoutParams(dp(32), dp(32)));
-        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(32), dp(32));
+        bar.addView(smaller, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(28), dp(28));
         largerLp.leftMargin = dp(6);
         bar.addView(larger, largerLp);
-        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(68), dp(32));
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(60), dp(28));
         saveLp.leftMargin = dp(8);
         bar.addView(save, saveLp);
 
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(286), dp(44), Gravity.BOTTOM | Gravity.LEFT);
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(238), dp(40), Gravity.BOTTOM | Gravity.LEFT);
         barLp.leftMargin = dp(14);
         barLp.bottomMargin = dp(14);
         root.addView(bar, barLp);
@@ -117,6 +130,17 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         controlsView.setOnEditSelectionChangedListener(this::refreshSelection);
         controlsView.post(() -> {
             profile.loadElements(controlsView);
+            // Keep the four face buttons circular in the TEW2 touch layout.
+            for (com.winlator.cmod.inputcontrols.ControlElement element : profile.getElements()) {
+                com.winlator.cmod.inputcontrols.Binding binding = element.getBindingAt(0);
+                if (binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_A ||
+                    binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_B ||
+                    binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_X ||
+                    binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_Y) {
+                    element.setShape(com.winlator.cmod.inputcontrols.ControlElement.Shape.CIRCLE);
+                }
+            }
+            profile.save();
             controlsView.setProfile(profile);
             controlsView.setShowTouchscreenControls(true);
             controlsView.invalidate();
