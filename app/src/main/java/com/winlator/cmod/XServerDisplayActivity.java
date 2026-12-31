@@ -622,9 +622,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         .getString("tew2_beta_renderer", "x1"));
         if (shortcut != null) {
             shortcut.setUseDisplayX(tew2UseDisplayX);
+            if (!tew2UseDisplayX) shortcut.setRendererNative(false);
             shortcut.saveData();
         } else if (container != null) {
             container.setUseDisplayX(tew2UseDisplayX);
+            if (!tew2UseDisplayX) container.setRendererNative(false);
             container.saveData();
         }
         boolean useDisplayX = isDisplayXEnabled();
