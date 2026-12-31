@@ -12,7 +12,7 @@
         android:layout_marginTop="2dp"
         android:layout_marginLeft="10dp"
         android:gravity="center_vertical"
-        android:background="#33000000">
+        android:background="@drawable/tew2_fps_round_bg">
 
         <TextView
             android:layout_width="wrap_content"
