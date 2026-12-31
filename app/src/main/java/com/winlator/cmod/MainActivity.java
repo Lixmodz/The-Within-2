@@ -373,9 +373,20 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
 
         if (!hasPostNotificationPermission) {
-            createNotificationChannel();
-            String[] permissions = new String[]{Manifest.permission.POST_NOTIFICATIONS};
-            ActivityCompat.requestPermissions(this, permissions, PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE);
+            if (!sharedPreferences.getBoolean("tew2_notification_prompt_shown", false)) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Activar notificaciones")
+                        .setMessage("Permite las notificaciones para mostrar el progreso de preparación.")
+                        .setPositiveButton("Aceptar", (dialog, which) -> {
+                            sharedPreferences.edit().putBoolean("tew2_notification_prompt_shown", true).apply();
+                            createNotificationChannel();
+                            ActivityCompat.requestPermissions(this,
+                                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                                    PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE);
+                        })
+                        .setCancelable(false)
+                        .show();
+            }
         }
 
         if (!hasManageStoragePermission) {
