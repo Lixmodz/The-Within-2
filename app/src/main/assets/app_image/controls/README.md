@@ -1,20 +1,20 @@
-# Recursos PNG del editor táctil de The Evil Within 2
+# Recursos del editor táctil de The Evil Within 2
 
-Sube aquí los PNG individuales. El fondo del editor se carga automáticamente desde:
+Coloca aquí los PNG del editor. El fondo se carga automáticamente desde:
 
-- `editor_background.png` — fondo de pantalla del editor (se escala para cubrir el área).
+- `fondo_editor.jpg` — fondo del editor de controles.
 
-Iconos de controles (PNG sin letras A/B/X/Y; el botón ya será circular):
+Iconos de acciones (el editor los carga directamente desde esta carpeta y los muestra sin letras A/B/X/Y añadidas):
 
-- `icon_map.png` — mapa / botón SELECT.
-- `icon_flashlight.png` — linterna / botón B.
-- `icon_crouch.png` — agacharse.
-- `icon_interact.png` — interactuar y recoger / botón A.
-- `icon_melee.png` — golpe cuerpo a cuerpo.
-- `icon_reload.png` — recargar / botón X.
-- `icon_heal.png` — curar / comunicador / botón Y.
-- `icon_shoot.png` — disparar.
-- `icon_revolver_reload.png` — recarga del revólver.
-- `icon_flashlight_hand.png` — acción de linterna / mano.
+- `agarrar.png` — interactuar / recoger (A).
+- `linterna.png` — linterna (B).
+- `recargar.png` — recargar (X).
+- `curar.png` — curar / comunicador (Y).
+- `apuntar.png` — apuntar (LT / L2).
+- `disparar.png` — disparar (RT / R2).
+- `pegar.png` — golpe cuerpo a cuerpo (RB / R1).
+- `agacharse.png` — acción de cubrirse/agacharse.
+- `correr.png` — correr.
+- `mapa.png` — mapa / acceso rápido.
 
-Importante: cada dibujo debe estar en su propio archivo PNG, sin el círculo con la letra impresa. No subas la cuadrícula/collage completo.
+No es necesario importar estos iconos manualmente. Se usan como arte de los botones circulares; las asignaciones de entrada originales se conservan.
