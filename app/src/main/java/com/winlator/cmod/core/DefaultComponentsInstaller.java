@@ -52,7 +52,7 @@ public final class DefaultComponentsInstaller {
         android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         WORKER.execute(() -> {
             try {
-                ensureProton(app);
+                ensureProton(app, listener, main);
                 if (listener != null) main.post(() -> listener.onProgress(68));
                 ContentsManager manager = new ContentsManager(app);
                 String catalog = Downloader.downloadString(PROFILES_URL);
@@ -76,7 +76,7 @@ public final class DefaultComponentsInstaller {
         });
     }
 
-    private static void ensureProton(Context context) {
+    private static void ensureProton(Context context, ProgressListener listener, android.os.Handler main) {
         String identifier = ProtonPackageManager.DEFAULT_IDENTIFIER;
         if (ProtonPackageManager.isInstalled(context, identifier)) return;
         ProtonPackageManager.PackageInfo info = ProtonPackageManager.getPackage(identifier);
@@ -86,7 +86,9 @@ public final class DefaultComponentsInstaller {
         }
         File archive = new File(context.getCacheDir(), info.fileName + ".download");
         try {
-            if (!ProtonPackageManager.downloadPackage(info, archive, null)) {
+            if (!ProtonPackageManager.downloadPackage(info, archive, value -> {
+                if (listener != null) main.post(() -> listener.onProgress(60 + Math.max(0, Math.min(100, value)) * 8 / 100));
+            })) {
                 Log.e(TAG, "Proton download or checksum verification failed");
                 return;
             }
