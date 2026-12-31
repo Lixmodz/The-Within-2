@@ -64,9 +64,9 @@ public class FrameRating extends FrameLayout implements Runnable {
         tvFPS = view.findViewById(R.id.TVFPS);
         defaultFpsColor = tvFPS.getCurrentTextColor();
         tvRenderer = view.findViewById(R.id.TVRenderer);
-        tvRenderer.setText("Vulkan");
+        if (tvRenderer != null) tvRenderer.setText("Vulkan");
         tvGPU = view.findViewById(R.id.TVGPU);
-        tvGPU.setText(GPUInformation.getRenderer(graphicsDriverConfig.get("version").toString(), context));
+        if (tvGPU != null) tvGPU.setText(GPUInformation.getRenderer(graphicsDriverConfig.get("version").toString(), context));
         tvRAM = view.findViewById(R.id.TVRAM);
         totalRAM = getTotalRAM();
         this.graphicsDriverConfig = graphicsDriverConfig;
@@ -104,11 +104,11 @@ public class FrameRating extends FrameLayout implements Runnable {
 
     public void setRenderer(String renderer) {
         lastKnownRenderer = renderer;
-        tvRenderer.setText(renderer);
+        if (tvRenderer != null) tvRenderer.setText(renderer);
     }
 
     public void setGpuName (String gpuName) {
-        tvGPU.setText(gpuName);
+        if (tvGPU != null) tvGPU.setText(gpuName);
     }
 
     public void reset() {
@@ -117,8 +117,8 @@ public class FrameRating extends FrameLayout implements Runnable {
         lastGeneratedFrames = 0;
         frameGenerationActive = false;
         tvFPS.setTextColor(defaultFpsColor);
-        tvRenderer.setText(lastKnownRenderer != null ? lastKnownRenderer : "Vulkan");
-        tvGPU.setText(GPUInformation.getRenderer(graphicsDriverConfig.get("version").toString(), context));
+        if (tvRenderer != null) tvRenderer.setText(lastKnownRenderer != null ? lastKnownRenderer : "Vulkan");
+        if (tvGPU != null) tvGPU.setText(GPUInformation.getRenderer(graphicsDriverConfig.get("version").toString(), context));
     }
 
     public boolean hasSavedPref() {
@@ -178,7 +178,7 @@ public class FrameRating extends FrameLayout implements Runnable {
                 android.graphics.Color.rgb(176, 255, 176)), base.length(), text.length(),
                 android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         tvFPS.setText(text);
-        tvRAM.setText(getAvailableRAM() + " GB Used / " + totalRAM + " Total");
+        if (tvRAM != null) tvRAM.setText(getAvailableRAM() + " GB Used / " + totalRAM + " Total");
     }
 
     public void updateNativeFrames(long frames, long elapsedMs) {
