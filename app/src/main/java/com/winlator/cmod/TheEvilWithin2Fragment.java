@@ -202,9 +202,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
     private void ensureContainer(java.util.function.Consumer<Container> callback) {
         ContainerManager manager = new ContainerManager(requireContext());
         ArrayList<Container> existing = manager.getContainers();
-        if (!existing.isEmpty()) {
-            callback.accept(existing.get(0));
-            return;
+        for (Container candidate : existing) {
+            if ("The Evil Within 2".equalsIgnoreCase(candidate.getName())) {
+                callback.accept(candidate);
+                return;
+            }
         }
         try {
             ContentsManager contents = new ContentsManager(requireContext());
