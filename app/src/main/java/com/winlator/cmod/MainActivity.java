@@ -294,23 +294,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private boolean preparationStarted;
 
     private void prepareAfterNotificationPrompt() {
-        if (Build.VERSION.SDK_INT >= 33
-                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-                && !sharedPreferences.getBoolean("tew2_notification_prompt_shown", false)) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Activar notificaciones")
-                    .setPositiveButton("Aceptar", (dialog, which) -> {
-                        sharedPreferences.edit().putBoolean("tew2_notification_prompt_shown", true).apply();
-                        createNotificationChannel();
-                        ActivityCompat.requestPermissions(this,
-                                new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                                PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE);
-                    })
-                    .setCancelable(false)
-                    .show();
-            return;
-        }
+        // TEW2 edition: start preparation without requesting notification permission.
         startPreparationOnce();
     }
 
@@ -340,11 +324,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         Runnable finish = () -> {
             if (!isFinishing() && progressDialog.isShowing()) progressDialog.dismiss();
             requestAppPermissions();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
-                    == PackageManager.PERMISSION_GRANTED) {
-                startForegroundService(notificationService);
-            }
+            // Do not start the persistent Winlator foreground notification service.
         };
 
         com.winlator.cmod.xenvironment.ImageFs imageFs =
