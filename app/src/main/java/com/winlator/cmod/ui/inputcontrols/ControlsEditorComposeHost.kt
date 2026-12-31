@@ -247,20 +247,30 @@ private fun Editor(
 private fun BoxScope.EditorPanel(title: String, onDismiss: () -> Unit, alignment: Alignment = Alignment.CenterEnd, content: @Composable () -> Unit) {
     val configuration = LocalConfiguration.current
     val landscape = configuration.screenWidthDp > configuration.screenHeightDp
-    val panelWidth = if (landscape) minOf(330f, configuration.screenWidthDp * 0.44f).dp
-        else (configuration.screenWidthDp - 24).dp
+    var panelOffsetX by remember(title) { mutableStateOf(0f) }
+    var panelOffsetY by remember(title) { mutableStateOf(0f) }
+    val panelWidth = if (landscape) minOf(250f, configuration.screenWidthDp * 0.34f).dp
+        else minOf(280, configuration.screenWidthDp - 36).dp
     Surface(
-        modifier = Modifier.align(alignment).padding(12.dp).width(panelWidth)
-            .heightIn(max = (configuration.screenHeightDp - 24).dp),
+        modifier = Modifier.align(alignment).offset { IntOffset(panelOffsetX.roundToInt(), panelOffsetY.roundToInt()) }
+            .padding(8.dp).width(panelWidth)
+            .heightIn(max = (configuration.screenHeightDp * 0.68f).dp),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 6.dp,
         shadowElevation = 8.dp
     ) {
         Column {
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            Row(Modifier.fillMaxWidth().pointerInput(title) {
+                detectDragGestures { change, delta ->
+                    change.consume()
+                    panelOffsetX += delta.x
+                    panelOffsetY += delta.y
+                }
+            }.padding(start = 10.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Icon(Icons.Outlined.DragIndicator, uiStr(R.string.ui_move_toolbar), Modifier.size(20.dp))
+                Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(start = 6.dp))
                 OutlinedButton(onClick = onDismiss) { Text(uiStr(R.string.save)) }
             }
             Column(
