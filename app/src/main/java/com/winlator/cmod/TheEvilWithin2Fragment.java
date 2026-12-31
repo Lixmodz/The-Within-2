@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.view.Gravity;
+import android.widget.FrameLayout;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -50,6 +51,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
     private static final String[] EXE_NAMES = {"TEW2.exe", "EvilWithin2.exe"};
     private ActivityResultLauncher<Uri> folderPicker;
     private TextView status;
+    private ImageView gameArtwork;
     private Button play;
     private File gameExe;
 
@@ -67,6 +69,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             File exe = findGameExe(folder);
             if (exe == null) {
                 gameExe = null;
+                if (gameArtwork != null) gameArtwork.setVisibility(View.GONE);
                 play.setEnabled(false);
                 showStatus("No se encontró TEW2.exe. Selecciona la carpeta correcta de The Evil Within 2.");
                 return;
@@ -111,46 +114,95 @@ public final class TheEvilWithin2Fragment extends Fragment {
 
     @NonNull @Override public View onCreateView(@NonNull android.view.LayoutInflater inflater,
             @Nullable ViewGroup parent, @Nullable Bundle state) {
-        LinearLayout root = new LinearLayout(requireContext());
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setPadding(dp(24), dp(30), dp(24), dp(24));
+        FrameLayout root = new FrameLayout(requireContext());
         root.setBackgroundColor(0xFF000000);
+
+        ImageView background = new ImageView(requireContext());
+        background.setImageDrawable(loadArtwork("ft_fondo.jpg"));
+        background.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        root.addView(background, new FrameLayout.LayoutParams(-1, -1));
+
+        View shade = new View(requireContext());
+        shade.setBackgroundColor(0x33000000);
+        root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout content = new LinearLayout(requireContext());
+        content.setOrientation(LinearLayout.HORIZONTAL);
+        content.setPadding(dp(28), dp(22), dp(28), dp(22));
+        FrameLayout.LayoutParams contentLp = new FrameLayout.LayoutParams(-1, -1);
+        root.addView(content, contentLp);
+
+        LinearLayout left = new LinearLayout(requireContext());
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams leftLp = new LinearLayout.LayoutParams(0, -1, 0.47f);
+        leftLp.rightMargin = dp(20);
+        content.addView(left, leftLp);
 
         ImageView title = new ImageView(requireContext());
         title.setImageDrawable(loadArtwork("tew2_title.png"));
         title.setScaleType(ImageView.ScaleType.FIT_CENTER);
         title.setContentDescription("THE EVIL WITHIN 2");
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(200)));
+        left.addView(title, new LinearLayout.LayoutParams(-1, 0, 0.68f));
+
+        LinearLayout detected = new LinearLayout(requireContext());
+        detected.setOrientation(LinearLayout.VERTICAL);
+        detected.setGravity(Gravity.CENTER);
+        detected.setPadding(dp(10), dp(8), dp(10), dp(4));
+        left.addView(detected, new LinearLayout.LayoutParams(-1, 0, 0.32f));
 
         status = new TextView(requireContext());
         status.setText("Selecciona la carpeta donde está instalado The Evil Within 2.");
-        status.setTextColor(0xFFE0E0E0);
+        status.setTextColor(0xFFF0F0F0);
         status.setTextSize(14);
         status.setGravity(Gravity.CENTER);
-        status.setPadding(dp(16), dp(24), dp(16), dp(24));
-        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, 0, 1);
-        root.addView(status, statusParams);
+        detected.addView(status, new LinearLayout.LayoutParams(-1, -2));
+
+        gameArtwork = new ImageView(requireContext());
+        gameArtwork.setImageDrawable(loadArtwork("the_evil_within_2.png"));
+        gameArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        gameArtwork.setVisibility(View.GONE);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(58), dp(58));
+        iconLp.topMargin = dp(8);
+        detected.addView(gameArtwork, iconLp);
+
+        LinearLayout right = new LinearLayout(requireContext());
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setGravity(Gravity.CENTER);
+        content.addView(right, new LinearLayout.LayoutParams(0, -1, 0.53f));
+
+        View topSpace = new View(requireContext());
+        right.addView(topSpace, new LinearLayout.LayoutParams(-1, 0, 0.12f));
 
         Button select = makeArtworkButton("SELECCIONAR CARPETA", "btn_seleccionar.png");
         select.setOnClickListener(v -> folderPicker.launch(null));
-        root.addView(select, buttonParams());
+        LinearLayout.LayoutParams selectLp = new LinearLayout.LayoutParams(-1, 0, 0.28f);
+        selectLp.bottomMargin = dp(12);
+        right.addView(select, selectLp);
 
         play = makeArtworkButton("JUGAR", "btn_jugar.png");
         play.setEnabled(false);
         play.setOnClickListener(v -> launchGame());
-        LinearLayout.LayoutParams playParams = buttonParams();
-        playParams.topMargin = dp(12);
-        root.addView(play, playParams);
+        LinearLayout.LayoutParams playLp = new LinearLayout.LayoutParams(-1, 0, 0.28f);
+        playLp.bottomMargin = dp(12);
+        right.addView(play, playLp);
 
         Button settings = makeArtworkButton("CONFIGURACIÓN", "btn_configuracion.png");
         settings.setOnClickListener(v -> openDriverSettings(v));
-        LinearLayout.LayoutParams settingsParams = buttonParams();
-        settingsParams.topMargin = dp(12);
-        root.addView(settings, settingsParams);
+        right.addView(settings, new LinearLayout.LayoutParams(-1, 0, 0.28f));
+
+        android.widget.ImageButton gear = new android.widget.ImageButton(requireContext());
+        gear.setImageResource(android.R.drawable.ic_menu_manage);
+        gear.setColorFilter(0xFFE8E8E8);
+        gear.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        gear.setContentDescription("Configuración");
+        FrameLayout.LayoutParams gearLp = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.RIGHT);
+        gearLp.topMargin = dp(6);
+        gearLp.rightMargin = dp(8);
+        root.addView(gear, gearLp);
+        gear.setOnClickListener(v -> openDriverSettings(v));
 
         restoreGameSelection();
-        // Create the dedicated container silently in the background; it is never shown as a separate screen.
         root.post(() -> ensureContainer(container -> {
             if (container != null) applyFixedComponents(container);
         }));
