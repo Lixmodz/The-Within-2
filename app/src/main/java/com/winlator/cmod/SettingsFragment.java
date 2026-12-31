@@ -32,6 +32,7 @@ import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -48,6 +49,10 @@ import com.winlator.cmod.box64.Box64Preset;
 import com.winlator.cmod.box64.Box64PresetManager;
 import com.winlator.cmod.contentdialog.ContentDialog;
 import com.winlator.cmod.contents.ContentsManager;
+import com.winlator.cmod.contents.AdrenotoolsManager;
+import com.winlator.cmod.container.Container;
+import com.winlator.cmod.container.ContainerManager;
+import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.ArrayUtils;
 import com.winlator.cmod.core.Callback;
@@ -180,9 +185,48 @@ public class SettingsFragment extends Fragment {
             panel.addView(boosterButton, boosterParams);
 
             driverButton.setOnClickListener(v -> {
-                Intent intent = new Intent(requireContext(), OnboardingActivity.class);
-                intent.putExtra(OnboardingActivity.EXTRA_COMPONENT_MANAGER, true);
-                startActivity(intent);
+                Context appContext = requireContext();
+                AdrenotoolsManager driverManager = new AdrenotoolsManager(appContext);
+                ArrayList<String> driverIds = driverManager.enumerateRendererDrivers();
+                ArrayList<String> labels = new ArrayList<>();
+                labels.add("System");
+                for (String id : driverIds) {
+                    if (!"System".equalsIgnoreCase(id) && !labels.contains(id)) {
+                        String name = driverManager.getDriverName(id);
+                        String version = driverManager.getDriverVersion(id);
+                        String label = name.isEmpty() ? id : name + (version.isEmpty() ? "" : " (" + version + ")");
+                        labels.add(label);
+                    }
+                }
+                String[] displayNames = labels.toArray(new String[0]);
+                String currentId = com.winlator.cmod.core.DefaultComponentsInstaller
+                        .getInstalledTurnipDriverId(appContext);
+                int selectedIndex = 0;
+                for (int i = 1; i < labels.size(); i++) {
+                    if (displayNames[i].contains(currentId) || driverIds.get(i - 1).equals(currentId)) {
+                        selectedIndex = i;
+                        break;
+                    }
+                }
+                final int[] selected = {selectedIndex};
+                new AlertDialog.Builder(requireContext())
+                        .setTitle("Driver")
+                        .setSingleChoiceItems(displayNames, selectedIndex, (dialog, which) -> selected[0] = which)
+                        .setPositiveButton("Aplicar", (dialog, which) -> {
+                            String driverId = selected[0] == 0 ? "system" : driverIds.get(selected[0] - 1);
+                            ContainerManager manager = new ContainerManager(requireContext());
+                            for (Container item : manager.getContainers()) {
+                                item.setRendererDriverId(driverId);
+                                item.saveData();
+                            }
+                            for (Shortcut item : manager.loadShortcuts()) {
+                                item.setRendererDriverId(driverId);
+                                item.saveData();
+                            }
+                            Toast.makeText(requireContext(), "Driver aplicado. Reinicia el juego para usarlo.", Toast.LENGTH_LONG).show();
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show();
             });
             boosterButton.setOnClickListener(v -> {
                 String[] modes = new String[]{"Medio", "Performance"};
