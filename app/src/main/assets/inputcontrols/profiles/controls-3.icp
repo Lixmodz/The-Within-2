@@ -1,6 +1,6 @@
 {
   "id": 3,
-  "name": "Virtual Gamepad",
+  "name": "The Evil Within 2 Controls",
   "cursorSpeed": 1,
   "elements": [
     {
@@ -45,7 +45,7 @@
         "NONE"
       ],
       "scale": 0.92,
-      "x": 0.875,
+      "x": 0.895,
       "y": 0.6,
       "toggleSwitch": false,
       "text": "",
@@ -93,7 +93,7 @@
         "NONE"
       ],
       "scale": 1.15,
-      "x": 0.89,
+      "x": 0.895,
       "y": 0.155,
       "toggleSwitch": false,
       "text": "",
@@ -109,8 +109,8 @@
         "NONE"
       ],
       "scale": 1.15,
-      "x": 0.89,
-      "y": 0.31,
+      "x": 0.895,
+      "y": 0.315,
       "toggleSwitch": false,
       "text": "",
       "iconId": 12
@@ -125,8 +125,8 @@
         "NONE"
       ],
       "scale": 1.15,
-      "x": 0.1,
-      "y": 0.31,
+      "x": 0.105,
+      "y": 0.315,
       "toggleSwitch": false,
       "text": "",
       "iconId": 28
@@ -141,7 +141,7 @@
         "NONE"
       ],
       "scale": 1.15,
-      "x": 0.1,
+      "x": 0.105,
       "y": 0.155,
       "toggleSwitch": false,
       "text": "",
