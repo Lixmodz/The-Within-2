@@ -313,7 +313,8 @@ public abstract class FileUtils {
         if (path == null) return "";
         path = StringUtils.removeEndSlash(path);
         int index = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
-        return path.substring(0, index);
+        // A bare filename has no parent separator; never pass -1 to substring().
+        return index >= 0 ? path.substring(0, index) : "";
     }
 
     public static void chmod(File file, int mode) {
