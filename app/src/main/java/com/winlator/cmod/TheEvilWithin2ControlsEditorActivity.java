@@ -55,7 +55,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         controlsView = new InputControlsView(this);
         controlsView.setEditMode(true);
         controlsView.setOverlayOpacity(1.0f);
-        controlsView.setTranslucentEditBackground(true);
+        controlsView.setTranslucentEditBackground(false);
         root.addView(controlsView, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout bar = new LinearLayout(this);
