@@ -1474,10 +1474,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
         if (wineRequestHandler != null)
             wineRequestHandler.start();
 
-        boolean userPerfBoost = shortcut != null
-                ? shortcut.getPerformanceBoost()
-                : (container == null || container.getPerformanceBoost());
-        boolean enablePerfBoost = !isDisplayXEnabled() && userPerfBoost;
+        // TEW2 exposes only the two Ludashi-style booster profiles.
+        // "Medio" keeps the normal runtime; "Performance" enables the ADPF booster.
+        boolean enablePerfBoost = !isDisplayXEnabled()
+                && "performance".equals(
+                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                                .getString("tew2_performance_preset", "intermediate"));
         final int dxvkFpsLimit;
         {
             int parsed = 0;
