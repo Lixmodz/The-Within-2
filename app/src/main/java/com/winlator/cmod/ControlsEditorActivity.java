@@ -82,9 +82,7 @@ public class ControlsEditorActivity extends AppCompatActivity {
             finish();
             return;
         }
-        // Load the element list before the first edit/save. Otherwise ControlsProfile.save()
-        // preserves the old on-disk array while elementsLoaded is false, losing the first edit.
-        profile.loadElements(inputControlsView);
+        // Load normalized coordinates only after the editor view has real dimensions.
         inputControlsView.setProfile(profile);
         editorView = com.winlator.cmod.ui.inputcontrols.ControlsEditorComposeHost.create(
                 this, profile, inputControlsView, (element, overrideId) -> {
@@ -96,6 +94,12 @@ public class ControlsEditorActivity extends AppCompatActivity {
                     startActivityForResult(intent, PICK_ICON_REQUEST);
                 });
         setContentView(editorView);
+        inputControlsView.post(() -> {
+            if (isFinishing() || profile == null) return;
+            profile.loadElements(inputControlsView);
+            inputControlsView.setProfile(profile);
+            inputControlsView.invalidate();
+        });
     }
 
     @Override
