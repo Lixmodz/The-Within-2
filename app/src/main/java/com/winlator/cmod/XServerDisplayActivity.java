@@ -1144,12 +1144,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if (environment != null) {
-            if (!drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                drawerLayout.openDrawer(GravityCompat.START);
-            } else
-                drawerLayout.closeDrawers();
-        }
+        // The TEW2 game screen intentionally has no Winlator side drawer.
+        super.onBackPressed();
     }
 
     private boolean ownsPrefixLease;
