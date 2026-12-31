@@ -144,6 +144,10 @@ public final class TheEvilWithin2Fragment extends Fragment {
         root.addView(settings, settingsParams);
 
         restoreGameSelection();
+        // Create the dedicated container silently in the background; it is never shown as a separate screen.
+        root.post(() -> ensureContainer(container -> {
+            if (container != null) applyFixedComponents(container);
+        }));
         return root;
     }
 
