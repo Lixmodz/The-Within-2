@@ -409,7 +409,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 int selectedIndex = prefs.getInt("selected_profile_index", 0);
                 if (selectedIndex < 0 || selectedIndex >= profiles.size()) selectedIndex = 0;
                 com.winlator.cmod.inputcontrols.ControlsProfile selectedProfile = profiles.get(selectedIndex);
-                Intent editorIntent = new Intent(requireContext(), ControlsEditorActivity.class);
+                Intent editorIntent = new Intent(requireContext(), TheEvilWithin2ControlsEditorActivity.class);
                 editorIntent.putExtra("profile_id", selectedProfile.id);
                 startActivity(editorIntent);
             });
