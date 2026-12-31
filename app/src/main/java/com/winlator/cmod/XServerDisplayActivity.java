@@ -1472,10 +1472,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         // TEW2 exposes only the two Ludashi-style booster profiles.
         // "Medio" keeps the normal runtime; "Performance" enables the ADPF booster.
-        boolean enablePerfBoost = !isDisplayXEnabled()
-                && "performance".equals(
-                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-                                .getString("tew2_performance_preset", "intermediate"));
+        String tew2BoosterMode = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getString("tew2_performance_preset", "intermediate");
+        boolean enablePerfBoost = "performance".equals(tew2BoosterMode)
+                || "maximum".equals(tew2BoosterMode);
         final int dxvkFpsLimit;
         {
             int parsed = 0;
