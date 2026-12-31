@@ -956,32 +956,64 @@ public class ControlElement {
         canvas.drawCircle(cx, cy, outer * 0.98f, paint);
     }
 
+    // The left movement thumb is a five-point crimson steel star, not a circular knob.
+    // Only its artwork changes; stick coordinates and analog input remain untouched.
     private void drawTew2StickThumb(Canvas canvas, float cx, float cy, float radius,
             int snappingSize, boolean pressed) {
         Paint paint = inputControlsView.getPaint();
         float opacity = getEffectiveOpacity();
+        float outerRadius = radius * 1.34f;
+        float innerRadius = outerRadius * 0.43f;
+        Path star = inputControlsView.getPath();
+        star.reset();
+        for (int i = 0; i < 10; i++) {
+            double angle = Math.toRadians(-90.0 + i * 36.0);
+            float r = (i & 1) == 0 ? outerRadius : innerRadius;
+            float px = cx + (float)Math.cos(angle) * r;
+            float py = cy + (float)Math.sin(angle) * r;
+            if (i == 0) star.moveTo(px, py); else star.lineTo(px, py);
+        }
+        star.close();
+
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(0xff1a1b20, (int)((pressed ? 245 : 220) * opacity)), 0);
-        canvas.drawCircle(cx, cy, radius, paint);
-
+                withAlpha(0xff17191d, (int)((pressed ? 255 : 238) * opacity)), 0);
+        canvas.drawPath(star, paint);
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xff9b252b, (int)((pressed ? 255 : 205) * opacity)),
-                Math.max(1.5f, snappingSize * 0.42f * scale));
-        canvas.drawCircle(cx, cy, radius * 0.88f, paint);
+                withAlpha(0xffaeb4bd, (int)((pressed ? 255 : 215) * opacity)),
+                Math.max(1.8f, snappingSize * 0.20f * scale));
+        canvas.drawPath(star, paint);
 
-        setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffd1b99a, (int)((pressed ? 150 : 82) * opacity)),
-                Math.max(1f, snappingSize * 0.10f * scale));
-        canvas.drawCircle(cx, cy, radius * 0.69f, paint);
-
+        Path innerStar = new Path();
+        for (int i = 0; i < 10; i++) {
+            double angle = Math.toRadians(-90.0 + i * 36.0);
+            float r = (i & 1) == 0 ? outerRadius * 0.88f : innerRadius * 0.88f;
+            float px = cx + (float)Math.cos(angle) * r;
+            float py = cy + (float)Math.sin(angle) * r;
+            if (i == 0) innerStar.moveTo(px, py); else innerStar.lineTo(px, py);
+        }
+        innerStar.close();
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(0xff08090b, (int)(190 * opacity)), 0);
-        canvas.drawCircle(cx, cy, radius * 0.48f, paint);
+                withAlpha(pressed ? 0xffe12b2b : 0xffa71920,
+                        (int)((pressed ? 255 : 235) * opacity)), 0);
+        paint.setShader(new android.graphics.LinearGradient(cx - outerRadius, cy - outerRadius,
+                cx + outerRadius, cy + outerRadius, 0xffe34a3d, 0xff51090e,
+                android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawPath(innerStar, paint);
+        paint.setShader(null);
 
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffc43b3b, (int)((pressed ? 230 : 150) * opacity)),
-                Math.max(1f, snappingSize * 0.14f * scale));
-        canvas.drawCircle(cx, cy, radius * 0.48f, paint);
+                withAlpha(0xffffb1a0, (int)((pressed ? 210 : 125) * opacity)),
+                Math.max(1f, snappingSize * 0.075f * scale));
+        canvas.drawPath(innerStar, paint);
+
+        // A few restrained engraved cuts give the star the worn-metal TEW2 finish.
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xff16090b, (int)((pressed ? 155 : 110) * opacity)),
+                Math.max(1f, snappingSize * 0.055f * scale));
+        canvas.drawLine(cx - outerRadius * 0.38f, cy - outerRadius * 0.12f,
+                cx + outerRadius * 0.30f, cy + outerRadius * 0.18f, paint);
+        canvas.drawLine(cx - outerRadius * 0.12f, cy + outerRadius * 0.42f,
+                cx + outerRadius * 0.18f, cy - outerRadius * 0.32f, paint);
     }
 
     private Bitmap loadCustomIconBitmap() {
