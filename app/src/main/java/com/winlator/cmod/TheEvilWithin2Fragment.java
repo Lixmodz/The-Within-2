@@ -320,7 +320,9 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 value.setTag(container.getGraphicsDriverConfig());
                 GraphicsDriverConfigDialog driverDialog =
                         new GraphicsDriverConfigDialog(value, container.getGraphicsDriver(), value);
+                driverDialog.setTitle("DRIVER GRÁFICO");
                 driverDialog.show();
+                styleDriverDialog(driverDialog);
                 driverDialog.setOnDismissListener(dismissed -> {
                     Object updated = value.getTag();
                     if (updated instanceof String) {
@@ -358,18 +360,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
                         .show();
             });
 
-            beta.setOnClickListener(v -> {
-                String[] renderers = {"X1 (Vulkan)", "PFx2 (DisplayX)"};
-                int checked = "pfx2".equals(prefs.getString("tew2_beta_renderer", "x1")) ? 1 : 0;
-                new android.app.AlertDialog.Builder(requireContext())
-                        .setTitle("Beta")
-                        .setSingleChoiceItems(renderers, checked, (dialog, which) -> {
-                            prefs.edit().putString("tew2_beta_renderer", which == 0 ? "x1" : "pfx2").apply();
-                            dialog.dismiss();
-                        })
-                        .setNegativeButton("Cerrar", null)
-                        .show();
-            });
+            beta.setOnClickListener(v -> showBetaRendererDialog(prefs));
 
             sensitivity.setOnClickListener(v -> {
                 int current = prefs.getInt("tew2_touch_sensitivity", 100);
@@ -413,6 +404,125 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT);
         });
+    }
+
+    private void showBetaRendererDialog(android.content.SharedPreferences prefs) {
+        android.app.Dialog dialog = new android.app.Dialog(requireContext());
+        android.widget.LinearLayout card = new android.widget.LinearLayout(requireContext());
+        card.setOrientation(android.widget.LinearLayout.VERTICAL);
+        card.setPadding(dp(22), dp(22), dp(22), dp(18));
+        android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
+        surface.setColor(0xFF171B24);
+        surface.setCornerRadius(dp(24));
+        surface.setStroke(dp(1), 0xFFB58A45);
+        card.setBackground(surface);
+
+        TextView heading = new TextView(requireContext());
+        heading.setText("MODO BETA");
+        heading.setTextColor(0xFFE5B85C);
+        heading.setTextSize(20);
+        heading.setTypeface(null, android.graphics.Typeface.BOLD);
+        card.addView(heading);
+
+        TextView hint = new TextView(requireContext());
+        hint.setText("Selecciona el modo de renderizado");
+        hint.setTextColor(0xFFB8C0CC);
+        hint.setTextSize(13);
+        android.widget.LinearLayout.LayoutParams hintLp = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        hintLp.topMargin = dp(6);
+        card.addView(hint, hintLp);
+
+        android.widget.RadioGroup choices = new android.widget.RadioGroup(requireContext());
+        choices.setOrientation(android.widget.RadioGroup.VERTICAL);
+        choices.setPadding(0, dp(16), 0, dp(10));
+        String saved = prefs.getString("tew2_beta_renderer", "x1");
+        String[] labels = {"X1", "PFx2"};
+        String[] values = {"x1", "pfx2"};
+        for (int i = 0; i < labels.length; i++) {
+            android.widget.RadioButton option = new android.widget.RadioButton(requireContext());
+            option.setId(View.generateViewId());
+            option.setText(labels[i]);
+            option.setTextSize(17);
+            option.setTextColor(0xFFF4F1EA);
+            option.setButtonTintList(new android.content.res.ColorStateList(
+                    new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                    new int[]{0xFFE5B85C, 0xFF8C96A5}));
+            option.setTag(values[i]);
+            option.setPadding(dp(8), dp(10), dp(8), dp(10));
+            choices.addView(option, new android.widget.RadioGroup.LayoutParams(-1, -2));
+            if (values[i].equals(saved)) choices.check(option.getId());
+        }
+        card.addView(choices);
+
+        android.widget.LinearLayout actions = new android.widget.LinearLayout(requireContext());
+        actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        android.widget.Button close = new android.widget.Button(requireContext());
+        close.setText("CERRAR");
+        close.setTextColor(0xFFE5B85C);
+        close.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF303744));
+        actions.addView(close);
+        card.addView(actions);
+
+        choices.setOnCheckedChangeListener((group, checkedId) -> {
+            View selected = group.findViewById(checkedId);
+            if (selected != null && selected.getTag() instanceof String) {
+                prefs.edit().putString("tew2_beta_renderer", (String) selected.getTag()).apply();
+            }
+        });
+        close.setOnClickListener(v -> dialog.dismiss());
+        dialog.setContentView(card);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(48), dp(420)),
+                    android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(48), dp(420)),
+                    android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+    }
+
+    private void styleDriverDialog(GraphicsDriverConfigDialog dialog) {
+        View content = dialog.getContentView();
+        android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
+        surface.setColor(0xFF171B24);
+        surface.setCornerRadius(dp(22));
+        surface.setStroke(dp(1), 0xFFB58A45);
+        content.setBackground(surface);
+        styleDialogChildren(content);
+        TextView title = content.findViewById(com.winlator.cmod.R.id.TVTitle);
+        if (title != null) {
+            title.setTextColor(0xFFE5B85C);
+            title.setTextSize(19);
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+        }
+        View confirm = content.findViewById(com.winlator.cmod.R.id.BTConfirm);
+        View cancel = content.findViewById(com.winlator.cmod.R.id.BTCancel);
+        if (confirm instanceof android.widget.TextView) {
+            ((android.widget.TextView) confirm).setTextColor(0xFF171B24);
+            confirm.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFE5B85C));
+        }
+        if (cancel instanceof android.widget.TextView) {
+            ((android.widget.TextView) cancel).setTextColor(0xFFE5B85C);
+            cancel.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF303744));
+        }
+        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+    }
+
+    private void styleDialogChildren(View view) {
+        if (view instanceof TextView) {
+            ((TextView) view).setTextColor(0xFFF0F2F5);
+        }
+        if (view instanceof android.widget.Spinner) {
+            view.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFE5B85C));
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) styleDialogChildren(group.getChildAt(i));
+        }
     }
 
     private Button makeButton(String text) {
