@@ -693,56 +693,48 @@ public class ControlElement {
         canvas.drawLine(cx, cy - h * 0.48f, cx, cy - h * 0.15f, paint);
     }
 
-    private static android.graphics.Bitmap tew2ControlsAtlas;
+    private static final java.util.Map<String, Bitmap> tew2ActionIcons = new java.util.HashMap<>();
 
     private boolean drawTew2Icon(Canvas canvas, float cx, float cy, float width, float height) {
-        int cell = -1;
+        String file = null;
         switch (getBindingAt(0)) {
-            case GAMEPAD_BUTTON_L2: cell = 0; break;
-            case GAMEPAD_BUTTON_A: cell = 1; break;
-            case GAMEPAD_BUTTON_Y: cell = 2; break;
-            case GAMEPAD_BUTTON_SELECT: cell = 3; break;
-            case GAMEPAD_BUTTON_B: cell = 4; break;
-            case GAMEPAD_BUTTON_R1: cell = 5; break;
-            case GAMEPAD_BUTTON_R3: cell = 6; break;
-            case GAMEPAD_BUTTON_L3: cell = 6; break;
-            case GAMEPAD_BUTTON_R2: cell = 7; break;
-            case GAMEPAD_BUTTON_L1: cell = 8; break;
-            case GAMEPAD_BUTTON_X: cell = 9; break;
+            case GAMEPAD_BUTTON_A: file = "agarrar.png"; break;
+            case GAMEPAD_BUTTON_B: file = "linterna.png"; break;
+            case GAMEPAD_BUTTON_X: file = "recargar.png"; break;
+            case GAMEPAD_BUTTON_Y: file = "curar.png"; break;
+            case GAMEPAD_BUTTON_L2: file = "apuntar.png"; break;
+            case GAMEPAD_BUTTON_R2: file = "disparar.png"; break;
+            case GAMEPAD_BUTTON_R1: file = "pegar.png"; break;
+            case GAMEPAD_BUTTON_L1: file = "agacharse.png"; break;
+            case GAMEPAD_BUTTON_L3: file = "correr.png"; break;
+            case GAMEPAD_BUTTON_SELECT: file = "mapa.png"; break;
             default: return false;
         }
 
-        if (tew2ControlsAtlas == null) {
-            synchronized (ControlElement.class) {
-                if (tew2ControlsAtlas == null) {
-                    try (java.io.InputStream in = inputControlsView.getContext().getAssets()
-                            .open("tew2_controls_atlas.webp")) {
-                        android.graphics.Bitmap decoded = android.graphics.BitmapFactory.decodeStream(in);
-                        if (decoded != null && decoded.getWidth() >= 5 && decoded.getHeight() >= 2)
-                            tew2ControlsAtlas = decoded;
-                    } catch (Exception ignored) {
-                        // Leave null so a later draw can retry loading the bundled atlas.
-                    }
+        Bitmap icon;
+        synchronized (tew2ActionIcons) {
+            icon = tew2ActionIcons.get(file);
+            if (icon == null || icon.isRecycled()) {
+                try (java.io.InputStream in = inputControlsView.getContext().getAssets()
+                        .open("app_image/controls/" + file)) {
+                    icon = android.graphics.BitmapFactory.decodeStream(in);
+                    if (icon != null) tew2ActionIcons.put(file, icon);
+                } catch (Exception error) {
+                    android.util.Log.w("TEW2Controls", "Unable to load action icon " + file, error);
+                    return false;
                 }
             }
         }
-        android.graphics.Bitmap atlas = tew2ControlsAtlas;
-        if (atlas == null) return false;
+        if (icon == null) return false;
 
-        int cellWidth = atlas.getWidth() / 5;
-        int cellHeight = atlas.getHeight() / 2;
-        int column = cell % 5;
-        int row = cell / 5;
-        Rect src = new Rect(column * cellWidth, row * cellHeight,
-                (column + 1) * cellWidth, (row + 1) * cellHeight);
-        float side = Math.min(width, height) * 0.78f;
+        float side = Math.min(width, height) * 0.72f;
         Rect dst = new Rect(Math.round(cx - side / 2f), Math.round(cy - side / 2f),
                 Math.round(cx + side / 2f), Math.round(cy + side / 2f));
         Paint p = inputControlsView.getPaint();
-        p.setAlpha(isVisuallyPressed() ? 255 : 238);
+        p.setAlpha((int)(238 * getEffectiveOpacity()));
         p.setColorFilter(null);
         p.setStyle(Paint.Style.FILL);
-        canvas.drawBitmap(atlas, src, dst, p);
+        canvas.drawBitmap(icon, null, dst, p);
         p.setAlpha(255);
         return true;
     }
