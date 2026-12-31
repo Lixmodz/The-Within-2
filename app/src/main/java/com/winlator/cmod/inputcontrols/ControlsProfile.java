@@ -209,7 +209,10 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
         virtualGamepad = false;
 
         File file = getProfileFile(context, id);
-        if (!file.isFile()) return;
+        if (!file.isFile()) {
+            elementsLoaded = true;
+            return;
+        }
 
         try {
             JSONObject profileJSONObject = new JSONObject(FileUtils.readString(file));
@@ -261,6 +264,7 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
         }
         catch (JSONException e) {
             e.printStackTrace();
+            elementsLoaded = true;
         }
     }
 }
