@@ -225,7 +225,6 @@ public class InputControlsView extends View {
 
         if (editMode) {
             drawGrid(canvas);
-            drawCursor(canvas);
         }
 
         if (stickElement != null) {
@@ -303,7 +302,8 @@ public class InputControlsView extends View {
 
     private void drawGrid(Canvas canvas) {
         paint.setStyle(Paint.Style.FILL);
-        paint.setStrokeWidth(snappingSize * 0.0625f);
+        paint.setAntiAlias(true);
+        paint.setAlpha(255);
         if (editorBackground == null) {
             try (InputStream input = getContext().getAssets().open("app_image/controls/fondo_editor.jpg")) {
                 editorBackground = BitmapFactory.decodeStream(input);
@@ -313,35 +313,10 @@ public class InputControlsView extends View {
         }
         if (editorBackground != null && !editorBackground.isRecycled()) {
             android.graphics.Rect destination = new android.graphics.Rect(0, 0, getWidth(), getHeight());
-            paint.setAlpha(translucentEditBackground ? 150 : 255);
             canvas.drawBitmap(editorBackground, null, destination, paint);
-            paint.setAlpha(255);
         } else {
             canvas.drawColor(Color.BLACK);
         }
-        if (translucentEditBackground) canvas.drawColor(0x33000000);
-
-        paint.setAntiAlias(false);
-        paint.setColor(translucentEditBackground ? 0x66ffffff : 0x66303030);
-
-        int width = getMaxWidth();
-        int height = getMaxHeight();
-
-        for (int i = 0; i < width; i += snappingSize) {
-            canvas.drawLine(i, 0, i, height, paint);
-            canvas.drawLine(0, i, width, i, paint);
-        }
-
-        float cx = Mathf.roundTo(width * 0.5f, snappingSize);
-        float cy = Mathf.roundTo(height * 0.5f, snappingSize);
-        paint.setColor(translucentEditBackground ? 0x55ffffff : 0xff424242);
-
-        for (int i = 0; i < width; i += snappingSize * 2) {
-            canvas.drawLine(cx, i, cx, i + snappingSize, paint);
-            canvas.drawLine(i, cy, i + snappingSize, cy, paint);
-        }
-
-        paint.setAntiAlias(true);
     }
 
     private void drawCursor(Canvas canvas) {
