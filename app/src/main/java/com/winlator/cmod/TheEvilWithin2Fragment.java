@@ -334,8 +334,12 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.LinearLayout panel = new android.widget.LinearLayout(requireContext());
             panel.setOrientation(android.widget.LinearLayout.VERTICAL);
             panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-            panel.setPadding(dp(24), dp(30), dp(24), dp(24));
-            panel.setBackgroundColor(android.graphics.Color.BLACK);
+            panel.setPadding(dp(22), dp(26), dp(22), dp(28));
+            android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0xF20A0B10, 0xF20E1118, 0xF20A0B10});
+            panelBg.setCornerRadius(dp(22));
+            panel.setBackground(panelBg);
 
             TextView title = new TextView(requireContext());
             title.setText("CONFIGURACIÓN");
@@ -352,13 +356,21 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.Button fps = makeButton("FPS");
             for (android.widget.Button button : new android.widget.Button[]{driver, booster, beta, sensitivity, fps}) {
                 android.widget.LinearLayout.LayoutParams lp =
-                        new android.widget.LinearLayout.LayoutParams(-1, dp(58));
-                lp.topMargin = dp(12);
+                        new android.widget.LinearLayout.LayoutParams(-1, dp(66));
+                lp.topMargin = dp(14);
                 panel.addView(button, lp);
             }
 
+            android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
+            scroll.setFillViewport(true);
+            scroll.setClipToPadding(false);
+            scroll.setVerticalScrollBarEnabled(true);
+            scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+            scroll.setPadding(dp(8), dp(8), dp(8), dp(12));
+            scroll.addView(panel, new android.widget.ScrollView.LayoutParams(-1, -2));
+
             android.app.AlertDialog settings = new android.app.AlertDialog.Builder(requireContext())
-                    .setView(panel).create();
+                    .setView(scroll).create();
             settings.setOnShowListener(d -> {
                 if (settings.getWindow() != null) {
                     settings.getWindow().setBackgroundDrawable(
@@ -582,10 +594,19 @@ public final class TheEvilWithin2Fragment extends Fragment {
     private Button makeButton(String text) {
         Button button = new Button(requireContext());
         button.setText(text);
-        button.setTextColor(0xFFFFFFFF);
-        button.setTextSize(13);
+        button.setTextColor(0xFFF5F1E8);
+        button.setTextSize(15);
+        button.setTypeface(null, android.graphics.Typeface.BOLD);
         button.setAllCaps(false);
-        button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8E171B));
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(18), dp(10), dp(18), dp(10));
+        android.graphics.drawable.GradientDrawable face = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xFF501216, 0xFF8F2027, 0xFF501216});
+        face.setCornerRadius(dp(18));
+        face.setStroke(dp(1), 0xFFB58A45);
+        button.setBackground(face);
+        button.setElevation(dp(3));
         return button;
     }
 
