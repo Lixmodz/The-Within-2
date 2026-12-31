@@ -33,7 +33,7 @@
       "y": 0.735,
       "toggleSwitch": false,
       "text": "",
-      "iconId": 0
+      "iconId": 31
     },
     {
       "type": "BUTTON",
@@ -49,7 +49,7 @@
       "y": 0.6,
       "toggleSwitch": false,
       "text": "",
-      "iconId": 0
+      "iconId": 18
     },
     {
       "type": "BUTTON",
@@ -65,7 +65,7 @@
       "y": 0.87,
       "toggleSwitch": false,
       "text": "",
-      "iconId": 0
+      "iconId": 6
     },
     {
       "type": "BUTTON",
@@ -81,7 +81,7 @@
       "y": 0.735,
       "toggleSwitch": false,
       "text": "",
-      "iconId": 0
+      "iconId": 10
     },
     {
       "type": "BUTTON",
@@ -113,7 +113,7 @@
       "y": 0.31,
       "toggleSwitch": false,
       "text": "",
-      "iconId": 0
+      "iconId": 12
     },
     {
       "type": "BUTTON",
@@ -129,7 +129,7 @@
       "y": 0.31,
       "toggleSwitch": false,
       "text": "",
-      "iconId": 0
+      "iconId": 28
     },
     {
       "type": "BUTTON",
@@ -145,7 +145,7 @@
       "y": 0.155,
       "toggleSwitch": false,
       "text": "",
-      "iconId": 0
+      "iconId": 30
     },
     {
       "type": "BUTTON",
@@ -216,7 +216,7 @@
       "iconId": 0
     },
     {
-      "type": "DYNAMIC_STICK",
+      "type": "STICK",
       "shape": "CIRCLE",
       "bindings": [
         "GAMEPAD_LEFT_THUMB_UP",
@@ -225,9 +225,6 @@
         "GAMEPAD_LEFT_THUMB_LEFT"
       ],
       "scale": 1.12,
-      "areaWidthRatio": 0.3,
-      "areaHeightRatio": 0.48,
-      "stickRadiusRatio": 0.14,
       "x": 0.115,
       "y": 0.735,
       "toggleSwitch": false,
