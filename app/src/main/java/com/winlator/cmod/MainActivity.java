@@ -288,8 +288,37 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             navigationView.setCheckedItem(menuItemId);
             selectBottomDestination(menuItemId);
 
-            beginSilentPreparation();
+            prepareAfterNotificationPrompt();
         }
+    }
+
+    private boolean preparationStarted;
+
+    private void prepareAfterNotificationPrompt() {
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+                && !sharedPreferences.getBoolean("tew2_notification_prompt_shown", false)) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Activar notificaciones")
+                    .setPositiveButton("Aceptar", (dialog, which) -> {
+                        sharedPreferences.edit().putBoolean("tew2_notification_prompt_shown", true).apply();
+                        createNotificationChannel();
+                        ActivityCompat.requestPermissions(this,
+                                new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                                PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE);
+                    })
+                    .setCancelable(false)
+                    .show();
+            return;
+        }
+        startPreparationOnce();
+    }
+
+    private void startPreparationOnce() {
+        if (preparationStarted || isFinishing()) return;
+        preparationStarted = true;
+        beginSilentPreparation();
     }
 
     private void beginSilentPreparation() {
@@ -384,6 +413,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (requestCode == PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
                 startForegroundService(notificationService);
+            startPreparationOnce();
         } else if (requestCode == PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
                 requestAppPermissions();
