@@ -1733,10 +1733,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         touchpadView = new TouchpadView(this, xServer, timeoutHandler, hideControlsRunnable);
         touchpadView.setSensitivity(globalCursorSpeed);
         touchpadView.setMouseEnabled(!isMouseDisabled);
-        touchpadView.setFourFingersTapCallback(() -> {
-            if (!drawerLayout.isDrawerOpen(GravityCompat.START))
-                drawerLayout.openDrawer(GravityCompat.START);
-        });
+        // The dedicated TEW2 launcher does not expose Winlator's in-game left drawer.
+        touchpadView.setFourFingersTapCallback(null);
 
         touchpadView.setOnCapturedPointerListener(cursorLock ? new View.OnCapturedPointerListener() {
             @Override
