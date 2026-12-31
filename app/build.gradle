@@ -234,8 +234,6 @@ tasks.register("downloadBundledFreedreno") {
     }
 }
 preBuild.dependsOn(downloadBundledFreedreno)
-downloadProton.dependsOn(downloadImageFS)
-preBuild.dependsOn(downloadProton)
 preBuild.dependsOn(downloadComponentTools)
 
 // Package the NDK C++ runtime separately for the standalone PulseAudio daemon.
