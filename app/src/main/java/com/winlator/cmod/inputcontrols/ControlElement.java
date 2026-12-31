@@ -699,7 +699,8 @@ public class ControlElement {
         int kind;
         switch (getBindingAt(0)) {
             case GAMEPAD_BUTTON_L2: kind=1; break;
-            case GAMEPAD_BUTTON_L1: case GAMEPAD_BUTTON_L3: kind=2; break;
+            case GAMEPAD_BUTTON_L1: kind=2; break;
+            case GAMEPAD_BUTTON_L3: kind=12; break;
             case GAMEPAD_BUTTON_R2: kind=3; break;
             case GAMEPAD_BUTTON_R1: kind=4; break;
             case GAMEPAD_BUTTON_Y: kind=5; break;
@@ -728,6 +729,7 @@ public class ControlElement {
             case 9: p.setStrokeWidth(7);canvas.drawLine(-30,-22,30,-22,p);canvas.drawLine(-30,0,30,0,p);canvas.drawLine(-30,22,30,22,p);break;
             case 10: canvas.drawCircle(0,0,35,p);canvas.drawCircle(0,0,24,p);g.moveTo(0,-27);g.lineTo(10,8);g.lineTo(0,3);g.lineTo(-10,8);g.close();canvas.drawPath(g,p);break;
             case 11: canvas.save();canvas.rotate(35);canvas.drawRoundRect(-9,-24,9,30,4,4,p);canvas.drawLine(-19,-37,-13,-31,p);canvas.drawLine(0,-43,0,-34,p);canvas.drawLine(19,-37,13,-31,p);canvas.restore();break;
+            case 12: g.moveTo(-4,-38);g.quadTo(10,-42,15,-30);g.quadTo(18,-20,6,-14);g.lineTo(-8,-11);g.lineTo(-20,-2);g.lineTo(-35,-2);g.moveTo(-8,-11);g.lineTo(4,1);g.lineTo(18,4);g.lineTo(29,15);g.moveTo(-20,-2);g.lineTo(-28,14);g.lineTo(-42,20);g.moveTo(4,1);g.lineTo(-2,20);g.lineTo(-18,31);g.moveTo(18,4);g.lineTo(31,15);g.lineTo(42,15);canvas.drawPath(g,p);break;
         }
         canvas.restore();
         drawCenteredText(canvas,getDisplayText(),cx,cy+s*1.38f,width*0.4f,Math.max(10f,height*0.20f),withAlpha(0xffffffff,220));
