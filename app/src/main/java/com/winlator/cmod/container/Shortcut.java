@@ -113,9 +113,16 @@ public class Shortcut {
         this.iconFile = iconFile;
 
         if (execArgs.contains("wine ")) {
-            this.path = StringUtils.unescape(execArgs.substring(execArgs.lastIndexOf("wine ") + 4));
+            // Preserve Windows drive separators in Wine commands. StringUtils.unescape()
+            // treats backslashes as generic escapes and strips the path separators.
+            String executablePath = execArgs.substring(execArgs.lastIndexOf("wine ") + 5).trim();
+            if (executablePath.length() >= 2 && executablePath.startsWith("\"")
+                    && executablePath.endsWith("\"")) {
+                executablePath = executablePath.substring(1, executablePath.length() - 1);
+            }
+            this.path = executablePath;
         } else {
-            this.path = execArgs;
+            this.path = execArgs.trim();
         }
 
         this.wmClass = wmClass;
