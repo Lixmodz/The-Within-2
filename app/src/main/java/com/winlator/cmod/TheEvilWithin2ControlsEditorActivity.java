@@ -44,6 +44,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         controlsView.setTranslucentEditBackground(true);
         profile.loadElements(controlsView);
         controlsView.setProfile(profile);
+        controlsView.setShowTouchscreenControls(true);
         root.addView(controlsView, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout bar = new LinearLayout(this);
