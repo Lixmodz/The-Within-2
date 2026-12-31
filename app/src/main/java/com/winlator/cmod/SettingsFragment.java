@@ -198,12 +198,16 @@ public class SettingsFragment extends Fragment {
                         .setNegativeButton("Aceptar", null)
                         .show();
             });
-            return panel;
-        }
-            SettingsModel initial = getActivity() instanceof MainActivity
-                    ? ((MainActivity) getActivity()).getNavigationCache().getSettingsModel() : null;
-            composeView = SettingsComposeHost.createWithInitial(context, initial, createComposeCallbacks(), this::refreshCompose);
-            return composeView;
+            android.widget.FrameLayout host = new android.widget.FrameLayout(context);
+            host.post(() -> {
+                if (!isAdded() || getActivity() == null || getActivity().isFinishing()) return;
+                new AlertDialog.Builder(requireContext())
+                        .setTitle("Configuración")
+                        .setView(panel)
+                        .setNegativeButton("Cerrar", null)
+                        .show();
+            });
+            return host;
         }
 
         View view = inflater.inflate(R.layout.settings_fragment, container, false);
