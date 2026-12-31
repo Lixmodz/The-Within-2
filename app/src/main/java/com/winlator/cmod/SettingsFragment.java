@@ -184,6 +184,13 @@ public class SettingsFragment extends Fragment {
             boosterParams.topMargin = 16;
             panel.addView(boosterButton, boosterParams);
 
+            android.widget.Button betaButton = new android.widget.Button(context);
+            betaButton.setText("Beta");
+            android.widget.LinearLayout.LayoutParams betaParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            betaParams.topMargin = 16;
+            panel.addView(betaButton, betaParams);
+
             driverButton.setOnClickListener(v -> {
                 Context appContext = requireContext();
                 AdrenotoolsManager driverManager = new AdrenotoolsManager(appContext);
@@ -226,6 +233,24 @@ public class SettingsFragment extends Fragment {
                             Toast.makeText(requireContext(), "Driver aplicado. Reinicia el juego para usarlo.", Toast.LENGTH_LONG).show();
                         })
                         .setNegativeButton("Cancelar", null)
+                        .show();
+            });
+            betaButton.setOnClickListener(v -> {
+                String[] renderers = new String[]{"X1", "PFx2"};
+                String selectedRenderer = preferences.getString("tew2_beta_renderer", "x1");
+                int checkedRenderer = "pfx2".equals(selectedRenderer) ? 1 : 0;
+                new AlertDialog.Builder(requireContext())
+                        .setTitle("Beta")
+                        .setSingleChoiceItems(renderers, checkedRenderer, (dialog, which) -> {
+                            preferences.edit()
+                                    .putString("tew2_beta_renderer", which == 0 ? "x1" : "pfx2")
+                                    .apply();
+                            dialog.dismiss();
+                            Toast.makeText(requireContext(),
+                                    which == 0 ? "X1 seleccionado" : "PFx2 seleccionado",
+                                    Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton("Cerrar", null)
                         .show();
             });
             boosterButton.setOnClickListener(v -> {
