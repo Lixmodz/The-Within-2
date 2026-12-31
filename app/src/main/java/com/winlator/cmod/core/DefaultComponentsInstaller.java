@@ -162,7 +162,8 @@ public final class DefaultComponentsInstaller {
         RemoteDriverCatalog.Entry selected = null;
         for (RemoteDriverCatalog.Entry entry : entries) {
             String name = entry.name == null ? "" : entry.name;
-            if (name.toLowerCase().contains(TURNIP_TOKEN.toLowerCase())
+            String normalizedName = name.toLowerCase().replace("_", "").replace("-", "").replace(" ", "");
+            if (normalizedName.contains("turnipgen8v41")
                     && entry.repository != null && entry.repository.toLowerCase().contains("stevenmxz")) {
                 selected = entry;
                 break;
