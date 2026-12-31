@@ -852,8 +852,34 @@ public class ControlElement {
                             boundingBox.centerY(), boundingBox.width() * 0.8f,
                             snappingSize * 1.8f, withAlpha(getThemeColor(), 210));
                 }
-                if (currentPointerId == -1 || currentPosition == null) break;
                 float radius = getDynamicStickRadiusPixels();
+                // Keep the TEW2 movement stick visible at its configured anchor while idle.
+                // The dynamic touch area still controls the same analog input; only its
+                // idle artwork is rendered so the star is not hidden until first touch.
+                if (currentPointerId == -1 || currentPosition == null) {
+                    float idleCx = x;
+                    float idleCy = y;
+                    float idleThumbRadius = radius * 0.42f;
+                    Bitmap idleBaseSkin = loadCustomIconBitmap();
+                    if (idleBaseSkin != null) {
+                        drawSkinBitmap(canvas, idleBaseSkin,
+                                idleCx - radius, idleCy - radius,
+                                idleCx + radius, idleCy + radius, 225);
+                    } else {
+                        drawTew2StickBase(canvas, idleCx, idleCy, radius,
+                                radius * 0.52f, snappingSize, false);
+                    }
+                    Bitmap idleThumbSkin = loadCustomThumbBitmap();
+                    if (idleThumbSkin != null) {
+                        drawSkinBitmap(canvas, idleThumbSkin,
+                                idleCx - idleThumbRadius, idleCy - idleThumbRadius,
+                                idleCx + idleThumbRadius, idleCy + idleThumbRadius, 235);
+                    } else {
+                        drawTew2StickThumb(canvas, idleCx, idleCy, idleThumbRadius,
+                                snappingSize, false);
+                    }
+                    break;
+                }
                 float cx = currentPosition.x;
                 float cy = currentPosition.y;
                 float thumbR = radius * 0.42f;
