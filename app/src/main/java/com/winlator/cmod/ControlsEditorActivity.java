@@ -94,12 +94,18 @@ public class ControlsEditorActivity extends AppCompatActivity {
                     startActivityForResult(intent, PICK_ICON_REQUEST);
                 });
         setContentView(editorView);
-        inputControlsView.post(() -> {
-            if (isFinishing() || profile == null) return;
-            profile.loadElements(inputControlsView);
-            inputControlsView.setProfile(profile);
-            inputControlsView.invalidate();
-        });
+        View.OnLayoutChangeListener profileLoader = new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                    int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                if (right <= left || bottom <= top || profile == null || isFinishing()) return;
+                inputControlsView.removeOnLayoutChangeListener(this);
+                profile.loadElements(inputControlsView);
+                inputControlsView.setProfile(profile);
+                inputControlsView.invalidate();
+            }
+        };
+        inputControlsView.addOnLayoutChangeListener(profileLoader);
     }
 
     @Override
