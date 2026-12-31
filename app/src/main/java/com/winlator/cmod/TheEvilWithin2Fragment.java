@@ -37,7 +37,7 @@ import java.util.ArrayList;
 public final class TheEvilWithin2Fragment extends Fragment {
     private static final String PREFS = "tew2_launcher";
     private static final String KEY_GAME_DIR = "game_directory";
-    private static final String EXE_NAME = "EvilWithin2.exe";
+    private static final String[] EXE_NAMES = {"TEW2.exe", "EvilWithin2.exe"};
     private ActivityResultLauncher<Uri> folderPicker;
     private TextView status;
     private Button play;
@@ -58,7 +58,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             if (exe == null) {
                 gameExe = null;
                 play.setEnabled(false);
-                showStatus("No se encontró " + EXE_NAME + ". Selecciona la carpeta correcta de The Evil Within 2.");
+                showStatus("No se encontró TEW2.exe. Selecciona la carpeta correcta de The Evil Within 2.");
                 return;
             }
             gameExe = exe;
@@ -81,14 +81,19 @@ public final class TheEvilWithin2Fragment extends Fragment {
     }
 
     @Nullable private File findGameExe(File folder) {
-        File direct = new File(folder, EXE_NAME);
-        if (direct.isFile()) return direct;
+        if (folder == null || !folder.isDirectory()) return null;
+        for (String exeName : EXE_NAMES) {
+            File direct = new File(folder, exeName);
+            if (direct.isFile()) return direct;
+        }
         File[] children = folder.listFiles();
         if (children == null) return null;
         for (File child : children) {
             if (child.isDirectory() && !child.getName().startsWith(".")) {
-                File nested = new File(child, EXE_NAME);
-                if (nested.isFile()) return nested;
+                for (String exeName : EXE_NAMES) {
+                    File nested = new File(child, exeName);
+                    if (nested.isFile()) return nested;
+                }
             }
         }
         return null;
