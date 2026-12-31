@@ -26,6 +26,8 @@ import com.winlator.cmod.contentdialog.GraphicsDriverConfigDialog;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.contents.ContentsManager;
 import com.winlator.cmod.core.WineInfo;
+import com.winlator.cmod.core.ProtonPackageManager;
+import com.winlator.cmod.core.DefaultComponentsInstaller;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -115,15 +117,6 @@ public final class TheEvilWithin2Fragment extends Fragment {
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         root.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView subtitle = new TextView(requireContext());
-        subtitle.setText("ANDROID • WINLATOR LUDASHI");
-        subtitle.setTextColor(0xFFB8BBC4);
-        subtitle.setTextSize(11);
-        subtitle.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(-1, -2);
-        subParams.topMargin = dp(8);
-        root.addView(subtitle, subParams);
-
         status = new TextView(requireContext());
         status.setText("Selecciona la carpeta donde está instalado The Evil Within 2.");
         status.setTextColor(0xFFE0E0E0);
@@ -209,6 +202,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
         ArrayList<Container> existing = manager.getContainers();
         for (Container candidate : existing) {
             if ("The Evil Within 2".equalsIgnoreCase(candidate.getName())) {
+                applyFixedComponents(candidate);
                 callback.accept(candidate);
                 return;
             }
@@ -217,11 +211,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
             ContentsManager contents = new ContentsManager(requireContext());
             JSONObject data = new JSONObject();
             data.put("name", "The Evil Within 2");
-            data.put("wineVersion", WineInfo.MAIN_WINE_VERSION.identifier());
+            data.put("wineVersion", ProtonPackageManager.DEFAULT_IDENTIFIER);
             data.put("screenSize", Container.DEFAULT_SCREEN_SIZE);
             data.put("envVars", Container.DEFAULT_ENV_VARS);
             data.put("graphicsDriver", Container.DEFAULT_GRAPHICS_DRIVER);
-            data.put("graphicsDriverConfig", Container.DEFAULT_GRAPHICSDRIVERCONFIG);
+            data.put("graphicsDriverConfig", buildGraphicsDriverConfig());
             data.put("dxwrapper", "dxvk+vkd3d");
             data.put("dxwrapperConfig", Container.DEFAULT_DXWRAPPERCONFIG
                     .replace("version=" + com.winlator.cmod.core.DefaultVersion.DXVK, "version=2.6-2-gplasync")
@@ -232,13 +226,42 @@ public final class TheEvilWithin2Fragment extends Fragment {
             data.put("drives", Container.DEFAULT_DRIVES);
             data.put("exclusiveXInput", true);
             data.put("forceSsbs", true);
-            data.put("fexcoreVersion", com.winlator.cmod.core.DefaultVersion.FEXCORE);
+            data.put("fexcoreVersion", "2611");
             data.put("fexcorePreset", com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE);
             manager.createContainerAsync(data, contents, created -> callback.accept(created));
         } catch (Exception error) {
             Toast.makeText(requireContext(), "Error preparando Proton/FEXCore: " + error.getMessage(), Toast.LENGTH_LONG).show();
             callback.accept(null);
         }
+    }
+
+    private String buildGraphicsDriverConfig() {
+        String config = Container.DEFAULT_GRAPHICSDRIVERCONFIG;
+        String driverId = DefaultComponentsInstaller.getInstalledTurnipDriverId(requireContext());
+        if (driverId != null && !driverId.isEmpty())
+            config = config.replace("version=;", "version=" + driverId + ";");
+        return config;
+    }
+
+    private void applyFixedComponents(Container container) {
+        container.setWineVersion(ProtonPackageManager.DEFAULT_IDENTIFIER);
+        container.setFEXCoreVersion("2611");
+        container.setEmulator("FEXCore");
+        container.setFEXCorePreset(com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE);
+        String dx = container.getDXWrapperConfig();
+        if (dx == null || dx.isEmpty()) dx = Container.DEFAULT_DXWRAPPERCONFIG;
+        dx = dx.replace("version=" + com.winlator.cmod.core.DefaultVersion.DXVK, "version=2.6-2-gplasync")
+                .replace(",async=0,asyncCache=0", ",async=1,asyncCache=1");
+        container.setDXWrapper("dxvk+vkd3d");
+        container.setDXWrapperConfig(dx);
+        String driverId = DefaultComponentsInstaller.getInstalledTurnipDriverId(requireContext());
+        if (driverId != null && !driverId.isEmpty()) {
+            java.util.HashMap<String, String> cfg =
+                    GraphicsDriverConfigDialog.parseGraphicsDriverConfig(container.getGraphicsDriverConfig());
+            cfg.put("version", driverId);
+            container.setGraphicsDriverConfig(GraphicsDriverConfigDialog.toGraphicsDriverConfig(cfg));
+        }
+        container.saveData();
     }
 
     private void openDriverSettings(View anchor) {
