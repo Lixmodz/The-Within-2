@@ -639,7 +639,7 @@ public class ControlElement {
         setupPaint(paint, Paint.Style.STROKE, withAlpha(EDGE_SOFT, active ? 74 : 30), Math.max(1f, inputControlsView.getSnappingSize() * 0.20f * scale));
         canvas.drawCircle(cx, cy, radius, paint);
 
-        setupPaint(paint, Paint.Style.FILL, active && fillActive ? withAlpha(accentColor, 190) : withAlpha(DARK_SURFACE, 140), 0);
+        setupPaint(paint, Paint.Style.FILL, active && fillActive ? withAlpha(0xff8795a3, 105) : withAlpha(DARK_SURFACE, 92), 0);
         canvas.drawCircle(cx, cy, radius, paint);
 
         setupPaint(paint, Paint.Style.STROKE, withAlpha(0xffffffff, active ? 44 : 18), Math.max(1f, inputControlsView.getSnappingSize() * 0.08f * scale));
@@ -654,21 +654,21 @@ public class ControlElement {
         float outer = radius * 0.98f;
 
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(active ? 0xff27394b : 0xff080d16, (int)((active ? 190 : 128) * opacity)), 0);
+                withAlpha(active ? 0xff26313b : 0xff101820, (int)((active ? 145 : 92) * opacity)), 0);
         canvas.drawCircle(cx, cy, outer, paint);
 
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffc7d7e8, (int)((active ? 190 : 125) * opacity)),
+                withAlpha(0xffc4ced8, (int)((active ? 165 : 112) * opacity)),
                 Math.max(1.2f, snappingSize * 0.15f * scale));
         canvas.drawCircle(cx, cy, outer * 0.98f, paint);
 
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffedf4fc, (int)((active ? 105 : 55) * opacity)),
+                withAlpha(0xffedf1f5, (int)((active ? 85 : 42) * opacity)),
                 Math.max(1f, snappingSize * 0.07f * scale));
         canvas.drawCircle(cx, cy, outer * 0.88f, paint);
 
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(0xff9fb1c5, (int)((active ? 45 : 22) * opacity)), 0);
+                withAlpha(0xffaab6c2, (int)((active ? 35 : 16) * opacity)), 0);
         canvas.drawCircle(cx - outer * 0.22f, cy - outer * 0.30f, outer * 0.52f, paint);
     }
 
@@ -725,8 +725,8 @@ public class ControlElement {
 
         float arm = size * 0.23f;
         float arrow = size * 0.075f;
-        int idle = withAlpha(0xffe3eaf3, (int)(170 * opacity));
-        int active = withAlpha(0xffff5368, (int)(255 * opacity));
+        int idle = withAlpha(0xffd6dee7, (int)(180 * opacity));
+        int active = withAlpha(0xffffffff, (int)(245 * opacity));
         drawTriangle(canvas, cx, cy - arm, arrow, 0, pressed.length > 0 && pressed[0] ? active : idle);
         drawTriangle(canvas, cx + arm, cy, arrow, 1, pressed.length > 1 && pressed[1] ? active : idle);
         drawTriangle(canvas, cx, cy + arm, arrow, 2, pressed.length > 2 && pressed[2] ? active : idle);
@@ -832,17 +832,17 @@ public class ControlElement {
 
         float opacity = getEffectiveOpacity();
         setupPaint(inputControlsView.getPaint(), Paint.Style.FILL,
-                withAlpha(0xff080d16, (int)((active ? 145 : 105) * opacity)), 0);
+                withAlpha(0xff101820, (int)((active ? 115 : 82) * opacity)), 0);
         canvas.drawPath(body, inputControlsView.getPaint());
 
         setupPaint(inputControlsView.getPaint(), Paint.Style.STROKE,
-                withAlpha(0xffc9d8e8, (int)((active ? 175 : 105) * opacity)),
+                withAlpha(0xffc5ced8, (int)((active ? 155 : 105) * opacity)),
                 Math.max(1f, snappingSize * 0.11f * scale));
         canvas.drawPath(body, inputControlsView.getPaint());
 
         Paint highlight = inputControlsView.getPaint();
         setupPaint(highlight, Paint.Style.STROKE,
-                withAlpha(0xfff4f8ff, (int)((active ? 75 : 34) * opacity)),
+                withAlpha(0xffedf1f5, (int)((active ? 65 : 35) * opacity)),
                 Math.max(1f, snappingSize * 0.055f * scale));
         canvas.drawLine(left + shoulder + corner * 0.35f, top + 1.5f,
                 right - shoulder - corner * 0.35f, top + 1.5f, highlight);
@@ -908,19 +908,6 @@ public class ControlElement {
             case D_PAD: {
                 float cx = boundingBox.centerX();
                 float cy = boundingBox.centerY();
-                Bitmap dpadSkin = loadCustomIconBitmap();
-                if (dpadSkin != null) {
-                    drawSkinBitmap(canvas, dpadSkin, boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom, active ? 255 : 230);
-                    float indicatorR = Math.min(boundingBox.width(), boundingBox.height()) * 0.14f;
-                    float dist = Math.min(boundingBox.width(), boundingBox.height()) * 0.32f;
-                    setupPaint(paint, Paint.Style.FILL, withAlpha(getThemeColor(), 130), 0);
-                    if (states.length > 0 && states[0]) canvas.drawCircle(cx, cy - dist, indicatorR, paint);
-                    if (states.length > 1 && states[1]) canvas.drawCircle(cx + dist, cy, indicatorR, paint);
-                    if (states.length > 2 && states[2]) canvas.drawCircle(cx, cy + dist, indicatorR, paint);
-                    if (states.length > 3 && states[3]) canvas.drawCircle(cx - dist, cy, indicatorR, paint);
-                    break;
-                }
-
                 float base = Math.min(boundingBox.width(), boundingBox.height());
                 boolean[] pressed = new boolean[] {
                         states.length > 0 && states[0], states.length > 1 && states[1],
