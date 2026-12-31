@@ -288,16 +288,64 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             navigationView.setCheckedItem(menuItemId);
             selectBottomDestination(menuItemId);
 
-            boolean imageFsInstalling = ImageFsInstaller.installIfNeeded(this, () -> {
-                requestAppPermissions();
-                com.winlator.cmod.core.DefaultComponentsInstaller.ensureInstalled(this);
-            });
-            if (!imageFsInstalling) {
-                com.winlator.cmod.core.DefaultComponentsInstaller.ensureInstalled(this);
-                if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-                    startForegroundService(notificationService);
-            }
+            beginSilentPreparation();
         }
+    }
+
+    private void beginSilentPreparation() {
+        android.widget.ProgressBar progress = new android.widget.ProgressBar(
+                this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setProgress(0);
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.setPadding(28, 24, 28, 24);
+        frame.addView(progress, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        AlertDialog progressDialog = new AlertDialog.Builder(this)
+                .setView(frame)
+                .create();
+        progressDialog.setCancelable(false);
+        progressDialog.setCanceledOnTouchOutside(false);
+        progressDialog.show();
+
+        Runnable finish = () -> {
+            if (!isFinishing() && progressDialog.isShowing()) progressDialog.dismiss();
+            requestAppPermissions();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED) {
+                startForegroundService(notificationService);
+            }
+        };
+
+        com.winlator.cmod.xenvironment.ImageFs imageFs =
+                com.winlator.cmod.xenvironment.ImageFs.find(this);
+        if (!imageFs.isValid() || imageFs.getVersion() < ImageFsInstaller.LATEST_VERSION) {
+            ImageFsInstaller.installFromAssetsSilently(this,
+                    new ImageFsInstaller.InstallationProgressListener() {
+                        @Override public void onProgress(int value) {
+                            if (!isFinishing()) progress.setProgress(Math.min(60, Math.max(0, value * 60 / 100)));
+                        }
+                        @Override public void onFinished(boolean success) {
+                            if (success) installDefaultComponents(progress, progressDialog, finish);
+                            else finish.run();
+                        }
+                    });
+        } else {
+            installDefaultComponents(progress, progressDialog, finish);
+        }
+    }
+
+    private void installDefaultComponents(android.widget.ProgressBar progress,
+            AlertDialog progressDialog, Runnable finish) {
+        com.winlator.cmod.core.DefaultComponentsInstaller.ensureInstalled(this,
+                new com.winlator.cmod.core.DefaultComponentsInstaller.ProgressListener() {
+                    @Override public void onProgress(int value) {
+                        if (!isFinishing()) progress.setProgress(Math.max(60, Math.min(100, value)));
+                    }
+                    @Override public void onFinished() { finish.run(); }
+                });
     }
 
     private void updateStorageFooter() {
