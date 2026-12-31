@@ -616,6 +616,17 @@ public class XServerDisplayActivity extends AppCompatActivity {
         if (!removeLoadingBarWhenBootingGames) preloaderDialog.show(R.string.starting_up);
 
         inputControlsManager = new InputControlsManager(this);
+        // Apply the renderer selected in TEW2 Settings > Beta to this game's active container/shortcut.
+        boolean tew2UseDisplayX = "pfx2".equals(
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                        .getString("tew2_beta_renderer", "x1"));
+        if (shortcut != null) {
+            shortcut.setUseDisplayX(tew2UseDisplayX);
+            shortcut.saveData();
+        } else if (container != null) {
+            container.setUseDisplayX(tew2UseDisplayX);
+            container.saveData();
+        }
         boolean useDisplayX = isDisplayXEnabled();
         performanceMode = shortcut != null
                 ? shortcut.getDisplayXPerformanceMode() : container.getDisplayXPerformanceMode();
