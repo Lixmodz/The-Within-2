@@ -626,6 +626,14 @@ public class InputControlsView extends View {
         updateTouchscreenTimeout(event);
 
         if (editMode && readyToDraw) {
+            // Never allow the first edit to run against an unloaded profile. The old
+            // save path intentionally preserved disk data while elementsLoaded=false,
+            // which made the first Save appear successful but discard the edit.
+            if (profile != null && !profile.isElementsLoaded()) {
+                synchronized (profile) {
+                    if (!profile.isElementsLoaded()) profile.loadElements(this);
+                }
+            }
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN: {
                     if (onEditStartListener != null) onEditStartListener.run();
