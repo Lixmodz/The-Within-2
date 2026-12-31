@@ -775,40 +775,47 @@ public class ControlElement {
     }
 
     // GameHub-inspired shoulder buttons: dark translucent body, soft glass rim and angled ends.
+    // GameHub-style translucent shoulder buttons with angled outer ends.
     private void drawTew2Shoulder(Canvas canvas, Rect bounds, boolean active, String label, int snappingSize) {
-        float inset = Math.max(2f, snappingSize * 0.12f);
-        float slant = Math.min(bounds.height() * 0.34f, bounds.width() * 0.16f);
+        float inset = Math.max(1.5f, snappingSize * 0.07f);
         float left = bounds.left + inset;
         float top = bounds.top + inset;
         float right = bounds.right - inset;
         float bottom = bounds.bottom - inset;
+        float width = right - left;
+        float height = bottom - top;
+        float shoulder = Math.min(width * 0.19f, height * 0.46f);
+        float corner = Math.max(4f, height * 0.22f);
 
         Path body = inputControlsView.getPath();
         body.reset();
-        body.moveTo(left + slant, top);
-        body.lineTo(right - slant, top);
-        body.quadTo(right, top, right - inset * 0.25f, top + slant * 0.55f);
-        body.lineTo(right, bottom - slant * 0.55f);
-        body.quadTo(right, bottom, right - slant, bottom);
-        body.lineTo(left + slant, bottom);
-        body.quadTo(left, bottom, left + inset * 0.25f, bottom - slant * 0.55f);
-        body.lineTo(left, top + slant * 0.55f);
-        body.quadTo(left, top, left + slant, top);
+        body.moveTo(left + shoulder, top);
+        body.lineTo(right - shoulder, top);
+        body.cubicTo(right - shoulder * 0.35f, top, right, top + corner * 0.15f, right, top + corner);
+        body.lineTo(right - shoulder * 0.20f, bottom - corner);
+        body.cubicTo(right - shoulder * 0.25f, bottom, right - shoulder * 0.42f, bottom, right - shoulder, bottom);
+        body.lineTo(left + shoulder, bottom);
+        body.cubicTo(left + shoulder * 0.42f, bottom, left + shoulder * 0.25f, bottom, left + shoulder * 0.20f, bottom - corner);
+        body.lineTo(left, top + corner);
+        body.cubicTo(left, top + corner * 0.15f, left + shoulder * 0.35f, top, left + shoulder, top);
         body.close();
 
+        float opacity = getEffectiveOpacity();
         setupPaint(inputControlsView.getPaint(), Paint.Style.FILL,
-                withAlpha(0xff070b12, active ? 205 : 172), 0);
+                withAlpha(0xff080d16, (int)((active ? 145 : 105) * opacity)), 0);
         canvas.drawPath(body, inputControlsView.getPaint());
 
         setupPaint(inputControlsView.getPaint(), Paint.Style.STROKE,
-                withAlpha(0xffc7d7ed, active ? 220 : 135),
-                Math.max(1f, snappingSize * 0.13f));
+                withAlpha(0xffc9d8e8, (int)((active ? 175 : 105) * opacity)),
+                Math.max(1f, snappingSize * 0.11f * scale));
         canvas.drawPath(body, inputControlsView.getPaint());
 
         Paint highlight = inputControlsView.getPaint();
-        setupPaint(highlight, Paint.Style.STROKE, withAlpha(0xffffffff, active ? 115 : 58),
-                Math.max(1f, snappingSize * 0.08f));
-        canvas.drawLine(left + slant + inset, top + inset, right - slant - inset, top + inset, highlight);
+        setupPaint(highlight, Paint.Style.STROKE,
+                withAlpha(0xfff4f8ff, (int)((active ? 75 : 34) * opacity)),
+                Math.max(1f, snappingSize * 0.055f * scale));
+        canvas.drawLine(left + shoulder + corner * 0.35f, top + 1.5f,
+                right - shoulder - corner * 0.35f, top + 1.5f, highlight);
 
         drawCenteredText(canvas, label, bounds.centerX(), bounds.centerY(),
                 bounds.width() * 0.72f, snappingSize * 2.0f * scale, 0xffffffff);
