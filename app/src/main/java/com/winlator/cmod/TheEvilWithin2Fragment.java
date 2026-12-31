@@ -419,7 +419,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             controlsLp.topMargin = dp(8);
             controlsLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
             panel.addView(controls, controlsLp);
-            controls.setTextSize(12);
+            controls.setTextSize(11);
             controls.setOnClickListener(v -> {
                 com.winlator.cmod.inputcontrols.InputControlsManager controlsManager =
                         new com.winlator.cmod.inputcontrols.InputControlsManager(requireContext());
