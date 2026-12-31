@@ -270,13 +270,13 @@ android {
     }
 
     defaultConfig {
-        applicationId (project.hasProperty("appId") && project.property("appId").toString().trim() ? project.property("appId").toString().trim() : "com.winlator.cmod")
+        applicationId (project.hasProperty("appId") && project.property("appId").toString().trim() ? project.property("appId").toString().trim() : "moe.wcp.of")
         minSdkVersion 28
         // We’re preserving Winlator’s request to keep targetSdkVersion at 28
         targetSdkVersion 28
 
-        versionCode 68
-        versionName "5.1"
+        versionCode 69
+        versionName "0.6.0"
 
         // Signed provenance for the Actions updater; local builds have no CI identity.
         def ciBranch = System.getenv("GITHUB_REF_NAME") ?: ""
