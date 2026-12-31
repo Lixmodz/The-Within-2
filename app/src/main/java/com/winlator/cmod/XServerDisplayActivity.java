@@ -1505,9 +1505,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // "Medio" keeps the normal runtime; "Performance" enables the ADPF booster.
         String tew2BoosterMode = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .getString("tew2_performance_preset", "intermediate");
-        // Match Ludashi: the global ADPF booster is for Vulkan/EGL; DisplayX uses its own performanceMode flag.
-        boolean enablePerfBoost = !isDisplayXEnabled()
-                && ("performance".equals(tew2BoosterMode) || "maximum".equals(tew2BoosterMode));
+        // The selected TEW2 booster applies to both X1 (Vulkan) and PFx2 (DisplayX).
+        boolean enablePerfBoost = "performance".equals(tew2BoosterMode)
+                || "maximum".equals(tew2BoosterMode);
         final int dxvkFpsLimit;
         {
             int parsed = 0;
