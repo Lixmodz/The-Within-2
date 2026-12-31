@@ -167,84 +167,48 @@ public class PreloaderDialog {
     }
 
     private void configureLaunchScreen(int textResId) {
-        View root = dialog.findViewById(R.id.PreloaderRoot);
+        FrameLayout root = dialog.findViewById(R.id.PreloaderRoot);
         View launchScrim = dialog.findViewById(R.id.LaunchScrim);
         View launchInfo = dialog.findViewById(R.id.LaunchInfo);
         View loadingPanel = dialog.findViewById(R.id.LoadingPanel);
         ImageView artworkView = dialog.findViewById(R.id.LaunchArtwork);
-        TextView launchTitle = dialog.findViewById(R.id.LaunchTitle);
-        TextView launchMeta = dialog.findViewById(R.id.LaunchMeta);
-        TextView launchStatus = dialog.findViewById(R.id.LaunchStatus);
         LinearProgressIndicator launchProgress = dialog.findViewById(R.id.LaunchProgress);
 
-        root.setBackgroundColor(WinlatorLegacyTheme.background(activity));
-        loadingPanel.setVisibility(View.GONE);
-        launchInfo.setVisibility(View.VISIBLE);
-        launchProgress.setVisibility(View.VISIBLE);
-        launchProgress.setIndicatorColor(WinlatorLegacyTheme.primary(activity));
-        launchProgress.setTrackColor(withAlpha(WinlatorLegacyTheme.primary(activity), 0x35));
-        if (launchProgressPercent >= 0) {
-            launchProgress.setIndeterminate(false);
-            launchProgress.setMax(100);
-            launchProgress.setProgressCompat(Math.max(0, Math.min(100, launchProgressPercent)), false);
-        } else {
-            launchProgress.setIndeterminate(true);
-        }
+        root.setBackgroundColor(Color.BLACK);
+        root.removeAllViews();
+        root.setClickable(false);
+        root.setFocusable(false);
 
-        String launchTitleText = resolveLaunchTitle();
-        launchTitle.setText(launchTitleText);
-        if (launchMeta != null) {
-            if (!TextUtils.isEmpty(launchSummary)) {
-                launchMeta.setText(launchSummary);
-                launchMeta.setVisibility(View.VISIBLE);
-            } else {
-                launchMeta.setVisibility(View.GONE);
-            }
-        }
-        if (!TextUtils.isEmpty(launchStageText)) {
-            launchStatus.setText(launchStageText);
-        } else {
-            launchStatus.setText(textResId);
-        }
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.setPadding(0, 0, dp(24), 0);
+        FrameLayout.LayoutParams headerParams = new FrameLayout.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP | android.view.Gravity.RIGHT);
+        headerParams.topMargin = dp(22);
+        header.addView(new android.widget.ProgressBar(activity, null,
+                android.R.attr.progressBarStyleSmall), new LinearLayout.LayoutParams(dp(20), dp(20)));
+
+        TextView title = new TextView(activity);
+        title.setText("The Evil Within 2");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(16);
+        title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        titleParams.leftMargin = dp(10);
+        header.addView(title, titleParams);
+        root.addView(header, headerParams);
 
         releaseArtwork();
-        artworkView.setImageDrawable(null);
-        artworkView.setVisibility(View.GONE);
-        launchScrim.setVisibility(View.GONE);
-        applyLaunchTextColors(false);
+        launchSummary = null;
+        launchStageText = null;
+        launchProgressPercent = -1;
+    }
 
-        final File userArtwork = getLaunchUserArtworkFile();
-        final boolean hasUserArtwork = isUsableImageFile(userArtwork);
-        final File banner = getLaunchBannerFile();
-        final boolean hasBanner = isUsableImageFile(banner);
-        final File artwork = hasUserArtwork ? userArtwork
-                : hasBanner ? banner : getLaunchCoverFile();
-        if (isUsableImageFile(artwork)) {
-            ARTWORK_EXECUTOR.execute(() -> {
-                final Bitmap decoded = decodeArtwork(artwork);
-                if (decoded == null) return;
-                activity.runOnUiThread(() -> {
-                    if (dialog == null || !dialog.isShowing()) {
-                        if (!decoded.isRecycled()) decoded.recycle();
-                        return;
-                    }
-                    releaseArtwork();
-                    artworkBitmap = decoded;
-                    ImageView av = dialog.findViewById(R.id.LaunchArtwork);
-                    View scrim = dialog.findViewById(R.id.LaunchScrim);
-                    if (av != null) {
-                        av.setImageBitmap(decoded);
-                        av.setVisibility(View.VISIBLE);
-                    }
-                    if (scrim != null) scrim.setVisibility(View.VISIBLE);
-                    applyLaunchTextColors(true);
-                });
-            });
-        }
-
-        if (!hasUserArtwork && !hasBanner && banner != null) {
-            requestTheGamesDbBanner(launchTitleText, banner);
-        }
+    private int dp(float value) {
+        return Math.round(value * activity.getResources().getDisplayMetrics().density);
     }
 
     private int withAlpha(int color, int alpha) {
