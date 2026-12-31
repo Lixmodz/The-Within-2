@@ -653,22 +653,23 @@ public class ControlElement {
         float opacity = getEffectiveOpacity();
         float outer = radius * 0.98f;
 
+        // A/B/X/Y keep their crimson glass finish; the other controls stay neutral GameHub grey.
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(active ? 0xff26313b : 0xff101820, (int)((active ? 145 : 92) * opacity)), 0);
+                withAlpha(active ? 0xff9f142b : 0xff351018, (int)((active ? 175 : 118) * opacity)), 0);
         canvas.drawCircle(cx, cy, outer, paint);
 
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffc4ced8, (int)((active ? 165 : 112) * opacity)),
+                withAlpha(0xffe45a70, (int)((active ? 220 : 155) * opacity)),
                 Math.max(1.2f, snappingSize * 0.15f * scale));
         canvas.drawCircle(cx, cy, outer * 0.98f, paint);
 
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffedf1f5, (int)((active ? 85 : 42) * opacity)),
+                withAlpha(0xffffa0ad, (int)((active ? 105 : 58) * opacity)),
                 Math.max(1f, snappingSize * 0.07f * scale));
         canvas.drawCircle(cx, cy, outer * 0.88f, paint);
 
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(0xffaab6c2, (int)((active ? 35 : 16) * opacity)), 0);
+                withAlpha(0xffff657b, (int)((active ? 48 : 25) * opacity)), 0);
         canvas.drawCircle(cx - outer * 0.22f, cy - outer * 0.30f, outer * 0.52f, paint);
     }
 
