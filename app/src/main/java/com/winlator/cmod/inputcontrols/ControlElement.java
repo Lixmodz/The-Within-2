@@ -891,18 +891,7 @@ public class ControlElement {
                 if (baseSkin != null) {
                     drawSkinBitmap(canvas, baseSkin, cx - outer, cy - outer, cx + outer, cy + outer, active ? 255 : 225);
                 } else {
-                    setupPaint(paint, Paint.Style.FILL, withAlpha(DARK_SURFACE, active ? 155 : 118), 0);
-                    canvas.drawCircle(cx, cy, outer, paint);
-
-                    setupPaint(paint, Paint.Style.STROKE, withAlpha(EDGE_SOFT, active ? 62 : 26), Math.max(1f, snappingSize * 0.20f * scale));
-                    canvas.drawCircle(cx, cy, outer * 0.96f, paint);
-                    setupPaint(paint, Paint.Style.STROKE, withAlpha(getThemeColor(), active ? 72 : 20), Math.max(1f, snappingSize * 0.50f * scale));
-                    canvas.drawCircle(cx, cy, outer * 0.98f, paint);
-
-                    setupPaint(paint, Paint.Style.STROKE, currentPointerId != -1
-                            ? withStickFeedbackAlpha(getThemeColor(), 235) : withAlpha(getThemeColor(), active ? 235 : 205),
-                            Math.max(1f, snappingSize * 0.22f * scale));
-                    canvas.drawCircle(cx, cy, innerRing, paint);
+                    drawTew2StickBase(canvas, cx, cy, outer, innerRing, snappingSize, active);
                 }
 
                 float thumbstickX = getCurrentPosition().x;
@@ -912,14 +901,8 @@ public class ControlElement {
                 if (thumbSkin != null) {
                     drawSkinBitmap(canvas, thumbSkin, thumbstickX - thumbRadius, thumbstickY - thumbRadius, thumbstickX + thumbRadius, thumbstickY + thumbRadius, currentPointerId != -1 ? 255 : 235);
                 } else {
-                    setupPaint(paint, Paint.Style.FILL, currentPointerId != -1
-                            ? withStickFeedbackAlpha(getThemeColor(), 180) : withAlpha(DARK_SURFACE, 190), 0);
-                    canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius, paint);
-
-                    setupPaint(paint, Paint.Style.STROKE, currentPointerId != -1
-                            ? withStickFeedbackAlpha(0xffffffff, 245) : withAlpha(EDGE_SOFT, 45),
-                            Math.max(1f, snappingSize * 0.12f * scale));
-                    canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius * 0.96f, paint);
+                    drawTew2StickThumb(canvas, thumbstickX, thumbstickY, thumbRadius, snappingSize,
+                            currentPointerId != -1);
                 }
                 break;
             }
@@ -936,6 +919,69 @@ public class ControlElement {
                 break;
             }
         }
+    }
+
+    // The fixed left movement stick uses a TEW2-inspired dark metal and crimson finish.
+    // Input processing and analog response remain unchanged.
+    private void drawTew2StickBase(Canvas canvas, float cx, float cy, float outer,
+            float innerRing, int snappingSize, boolean active) {
+        Paint paint = inputControlsView.getPaint();
+        float opacity = getEffectiveOpacity();
+        setupPaint(paint, Paint.Style.FILL,
+                withAlpha(0xff111216, (int)((active ? 220 : 178) * opacity)), 0);
+        canvas.drawCircle(cx, cy, outer, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xff7d2026, (int)((active ? 230 : 170) * opacity)),
+                Math.max(1.5f, snappingSize * 0.62f * scale));
+        canvas.drawCircle(cx, cy, outer * 0.91f, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffa83a3d, (int)((active ? 170 : 105) * opacity)),
+                Math.max(1f, snappingSize * 0.16f * scale));
+        canvas.drawCircle(cx, cy, outer * 0.78f, paint);
+
+        setupPaint(paint, Paint.Style.FILL,
+                withAlpha(0xff08090c, (int)(190 * opacity)), 0);
+        canvas.drawCircle(cx, cy, innerRing * 0.91f, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffc04a43, (int)((active ? 210 : 145) * opacity)),
+                Math.max(1f, snappingSize * 0.24f * scale));
+        canvas.drawCircle(cx, cy, innerRing, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffd6c2a2, (int)(active ? 65 * opacity : 35 * opacity)),
+                Math.max(1f, snappingSize * 0.08f * scale));
+        canvas.drawCircle(cx, cy, outer * 0.98f, paint);
+    }
+
+    private void drawTew2StickThumb(Canvas canvas, float cx, float cy, float radius,
+            int snappingSize, boolean pressed) {
+        Paint paint = inputControlsView.getPaint();
+        float opacity = getEffectiveOpacity();
+        setupPaint(paint, Paint.Style.FILL,
+                withAlpha(0xff1a1b20, (int)((pressed ? 245 : 220) * opacity)), 0);
+        canvas.drawCircle(cx, cy, radius, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xff9b252b, (int)((pressed ? 255 : 205) * opacity)),
+                Math.max(1.5f, snappingSize * 0.42f * scale));
+        canvas.drawCircle(cx, cy, radius * 0.88f, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffd1b99a, (int)((pressed ? 150 : 82) * opacity)),
+                Math.max(1f, snappingSize * 0.10f * scale));
+        canvas.drawCircle(cx, cy, radius * 0.69f, paint);
+
+        setupPaint(paint, Paint.Style.FILL,
+                withAlpha(0xff08090b, (int)(190 * opacity)), 0);
+        canvas.drawCircle(cx, cy, radius * 0.48f, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffc43b3b, (int)((pressed ? 230 : 150) * opacity)),
+                Math.max(1f, snappingSize * 0.14f * scale));
+        canvas.drawCircle(cx, cy, radius * 0.48f, paint);
     }
 
     private Bitmap loadCustomIconBitmap() {
