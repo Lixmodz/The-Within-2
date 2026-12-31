@@ -191,6 +191,7 @@ public abstract class ImageFsInstaller {
             final String expectedSha = "6d2ef38912d3818d8d6deb7ced2fcd69fcd6618012e526ee6b770f313e9c40b5";
             boolean downloaded = false;
             try {
+                archive.delete();
                 for (int attempt = 1; attempt <= 3 && !downloaded; attempt++) {
                     partial.delete();
                     try {
