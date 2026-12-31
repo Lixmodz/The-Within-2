@@ -334,39 +334,67 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.LinearLayout panel = new android.widget.LinearLayout(requireContext());
             panel.setOrientation(android.widget.LinearLayout.VERTICAL);
             panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-            panel.setPadding(dp(22), dp(26), dp(22), dp(28));
+            panel.setPadding(dp(18), dp(18), dp(18), dp(20));
             android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xF20A0B10, 0xF20E1118, 0xF20A0B10});
-            panelBg.setCornerRadius(dp(22));
+                    new int[]{0xF20B0C10, 0xF2181A20, 0xF20B0C10});
+            panelBg.setCornerRadius(dp(18));
+            panelBg.setStroke(dp(1), 0xFF30343D);
             panel.setBackground(panelBg);
 
             TextView title = new TextView(requireContext());
             title.setText("CONFIGURACIÓN");
             title.setTextColor(android.graphics.Color.WHITE);
-            title.setTextSize(24);
+            title.setTextSize(22);
             title.setGravity(android.view.Gravity.CENTER);
-            title.setPadding(0, 0, 0, dp(24));
+            title.setPadding(0, 0, 0, dp(14));
             panel.addView(title, new android.widget.LinearLayout.LayoutParams(-1, -2));
 
-            android.widget.Button driver = makeButton("DRIVER");
-            android.widget.Button booster = makeButton("POTENCIADOR");
-            android.widget.Button beta = makeButton("BETA");
-            android.widget.Button sensitivity = makeButton("SENSIBILIDAD TÁCTIL");
-            android.widget.Button fps = makeButton("FPS");
-            for (android.widget.Button button : new android.widget.Button[]{driver, booster, beta, sensitivity, fps}) {
-                android.widget.LinearLayout.LayoutParams lp =
-                        new android.widget.LinearLayout.LayoutParams(-1, dp(66));
-                lp.topMargin = dp(14);
-                panel.addView(button, lp);
-            }
+            android.widget.Button driver = makeArtworkButton("DRIVER", "bt_Driver.png");
+            android.widget.Button booster = makeArtworkButton("POTENCIADOR", "bt_potenciador.png");
+            android.widget.Button beta = makeArtworkButton("BETA", "bt_beta.png");
+            android.widget.Button sensitivity = makeArtworkButton("SENSIBILIDAD TÁCTIL", "bt_sensibilidad.png");
+            android.widget.Button fps = makeArtworkButton("FPS", "bt_fps.png");
+
+            android.widget.LinearLayout rowOne = new android.widget.LinearLayout(requireContext());
+            rowOne.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            android.widget.LinearLayout rowTwo = new android.widget.LinearLayout(requireContext());
+            rowTwo.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            android.widget.LinearLayout.LayoutParams rowLp =
+                    new android.widget.LinearLayout.LayoutParams(-1, dp(62));
+            rowLp.topMargin = dp(10);
+            panel.addView(rowOne, rowLp);
+            android.widget.LinearLayout.LayoutParams rowTwoLp =
+                    new android.widget.LinearLayout.LayoutParams(-1, dp(62));
+            rowTwoLp.topMargin = dp(12);
+            panel.addView(rowTwo, rowTwoLp);
+
+            android.widget.LinearLayout.LayoutParams cellLp =
+                    new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
+            android.widget.LinearLayout.LayoutParams cellRightLp =
+                    new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
+            cellRightLp.leftMargin = dp(12);
+            rowOne.addView(driver, cellLp);
+            rowOne.addView(booster, cellRightLp);
+            android.widget.LinearLayout.LayoutParams cellTwoLp =
+                    new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
+            android.widget.LinearLayout.LayoutParams cellTwoRightLp =
+                    new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
+            cellTwoRightLp.leftMargin = dp(12);
+            rowTwo.addView(beta, cellTwoLp);
+            rowTwo.addView(sensitivity, cellTwoRightLp);
+
+            android.widget.LinearLayout.LayoutParams fpsLp =
+                    new android.widget.LinearLayout.LayoutParams(dp(210), dp(62));
+            fpsLp.topMargin = dp(12);
+            panel.addView(fps, fpsLp);
 
             android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
-            scroll.setFillViewport(true);
+            scroll.setFillViewport(false);
             scroll.setClipToPadding(false);
             scroll.setVerticalScrollBarEnabled(true);
             scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-            scroll.setPadding(dp(8), dp(8), dp(8), dp(12));
+            scroll.setPadding(dp(6), dp(6), dp(6), dp(8));
             scroll.addView(panel, new android.widget.ScrollView.LayoutParams(-1, -2));
 
             android.app.AlertDialog settings = new android.app.AlertDialog.Builder(requireContext())
@@ -374,27 +402,36 @@ public final class TheEvilWithin2Fragment extends Fragment {
             settings.setOnShowListener(d -> {
                 if (settings.getWindow() != null) {
                     settings.getWindow().setBackgroundDrawable(
-                            new android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK));
-                    settings.getWindow().setLayout(
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+                            new android.graphics.drawable.ColorDrawable(0xFF111318));
+                    int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
+                    int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.78f);
+                    settings.getWindow().setLayout(width, height);
                 }
             });
 
             driver.setOnClickListener(v -> {
-                TextView value = new TextView(requireContext());
-                value.setTag(container.getGraphicsDriverConfig());
-                GraphicsDriverConfigDialog driverDialog =
-                        new GraphicsDriverConfigDialog(value, container.getGraphicsDriver(), value);
-                driverDialog.setTitle("DRIVER GRÁFICO");
-                driverDialog.show();
-                driverDialog.setOnDismissListener(dismissed -> {
-                    Object updated = value.getTag();
-                    if (updated instanceof String) {
-                        container.setGraphicsDriverConfig((String) updated);
-                        container.saveData();
+                android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("DRIVER GRÁFICO")
+                        .setMessage("El driver gráfico está configurado para este juego.")
+                        .setPositiveButton("Continuar", (d, which) -> d.dismiss())
+                        .create();
+                dialog.setOnShowListener(d -> {
+                    if (dialog.getWindow() != null) {
+                        dialog.getWindow().setBackgroundDrawable(
+                                new android.graphics.drawable.ColorDrawable(0xFF34363B));
+                        dialog.getWindow().setLayout(
+                                (int) (getResources().getDisplayMetrics().widthPixels * 0.78f),
+                                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
                     }
                 });
+                dialog.show();
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setBackgroundDrawable(
+                            new android.graphics.drawable.ColorDrawable(0xFF34363B));
+                    dialog.getWindow().setLayout(
+                            (int) (getResources().getDisplayMetrics().widthPixels * 0.78f),
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                }
             });
 
             android.content.SharedPreferences prefs =
@@ -465,13 +502,15 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 fps.setText(enabled ? "FPS: ACTIVADO" : "FPS: DESACTIVADO");
             });
             settings.show();
-            if (settings.getWindow() != null) settings.getWindow().setLayout(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+            if (settings.getWindow() != null) {
+                int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
+                int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.78f);
+                settings.getWindow().setLayout(width, height);
+            }
         });
     }
 
-    private void showBetaRendererDialog(android.content.SharedPreferences prefs) {
+        private void showBetaRendererDialog(android.content.SharedPreferences prefs) {
         String[] labels = {"X1", "PFx2"};
         String[] values = {"x1", "pfx2"};
         String saved = prefs.getString("tew2_beta_renderer", "x1");
