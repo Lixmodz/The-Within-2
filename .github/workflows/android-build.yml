@@ -25,6 +25,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Rust Android target
+        run: |
+          rustup target add aarch64-linux-android
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
