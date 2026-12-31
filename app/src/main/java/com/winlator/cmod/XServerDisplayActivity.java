@@ -735,6 +735,18 @@ public class XServerDisplayActivity extends AppCompatActivity {
             }
         }
 
+        // TEW2 launcher: always assign the bundled virtual gamepad profile to this
+        // game's shortcut before setupUI reads it. This avoids the generic profile
+        // confirmation dialog and guarantees a visible, usable touchscreen gamepad.
+        if (shortcut != null && shortcut.getExtra("controlsProfile", "").isEmpty()) {
+            ControlsProfile tew2DefaultControls = inputControlsManager.getProfile(3);
+            if (tew2DefaultControls != null) {
+                shortcut.putExtra("controlsProfile", String.valueOf(tew2DefaultControls.id));
+                shortcut.saveData();
+            } else {
+                Log.e("TEW2Controls", "Bundled Virtual Gamepad profile (id=3) is missing.");
+            }
+        }
         String controlsProfile = shortcut != null ? shortcut.getExtra("controlsProfile", "") : "";
 
         createNotifcationChannel();
