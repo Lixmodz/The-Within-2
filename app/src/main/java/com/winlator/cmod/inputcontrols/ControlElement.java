@@ -565,8 +565,8 @@ public class ControlElement {
     private int getThemeColor() {
         if (customColor != 0) return customColor;
         ControlsProfile profile = inputControlsView.getProfile();
-        int schemeColor = profile != null ? profile.getThemeColor() : 0;
-        return schemeColor != 0 ? schemeColor : 0xffffffff;
+        // The Evil Within 2 touch controls use a unified crimson GameHub-inspired theme.
+        return 0xffd51f36;
     }
 
     private boolean isVisuallyPressed() {
@@ -654,21 +654,21 @@ public class ControlElement {
         float outer = radius * 0.98f;
 
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(0xff080a0e, (int)((active ? 218 : 178) * opacity)), 0);
+                withAlpha(active ? 0xff9f1025 : 0xff250a10, (int)((active ? 205 : 145) * opacity)), 0);
         canvas.drawCircle(cx, cy, outer, paint);
 
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffc7d2df, (int)((active ? 205 : 150) * opacity)),
+                withAlpha(0xffff7182, (int)((active ? 220 : 155) * opacity)),
                 Math.max(1.2f, snappingSize * 0.15f * scale));
         canvas.drawCircle(cx, cy, outer * 0.98f, paint);
 
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffeef4ff, (int)((active ? 95 : 58) * opacity)),
+                withAlpha(0xffffa3ad, (int)((active ? 115 : 68) * opacity)),
                 Math.max(1f, snappingSize * 0.07f * scale));
         canvas.drawCircle(cx, cy, outer * 0.88f, paint);
 
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(0xff9aa9bd, (int)((active ? 38 : 20) * opacity)), 0);
+                withAlpha(0xfff04a60, (int)((active ? 55 : 30) * opacity)), 0);
         canvas.drawCircle(cx - outer * 0.22f, cy - outer * 0.30f, outer * 0.52f, paint);
     }
 
