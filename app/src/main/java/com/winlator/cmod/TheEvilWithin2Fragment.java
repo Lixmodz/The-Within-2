@@ -355,6 +355,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.Button beta = makeArtworkButton("BETA", "bt_beta.png");
             android.widget.Button sensitivity = makeArtworkButton("SENSIBILIDAD TÁCTIL", "bt_sensibilidad.png");
             android.widget.Button fps = makeArtworkButton("FPS", "bt_fps.png");
+            android.widget.Button controls = makeButton("CONFIGURAR CONTROLES");
 
             android.widget.LinearLayout rowOne = new android.widget.LinearLayout(requireContext());
             rowOne.setOrientation(android.widget.LinearLayout.HORIZONTAL);
@@ -388,6 +389,16 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     new android.widget.LinearLayout.LayoutParams(dp(210), dp(62));
             fpsLp.topMargin = dp(12);
             panel.addView(fps, fpsLp);
+
+            android.widget.LinearLayout.LayoutParams controlsLp =
+                    new android.widget.LinearLayout.LayoutParams(-1, dp(62));
+            controlsLp.topMargin = dp(12);
+            panel.addView(controls, controlsLp);
+            controls.setOnClickListener(v -> {
+                Intent editorIntent = new Intent(requireContext(), ControlsEditorActivity.class);
+                editorIntent.putExtra("profile_id", 0);
+                startActivity(editorIntent);
+            });
 
             android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
             scroll.setFillViewport(false);
