@@ -728,7 +728,7 @@ public class ControlElement {
         }
         if (tew2ControlsAtlas == null) return false;
 
-        int cellSize = 64;
+        int cellSize = 48;
         Rect src = new Rect((cell % 5) * cellSize, (cell / 5) * cellSize,
                 (cell % 5 + 1) * cellSize, (cell / 5 + 1) * cellSize);
         float side = Math.min(width, height) * 0.78f;
