@@ -130,8 +130,30 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         if (selectedLabel == null || controlsView == null) return;
         com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
         selectedLabel.setText(element == null
-                ? "Selecciona y arrastra un control"
-                : "Control · " + Math.round(element.getScale() * 100) + "%");
+                ? "Toca un control para seleccionarlo y arrástralo"
+                : "SELECCIONADO: " + controlName(element) + " · " + Math.round(element.getScale() * 100) + "%");
+    }
+
+    private String controlName(com.winlator.cmod.inputcontrols.ControlElement element) {
+        if (element == null || element.getBindingCount() == 0) return "Control";
+        String binding = element.getBindingAt(0).name();
+        switch (binding) {
+            case "GAMEPAD_BUTTON_A": return "Interactuar / recoger";
+            case "GAMEPAD_BUTTON_B": return "Linterna";
+            case "GAMEPAD_BUTTON_X": return "Recargar";
+            case "GAMEPAD_BUTTON_Y": return "Curar / comunicador";
+            case "GAMEPAD_BUTTON_L1": return "Arsenal";
+            case "GAMEPAD_BUTTON_L2": return "Apuntar";
+            case "GAMEPAD_BUTTON_R1": return "Cubrirse";
+            case "GAMEPAD_BUTTON_R2": return "Golpe cuerpo a cuerpo";
+            case "GAMEPAD_BUTTON_L3": return "Esprintar";
+            case "GAMEPAD_BUTTON_R3": return "Sigilo";
+            case "GAMEPAD_BUTTON_START": return "Pausa";
+            case "GAMEPAD_BUTTON_SELECT": return "Mapa";
+            case "GAMEPAD_LEFT_THUMB_UP": return "Movimiento";
+            case "GAMEPAD_RIGHT_THUMB_UP": return "Cámara";
+            default: return binding.replace("GAMEPAD_BUTTON_", "").replace('_', ' ');
+        }
     }
 
     private int dp(int value) {
