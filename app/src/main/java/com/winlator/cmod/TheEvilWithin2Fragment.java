@@ -8,8 +8,14 @@ import android.provider.DocumentsContract;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+
+import java.io.InputStream;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -109,13 +115,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
         root.setPadding(dp(24), dp(30), dp(24), dp(24));
         root.setBackgroundColor(0xFF08090D);
 
-        TextView title = new TextView(requireContext());
-        title.setText("THE EVIL WITHIN 2");
-        title.setTextColor(0xFFE53935);
-        title.setTextSize(25);
-        title.setGravity(Gravity.CENTER);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        root.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        ImageView title = new ImageView(requireContext());
+        title.setImageDrawable(loadArtwork("tew2_title.png"));
+        title.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        title.setContentDescription("THE EVIL WITHIN 2");
+        root.addView(title, new LinearLayout.LayoutParams(-1, dp(86)));
 
         status = new TextView(requireContext());
         status.setText("Selecciona la carpeta donde está instalado The Evil Within 2.");
@@ -126,18 +130,18 @@ public final class TheEvilWithin2Fragment extends Fragment {
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, 0, 1);
         root.addView(status, statusParams);
 
-        Button select = makeButton("SELECCIONAR CARPETA");
+        Button select = makeArtworkButton("SELECCIONAR CARPETA", "btn_seleccionar.png");
         select.setOnClickListener(v -> folderPicker.launch(null));
         root.addView(select, buttonParams());
 
-        play = makeButton("JUGAR");
+        play = makeArtworkButton("JUGAR", "btn_jugar.png");
         play.setEnabled(false);
         play.setOnClickListener(v -> launchGame());
         LinearLayout.LayoutParams playParams = buttonParams();
         playParams.topMargin = dp(12);
         root.addView(play, playParams);
 
-        Button settings = makeButton("CONFIGURACIÓN");
+        Button settings = makeArtworkButton("CONFIGURACIÓN", "btn_configuracion.png");
         settings.setOnClickListener(v -> openDriverSettings(v));
         LinearLayout.LayoutParams settingsParams = buttonParams();
         settingsParams.topMargin = dp(12);
@@ -419,8 +423,35 @@ public final class TheEvilWithin2Fragment extends Fragment {
         return button;
     }
 
+    private Button makeArtworkButton(String fallbackText, String assetName) {
+        Button button = new Button(requireContext());
+        button.setText(fallbackText);
+        button.setTextColor(0xFFFFFFFF);
+        button.setTextSize(13);
+        button.setAllCaps(false);
+        Drawable artwork = loadArtwork(assetName);
+        if (artwork != null) {
+            button.setText("");
+            button.setBackground(artwork);
+            button.setPadding(0, 0, 0, 0);
+        } else {
+            button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8E171B));
+        }
+        return button;
+    }
+
+    @Nullable private Drawable loadArtwork(String assetName) {
+        try (InputStream input = requireContext().getAssets().open("app_image/" + assetName)) {
+            android.graphics.Bitmap bitmap = BitmapFactory.decodeStream(input);
+            if (bitmap == null) return null;
+            return new BitmapDrawable(getResources(), bitmap);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private LinearLayout.LayoutParams buttonParams() {
-        return new LinearLayout.LayoutParams(-1, dp(54));
+        return new LinearLayout.LayoutParams(-1, dp(78));
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
