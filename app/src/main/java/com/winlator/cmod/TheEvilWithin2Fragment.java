@@ -24,7 +24,6 @@ import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.contentdialog.GraphicsDriverConfigDialog;
 import com.winlator.cmod.core.FileUtils;
-import com.winlator.cmod.contents.ContentsManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
