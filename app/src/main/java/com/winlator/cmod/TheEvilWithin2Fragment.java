@@ -393,22 +393,30 @@ public final class TheEvilWithin2Fragment extends Fragment {
             panel.addView(fps, fpsLp);
 
             android.widget.LinearLayout.LayoutParams controlsLp =
-                    new android.widget.LinearLayout.LayoutParams(dp(330), dp(48));
-            controlsLp.topMargin = dp(12);
+                    new android.widget.LinearLayout.LayoutParams(dp(270), dp(40));
+            controlsLp.topMargin = dp(8);
             controlsLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
             panel.addView(controls, controlsLp);
+            controls.setTextSize(12);
             controls.setOnClickListener(v -> {
                 com.winlator.cmod.inputcontrols.InputControlsManager controlsManager =
                         new com.winlator.cmod.inputcontrols.InputControlsManager(requireContext());
                 ArrayList<com.winlator.cmod.inputcontrols.ControlsProfile> profiles =
                         controlsManager.getProfiles(true);
-                if (profiles.isEmpty()) {
-                    Toast.makeText(requireContext(), "No hay un perfil táctil disponible todavía.", Toast.LENGTH_LONG).show();
+                com.winlator.cmod.inputcontrols.ControlsProfile selectedProfile = null;
+                int selectedIndex = -1;
+                for (int i = 0; i < profiles.size(); i++) {
+                    if (profiles.get(i).id == 3) {
+                        selectedProfile = profiles.get(i);
+                        selectedIndex = i;
+                        break;
+                    }
+                }
+                if (selectedProfile == null) {
+                    Toast.makeText(requireContext(), "No se encontró el perfil táctil de The Evil Within 2.", Toast.LENGTH_LONG).show();
                     return;
                 }
-                int selectedIndex = prefs.getInt("selected_profile_index", 0);
-                if (selectedIndex < 0 || selectedIndex >= profiles.size()) selectedIndex = 0;
-                com.winlator.cmod.inputcontrols.ControlsProfile selectedProfile = profiles.get(selectedIndex);
+                prefs.edit().putInt("selected_profile_index", selectedIndex).apply();
                 Intent editorIntent = new Intent(requireContext(), TheEvilWithin2ControlsEditorActivity.class);
                 editorIntent.putExtra("profile_id", selectedProfile.id);
                 startActivity(editorIntent);
