@@ -251,6 +251,28 @@ public final class TheEvilWithin2Fragment extends Fragment {
             output.write(content.getBytes(StandardCharsets.UTF_8));
             FileUtils.chmod(shortcutFile, 0755);
             Shortcut shortcut = new Shortcut(container, shortcutFile);
+            // Always activate the dedicated TEW2 touch profile before opening the game.
+            // Profiles are alphabetically sorted, so resolve the index by ID instead of
+            // assuming that profile 3 is always at a fixed position.
+            com.winlator.cmod.inputcontrols.InputControlsManager controlsManager =
+                    new com.winlator.cmod.inputcontrols.InputControlsManager(requireContext());
+            ArrayList<com.winlator.cmod.inputcontrols.ControlsProfile> profiles =
+                    controlsManager.getProfiles();
+            int tew2ProfileIndex = -1;
+            for (int i = 0; i < profiles.size(); i++) {
+                if (profiles.get(i).id == 3) {
+                    tew2ProfileIndex = i;
+                    break;
+                }
+            }
+            if (tew2ProfileIndex >= 0) {
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext())
+                        .edit()
+                        .putInt("selected_profile_index", tew2ProfileIndex)
+                        .putBoolean("show_touchscreen_controls_enabled", true)
+                        .apply();
+            }
+
             Intent intent = new Intent(requireContext(), XServerDisplayActivity.class);
             intent.putExtra("container_id", container.id);
             intent.putExtra("shortcut_path", shortcutFile.getAbsolutePath());
@@ -393,7 +415,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             panel.addView(fps, fpsLp);
 
             android.widget.LinearLayout.LayoutParams controlsLp =
-                    new android.widget.LinearLayout.LayoutParams(dp(270), dp(40));
+                    new android.widget.LinearLayout.LayoutParams(dp(232), dp(34));
             controlsLp.topMargin = dp(8);
             controlsLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
             panel.addView(controls, controlsLp);
