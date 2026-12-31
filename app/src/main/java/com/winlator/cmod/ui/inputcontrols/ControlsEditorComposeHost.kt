@@ -158,7 +158,7 @@ private fun Editor(
     val history = remember(profile, canvas) { EditorHistory(profile, canvas) }
     val touchRevision: () -> Unit = {
         history.commit()
-        profile.save()
+        canvas.saveProfileNow()
         canvas.invalidate()
         localRevision++
     }
@@ -168,7 +168,7 @@ private fun Editor(
         canvas.setOnEditEndListener {
             history.commit()
             // Persist drag/resize changes immediately so the very first Save keeps them.
-            profile.save()
+            canvas.saveProfileNow()
             canvas.invalidate()
             localRevision++
         }
@@ -224,14 +224,14 @@ private fun Editor(
                 IconButton(onClick = { history.begin(); selected = canvas.selectedElement }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) }
                 IconButton(onClick = { history.begin(); colors = true }) { Icon(Icons.Outlined.Palette, uiStr(R.string.ui_text_630932a2805e)) }
                 if (onDone != null) {
-                    IconButton(onClick = { profile.save(); onDone() }) {
+                    IconButton(onClick = { canvas.saveProfileNow(); onDone() }) {
                         Icon(Icons.Outlined.Check, uiStr(R.string.save), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
         }
         if (colors) {
-            EditorPanel(uiStr(R.string.ui_scheme_color), { profile.save(); colors = false }) {
+            EditorPanel(uiStr(R.string.ui_scheme_color), { canvas.saveProfileNow(); colors = false }) {
                 Text(uiStr(R.string.ui_applies_to_every_control_that_doesn_t_have_its_own_custom_color), style = MaterialTheme.typography.bodySmall)
                 ColorGrid(profile.themeColor) { color -> profile.themeColor = color; touchRevision() }
                 HexColorField(profile.themeColor) { profile.themeColor = it; touchRevision() }
@@ -240,7 +240,7 @@ private fun Editor(
         selected?.let { element ->
             // The canvas remains interactive while the settings panel is open.
             key(element, revision) {
-                EditorPanel(stringResource(R.string.settings), { profile.save(); selected = null }, if (element.x > canvas.maxWidth / 2) Alignment.CenterStart else Alignment.CenterEnd) {
+                EditorPanel(stringResource(R.string.settings), { canvas.saveProfileNow(); selected = null }, if (element.x > canvas.maxWidth / 2) Alignment.CenterStart else Alignment.CenterEnd) {
                     val stateRevision = localRevision
                     ElementFields(element, profile, canvas, callbacks, stateRevision, touchRevision)
                 }
