@@ -8,6 +8,8 @@ import android.provider.DocumentsContract;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
+import android.graphics.Outline;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
@@ -113,13 +115,13 @@ public final class TheEvilWithin2Fragment extends Fragment {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(24), dp(30), dp(24), dp(24));
-        root.setBackgroundColor(0xFF08090D);
+        root.setBackgroundColor(0xFF000000);
 
         ImageView title = new ImageView(requireContext());
         title.setImageDrawable(loadArtwork("tew2_title.png"));
         title.setScaleType(ImageView.ScaleType.FIT_CENTER);
         title.setContentDescription("THE EVIL WITHIN 2");
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(142)));
+        root.addView(title, new LinearLayout.LayoutParams(-1, dp(200)));
 
         status = new TextView(requireContext());
         status.setText("Selecciona la carpeta donde está instalado The Evil Within 2.");
@@ -434,6 +436,14 @@ public final class TheEvilWithin2Fragment extends Fragment {
             button.setText("");
             button.setBackground(artwork);
             button.setPadding(0, 0, 0, 0);
+            // Clip the artwork to a capsule silhouette (pill button).
+            button.setOutlineProvider(new ViewOutlineProvider() {
+                @Override public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                            view.getHeight() / 2.0f);
+                }
+            });
+            button.setClipToOutline(true);
         } else {
             button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8E171B));
         }
