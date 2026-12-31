@@ -1217,7 +1217,11 @@ public class ControlElement {
                         // Custom dead zones and the floating stick ramp smoothly from zero.
                         float responseStart = type == Type.STICK && deadZone == STICK_DEAD_ZONE
                                 ? 0.01f : deadZone;
-                        float scaledMagnitude = Math.max(0f, magnitude - responseStart) * STICK_SENSITIVITY;
+                        float touchSensitivity = androidx.preference.PreferenceManager
+                                .getDefaultSharedPreferences(inputControlsView.getContext())
+                                .getInt("tew2_touch_sensitivity", 100) / 100.0f;
+                        float scaledMagnitude = Math.max(0f, magnitude - responseStart)
+                                * STICK_SENSITIVITY * Math.max(0.5f, Math.min(2.0f, touchSensitivity));
                         scaledMagnitude = Math.min(scaledMagnitude, 1.0f);
                         finalX = normalizedX * scaledMagnitude;
                         finalY = normalizedY * scaledMagnitude;
