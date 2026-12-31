@@ -7,6 +7,7 @@ import android.util.Log;
 import com.winlator.cmod.contents.ContentProfile;
 import com.winlator.cmod.contents.ContentsManager;
 import com.winlator.cmod.contents.Downloader;
+import com.winlator.cmod.contents.RemoteDriverCatalog;
 import com.winlator.cmod.xenvironment.ImageFs;
 
 import java.io.File;
@@ -16,15 +17,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Ensures the two TEW2 baseline components are present after the ImageFS is ready.
- * Uses Winlator's own package/profile installers so installed components remain
- * visible to the original container and DXVK configuration screens.
- */
+/** Silently prepares the fixed TEW2 runtime using Winlator-Ludashi's native installers. */
 public final class DefaultComponentsInstaller {
     private static final String TAG = "DefaultComponents";
     private static final String DXVK_VERSION = "2.6-2-gplasync";
+    private static final String FEXCORE_VERSION = "2611";
+    private static final String TURNIP_TOKEN = "Turnip_Gen8_V41";
     private static final String PROFILES_URL = ContentsManager.REMOTE_PROFILES;
+    private static final String PREFS = "tew2_launcher";
+    private static final String DRIVER_PREF = "turnip_gen8_v41_driver_id";
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
 
@@ -36,7 +37,16 @@ public final class DefaultComponentsInstaller {
         WORKER.execute(() -> {
             try {
                 ensureProton(app);
-                ensureDxvk(app);
+                ContentsManager manager = new ContentsManager(app);
+                String catalog = Downloader.downloadString(PROFILES_URL);
+                if (catalog == null || catalog.isEmpty()) {
+                    Log.e(TAG, "Unable to load Winlator component catalog");
+                    return;
+                }
+                manager.setRemoteProfiles(catalog);
+                ensureCatalogComponent(app, manager, ContentProfile.ContentType.CONTENT_TYPE_DXVK, DXVK_VERSION);
+                ensureCatalogComponent(app, manager, ContentProfile.ContentType.CONTENT_TYPE_FEXCORE, FEXCORE_VERSION);
+                ensureTurnipDriver(app);
             } catch (Exception error) {
                 Log.e(TAG, "Unable to prepare default components", error);
             } finally {
@@ -47,99 +57,76 @@ public final class DefaultComponentsInstaller {
 
     private static void ensureProton(Context context) {
         String identifier = ProtonPackageManager.DEFAULT_IDENTIFIER;
-        if (ProtonPackageManager.isInstalled(context, identifier)) {
-            Log.i(TAG, identifier + " already installed");
-            return;
-        }
-
+        if (ProtonPackageManager.isInstalled(context, identifier)) return;
         ProtonPackageManager.PackageInfo info = ProtonPackageManager.getPackage(identifier);
         if (info == null) {
             Log.e(TAG, "Missing package metadata for " + identifier);
             return;
         }
-
         File archive = new File(context.getCacheDir(), info.fileName + ".download");
         try {
-            Log.i(TAG, "Downloading " + identifier);
             if (!ProtonPackageManager.downloadPackage(info, archive, null)) {
                 Log.e(TAG, "Proton download or checksum verification failed");
                 return;
             }
-            if (!ProtonPackageManager.installPackage(context, identifier, archive)) {
+            if (!ProtonPackageManager.installPackage(context, identifier, archive))
                 Log.e(TAG, "Proton archive installation failed");
-                return;
-            }
-            Log.i(TAG, identifier + " installed");
+            else Log.i(TAG, identifier + " installed");
         } finally {
             if (archive.exists()) archive.delete();
         }
     }
 
-    private static void ensureDxvk(Context context) {
-        ContentsManager manager = new ContentsManager(context);
+    private static void ensureCatalogComponent(Context context, ContentsManager manager,
+            ContentProfile.ContentType type, String version) {
         manager.syncContents();
-        if (isDxvkInstalled(manager)) {
-            Log.i(TAG, "DXVK " + DXVK_VERSION + " already installed");
-            return;
-        }
-
-        String catalog = Downloader.downloadString(PROFILES_URL);
-        if (catalog == null || catalog.isEmpty()) {
-            Log.e(TAG, "Unable to load Winlator component catalog");
-            return;
-        }
-        manager.setRemoteProfiles(catalog);
-        List<ContentProfile> profiles = manager.getProfiles(ContentProfile.ContentType.CONTENT_TYPE_DXVK);
-        if (profiles == null) {
-            Log.e(TAG, "DXVK catalog is unavailable");
-            return;
+        for (ContentProfile profile : manager.getInstalledProfiles(type)) {
+            if (version.equalsIgnoreCase(profile.verName)) {
+                Log.i(TAG, type + " " + version + " already installed");
+                return;
+            }
         }
 
         ContentProfile remote = null;
-        for (ContentProfile profile : profiles) {
-            if (DXVK_VERSION.equalsIgnoreCase(profile.verName) && profile.remoteUrl != null) {
+        List<ContentProfile> profiles = manager.getProfiles(type);
+        if (profiles != null) for (ContentProfile profile : profiles) {
+            if (version.equalsIgnoreCase(profile.verName) && profile.remoteUrl != null) {
                 remote = profile;
                 break;
             }
         }
         if (remote == null) {
-            Log.e(TAG, "DXVK " + DXVK_VERSION + " was not found in the official catalog");
+            Log.e(TAG, type + " " + version + " not found in Winlator component catalog");
             return;
         }
 
-        File archive = new File(context.getCacheDir(), "dxvk-" + DXVK_VERSION + ".wcp");
+        File archive = new File(context.getCacheDir(), type.toString().toLowerCase() + "-" + version + ".wcp");
         try {
-            Log.i(TAG, "Downloading DXVK " + DXVK_VERSION);
             if (!Downloader.downloadFile(remote.remoteUrl, archive)) {
-                Log.e(TAG, "DXVK download failed");
+                Log.e(TAG, "Download failed for " + type + " " + version);
                 return;
             }
 
             AtomicReference<ContentProfile> extracted = new AtomicReference<>();
             AtomicReference<ContentsManager.InstallFailedReason> extractError = new AtomicReference<>();
             manager.extraContentFile(Uri.fromFile(archive), new ContentsManager.OnInstallFinishedCallback() {
-                @Override
-                public void onFailed(ContentsManager.InstallFailedReason reason, Exception error) {
+                @Override public void onFailed(ContentsManager.InstallFailedReason reason, Exception error) {
                     extractError.set(reason);
-                    if (error != null) Log.e(TAG, "DXVK archive validation failed", error);
+                    if (error != null) Log.e(TAG, "Package validation failed", error);
                 }
-
-                @Override
-                public void onSucceed(ContentProfile profile) {
-                    extracted.set(profile);
-                }
+                @Override public void onSucceed(ContentProfile profile) { extracted.set(profile); }
             });
 
             ContentProfile profile = extracted.get();
-            if (profile == null || extractError.get() != null
-                    || profile.type != ContentProfile.ContentType.CONTENT_TYPE_DXVK
-                    || !DXVK_VERSION.equalsIgnoreCase(profile.verName)) {
-                Log.e(TAG, "Downloaded DXVK package did not pass profile validation: " + extractError.get());
+            if (profile == null || extractError.get() != null || profile.type != type
+                    || !version.equalsIgnoreCase(profile.verName)) {
+                Log.e(TAG, "Package did not pass profile validation for " + type + " " + version
+                        + ": " + extractError.get());
+                ContentsManager.cleanTmpDir(context);
                 return;
             }
-
             if (!manager.getUnTrustedContentFiles(profile).isEmpty()) {
-                Log.e(TAG, "DXVK package contains targets outside the trusted DXVK file list; refusing automatic installation");
+                Log.e(TAG, "Package contains targets outside the trusted " + type + " file list");
                 ContentsManager.cleanTmpDir(context);
                 return;
             }
@@ -147,35 +134,60 @@ public final class DefaultComponentsInstaller {
             AtomicBoolean installed = new AtomicBoolean(false);
             AtomicReference<ContentsManager.InstallFailedReason> installError = new AtomicReference<>();
             manager.finishInstallContent(profile, new ContentsManager.OnInstallFinishedCallback() {
-                @Override
-                public void onFailed(ContentsManager.InstallFailedReason reason, Exception error) {
+                @Override public void onFailed(ContentsManager.InstallFailedReason reason, Exception error) {
                     installError.set(reason);
-                    if (error != null) Log.e(TAG, "DXVK installation failed", error);
                     if (reason == ContentsManager.InstallFailedReason.ERROR_EXIST) installed.set(true);
+                    if (error != null) Log.e(TAG, "Install failed for " + type, error);
                 }
-
-                @Override
-                public void onSucceed(ContentProfile installedProfile) {
-                    installed.set(true);
-                }
+                @Override public void onSucceed(ContentProfile installedProfile) { installed.set(true); }
             });
-
-            if (installed.get()) {
-                manager.syncContents();
-                Log.i(TAG, "DXVK " + DXVK_VERSION + " installed and registered");
-            } else {
-                Log.e(TAG, "DXVK installation did not complete: " + installError.get());
-            }
+            if (installed.get()) Log.i(TAG, type + " " + version + " installed and registered");
+            else Log.e(TAG, "Install did not complete for " + type + ": " + installError.get());
         } finally {
             if (archive.exists()) archive.delete();
         }
     }
 
-    private static boolean isDxvkInstalled(ContentsManager manager) {
-        List<ContentProfile> installed = manager.getInstalledProfiles(ContentProfile.ContentType.CONTENT_TYPE_DXVK);
-        for (ContentProfile profile : installed) {
-            if (DXVK_VERSION.equalsIgnoreCase(profile.verName)) return true;
+    private static void ensureTurnipDriver(Context context) {
+        com.winlator.cmod.contents.AdrenotoolsManager manager =
+                new com.winlator.cmod.contents.AdrenotoolsManager(context);
+        String savedId = context.getSharedPreferences(PREFS, 0).getString(DRIVER_PREF, "");
+        if (!savedId.isEmpty() && manager.ensureDriverLibrary(savedId) != null
+                && !manager.getDriverName(savedId).isEmpty()) {
+            Log.i(TAG, "Turnip Gen8 V41 already installed: " + savedId);
+            return;
         }
-        return false;
+
+        List<RemoteDriverCatalog.Entry> entries = RemoteDriverCatalog.load(context, true);
+        RemoteDriverCatalog.Entry selected = null;
+        for (RemoteDriverCatalog.Entry entry : entries) {
+            String name = entry.name == null ? "" : entry.name;
+            if (name.toLowerCase().contains(TURNIP_TOKEN.toLowerCase())
+                    && entry.repository != null && entry.repository.toLowerCase().contains("stevenmxz")) {
+                selected = entry;
+                break;
+            }
+        }
+        if (selected == null) {
+            Log.e(TAG, "Turnip Gen8 V41 package was not found in the configured StevenMXZ driver repositories");
+            return;
+        }
+
+        String id = RemoteDriverCatalog.install(context, selected.url);
+        if (id == null || id.isEmpty()) {
+            Log.e(TAG, "Turnip Gen8 V41 installation failed");
+            return;
+        }
+        String library = manager.ensureDriverLibrary(id);
+        if (library == null || library.isEmpty()) {
+            Log.e(TAG, "Turnip driver installed but its Vulkan library could not be verified");
+            return;
+        }
+        context.getSharedPreferences(PREFS, 0).edit().putString(DRIVER_PREF, id).apply();
+        Log.i(TAG, "Turnip Gen8 V41 installed and registered: " + id);
+    }
+
+    public static String getInstalledTurnipDriverId(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, 0).getString(DRIVER_PREF, "");
     }
 }
