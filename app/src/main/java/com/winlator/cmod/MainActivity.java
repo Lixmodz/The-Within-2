@@ -251,6 +251,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             }
         });
         setSupportActionBar((androidx.appcompat.widget.Toolbar) mainToolbar);
+        // Dedicated TEW2 launcher: hide the original Winlator blue action bar.
+        mainToolbar.setVisibility(View.GONE);
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(false);
