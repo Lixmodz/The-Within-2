@@ -646,6 +646,32 @@ public class ControlElement {
         canvas.drawCircle(cx, cy, radius * 0.88f, paint);
     }
 
+    // Circular GameHub-style glass button shared by A/B/X/Y. Icons are drawn above it.
+    private void drawGameHubFaceButton(Canvas canvas, float cx, float cy, float radius,
+            boolean active, int snappingSize) {
+        Paint paint = inputControlsView.getPaint();
+        float opacity = getEffectiveOpacity();
+        float outer = radius * 0.98f;
+
+        setupPaint(paint, Paint.Style.FILL,
+                withAlpha(0xff080a0e, (int)((active ? 218 : 178) * opacity)), 0);
+        canvas.drawCircle(cx, cy, outer, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffc7d2df, (int)((active ? 205 : 150) * opacity)),
+                Math.max(1.2f, snappingSize * 0.15f * scale));
+        canvas.drawCircle(cx, cy, outer * 0.98f, paint);
+
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffeef4ff, (int)((active ? 95 : 58) * opacity)),
+                Math.max(1f, snappingSize * 0.07f * scale));
+        canvas.drawCircle(cx, cy, outer * 0.88f, paint);
+
+        setupPaint(paint, Paint.Style.FILL,
+                withAlpha(0xff9aa9bd, (int)((active ? 38 : 20) * opacity)), 0);
+        canvas.drawCircle(cx - outer * 0.22f, cy - outer * 0.30f, outer * 0.52f, paint);
+    }
+
     private void drawTriangle(Canvas canvas, float cx, float cy, float size, int direction, int color) {
         Paint paint = inputControlsView.getPaint();
         Path path = inputControlsView.getPath();
@@ -811,7 +837,9 @@ public class ControlElement {
                 int accent = colorForText(label);
                 boolean faceButton = "A".equalsIgnoreCase(label) || "B".equalsIgnoreCase(label) || "X".equalsIgnoreCase(label) || "Y".equalsIgnoreCase(label);
 
-                switch (shape) {
+                if (faceButton) {
+                    drawGameHubFaceButton(canvas, cx, cy, Math.min(w, h) * 0.5f, active, snappingSize);
+                } else switch (shape) {
                     case CIRCLE: {
                         drawSoftCircle(canvas, cx, cy, w * 0.5f, active, accent, true);
                         break;
