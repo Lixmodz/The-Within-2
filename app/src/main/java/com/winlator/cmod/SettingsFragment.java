@@ -191,8 +191,16 @@ public class SettingsFragment extends Fragment {
                 new AlertDialog.Builder(requireContext())
                         .setTitle("Potenciador")
                         .setSingleChoiceItems(modes, checked, (dialog, which) -> {
-                            preferences.edit().putString("tew2_performance_preset",
-                                    which == 1 ? "performance" : "intermediate").apply();
+                            String preset = which == 1
+                                    ? com.winlator.cmod.box64.Box64Preset.PERFORMANCE
+                                    : com.winlator.cmod.box64.Box64Preset.INTERMEDIATE;
+                            preferences.edit()
+                                    .putString("tew2_performance_preset", which == 1 ? "performance" : "intermediate")
+                                    .putString("box64_preset", preset)
+                                    .putString("fexcore_preset", which == 1
+                                            ? com.winlator.cmod.fexcore.FEXCorePreset.PERFORMANCE
+                                            : com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE)
+                                    .apply();
                             dialog.dismiss();
                         })
                         .setNegativeButton("Aceptar", null)
