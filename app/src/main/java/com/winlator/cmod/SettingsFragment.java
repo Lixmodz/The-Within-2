@@ -165,8 +165,7 @@ public class SettingsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         final Context context = requireContext();
         preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        if (!isLegacyMode()) {
-            // Dedicated TEW2 settings surface: only Driver and Potenciador are exposed.
+        // This dedicated launcher always uses its compact TEW2 settings screen.
             android.widget.LinearLayout panel = new android.widget.LinearLayout(context);
             panel.setOrientation(android.widget.LinearLayout.VERTICAL);
             panel.setPadding(24, 24, 24, 24);
@@ -279,16 +278,14 @@ public class SettingsFragment extends Fragment {
                         .setNegativeButton("Aceptar", null)
                         .show();
             });
-            android.widget.FrameLayout host = new android.widget.FrameLayout(context);
-            host.post(() -> {
-                if (!isAdded() || getActivity() == null || getActivity().isFinishing()) return;
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Configuración")
-                        .setView(panel)
-                        .setNegativeButton("Cerrar", null)
-                        .show();
-            });
-            return host;
+            panel.setGravity(android.view.Gravity.TOP);
+            TextView heading = new TextView(context);
+            heading.setText("Configuración");
+            heading.setTextColor(android.graphics.Color.WHITE);
+            heading.setTextSize(22);
+            heading.setPadding(0, 0, 0, 20);
+            panel.addView(heading, 0);
+            return panel;
         }
 
         View view = inflater.inflate(R.layout.settings_fragment, container, false);
