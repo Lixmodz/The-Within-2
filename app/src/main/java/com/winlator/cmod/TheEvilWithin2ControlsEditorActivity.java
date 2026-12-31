@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -57,26 +58,60 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel = new TextView(this);
         selectedLabel.setText("MOVER: arrastra · TAMAÑO: − / +");
         selectedLabel.setTextColor(Color.WHITE);
-        selectedLabel.setTextSize(12);
-        selectedLabel.setGravity(Gravity.CENTER);
+        selectedLabel.setTextSize(10);
+        selectedLabel.setSingleLine(true);
+        selectedLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        selectedLabel.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        selectedLabel.setPadding(dp(5), 0, dp(5), 0);
         bar.addView(selectedLabel, new LinearLayout.LayoutParams(0, -1, 1f));
 
         Button smaller = makeButton("−");
         Button larger = makeButton("+");
         Button save = makeButton("GUARDAR");
-        bar.addView(smaller, new LinearLayout.LayoutParams(dp(40), dp(36)));
-        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(48), dp(42));
+        bar.addView(smaller, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(32), dp(32));
         largerLp.leftMargin = dp(6);
         bar.addView(larger, largerLp);
-        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(88), dp(36));
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(68), dp(32));
         saveLp.leftMargin = dp(8);
         bar.addView(save, saveLp);
 
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-1, dp(50), Gravity.BOTTOM);
-        barLp.leftMargin = dp(12);
-        barLp.rightMargin = dp(12);
-        barLp.bottomMargin = dp(12);
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(286), dp(44), Gravity.BOTTOM | Gravity.LEFT);
+        barLp.leftMargin = dp(14);
+        barLp.bottomMargin = dp(14);
         root.addView(bar, barLp);
+        selectedLabel.setOnTouchListener(new View.OnTouchListener() {
+            private float downRawX, downRawY;
+            private int startX, startY;
+            private boolean dragging;
+            @Override public boolean onTouch(View view, MotionEvent event) {
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) bar.getLayoutParams();
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    downRawX = event.getRawX();
+                    downRawY = event.getRawY();
+                    startX = lp.leftMargin;
+                    startY = lp.topMargin;
+                    dragging = false;
+                    return true;
+                }
+                if (event.getAction() == MotionEvent.ACTION_MOVE) {
+                    int dx = Math.round(event.getRawX() - downRawX);
+                    int dy = Math.round(event.getRawY() - downRawY);
+                    if (Math.abs(dx) + Math.abs(dy) > dp(3)) dragging = true;
+                    if (dragging) {
+                        int maxX = Math.max(dp(4), root.getWidth() - bar.getWidth() - dp(4));
+                        int maxY = Math.max(dp(4), root.getHeight() - bar.getHeight() - dp(4));
+                        lp.gravity = Gravity.TOP | Gravity.LEFT;
+                        lp.leftMargin = Math.max(dp(4), Math.min(maxX, startX + dx));
+                        lp.topMargin = Math.max(dp(4), Math.min(maxY, startY + dy));
+                        lp.bottomMargin = 0;
+                        bar.setLayoutParams(lp);
+                    }
+                    return true;
+                }
+                return true;
+            }
+        });
         setContentView(root);
 
         controlsView.setOnEditSelectionChangedListener(this::refreshSelection);
@@ -130,8 +165,8 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         if (selectedLabel == null || controlsView == null) return;
         com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
         selectedLabel.setText(element == null
-                ? "Toca un control para seleccionarlo y arrástralo"
-                : "SELECCIONADO: " + controlName(element) + " · " + Math.round(element.getScale() * 100) + "%");
+                ? "Selecciona y arrastra · tamaño − / +"
+                : controlName(element) + " · " + Math.round(element.getScale() * 100) + "%");
     }
 
     private String controlName(com.winlator.cmod.inputcontrols.ControlElement element) {
