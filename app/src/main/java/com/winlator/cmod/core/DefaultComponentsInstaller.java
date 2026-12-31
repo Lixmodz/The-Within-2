@@ -31,12 +31,26 @@ public final class DefaultComponentsInstaller {
 
     private DefaultComponentsInstaller() {}
 
+    public interface ProgressListener {
+        void onProgress(int progress);
+        void onFinished();
+    }
+
     public static void ensureInstalled(Context context) {
+        ensureInstalled(context, null);
+    }
+
+    public static void ensureInstalled(Context context, ProgressListener listener) {
         Context app = context.getApplicationContext();
-        if (!ImageFs.find(app).isValid() || !RUNNING.compareAndSet(false, true)) return;
+        if (!ImageFs.find(app).isValid() || !RUNNING.compareAndSet(false, true)) {
+            if (listener != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(listener::onFinished);
+            return;
+        }
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         WORKER.execute(() -> {
             try {
                 ensureProton(app);
+                if (listener != null) main.post(() -> listener.onProgress(68));
                 ContentsManager manager = new ContentsManager(app);
                 String catalog = Downloader.downloadString(PROFILES_URL);
                 if (catalog == null || catalog.isEmpty()) {
@@ -45,12 +59,16 @@ public final class DefaultComponentsInstaller {
                 }
                 manager.setRemoteProfiles(catalog);
                 ensureCatalogComponent(app, manager, ContentProfile.ContentType.CONTENT_TYPE_DXVK, DXVK_VERSION);
+                if (listener != null) main.post(() -> listener.onProgress(80));
                 ensureCatalogComponent(app, manager, ContentProfile.ContentType.CONTENT_TYPE_FEXCORE, FEXCORE_VERSION);
+                if (listener != null) main.post(() -> listener.onProgress(90));
                 ensureTurnipDriver(app);
+                if (listener != null) main.post(() -> listener.onProgress(100));
             } catch (Exception error) {
                 Log.e(TAG, "Unable to prepare default components", error);
             } finally {
                 RUNNING.set(false);
+                if (listener != null) main.post(listener::onFinished);
             }
         });
     }
