@@ -202,8 +202,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
 
         notificationService = new Intent(this, NotificationService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED))
-            createNotificationChannel();
+        // TEW2 edition: do not create or show Winlator foreground notifications.
 
         boolean isBigPictureModeEnabled = sharedPreferences.getBoolean("enable_big_picture_mode", false);
 
@@ -424,8 +423,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (requestCode == PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
-                startForegroundService(notificationService);
             startPreparationOnce();
         } else if (requestCode == PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
@@ -463,22 +460,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             return;
         }
 
-        if (!hasPostNotificationPermission) {
-            if (!sharedPreferences.getBoolean("tew2_notification_prompt_shown", false)) {
-                new AlertDialog.Builder(this)
-                        .setTitle("Activar notificaciones")
-                        .setMessage("Permite las notificaciones para mostrar el progreso de preparación.")
-                        .setPositiveButton("Aceptar", (dialog, which) -> {
-                            sharedPreferences.edit().putBoolean("tew2_notification_prompt_shown", true).apply();
-                            createNotificationChannel();
-                            ActivityCompat.requestPermissions(this,
-                                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                                    PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE);
-                        })
-                        .setCancelable(false)
-                        .show();
-            }
-        }
+        // No notification permission is requested by the TEW2 launcher.
 
         if (!hasManageStoragePermission) {
             showAllFilesAccessDialog();
