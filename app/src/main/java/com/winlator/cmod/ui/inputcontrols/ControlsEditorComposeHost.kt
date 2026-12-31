@@ -502,7 +502,24 @@ private fun BindingField(label: String, element: ControlElement, index: Int, sav
 
 private data class IconOption(val id: Int, val path: String?, val bitmap: ImageBitmap)
 
+private fun installBundledControlIcons(context: Context) {
+    val names = listOf("agacharse.png", "agarrar.png", "apuntar.png", "correr.png",
+        "curar.png", "disparar.png", "linterna.png", "mapa.png", "pegar.png", "recargar.png")
+    val target = com.winlator.cmod.ControlsEditorActivity.getWritableCustomIconsDir(context)
+    names.forEach { name ->
+        val file = File(target, name)
+        if (!file.isFile || file.length() == 0L) {
+            runCatching {
+                context.assets.open("app_image/controls/$name").use { input ->
+                    file.outputStream().use { output -> input.copyTo(output) }
+                }
+            }.onFailure { android.util.Log.w("ControlsEditor", "Bundled control icon unavailable: $name", it) }
+        }
+    }
+}
+
 private fun loadIcons(context: Context): List<IconOption> {
+    installBundledControlIcons(context)
     val iconDirs = com.winlator.cmod.ControlsEditorActivity.getCustomIconsDirs(context)
     val custom = iconDirs.flatMap { dir ->
         dir.listFiles { _, name -> name.endsWith(".png", true) && !name.startsWith("override_") }
