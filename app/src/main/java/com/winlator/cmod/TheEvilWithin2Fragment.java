@@ -246,7 +246,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
         File desktop = container.getDesktopDir();
         if (!desktop.exists()) desktop.mkdirs();
         File shortcutFile = new File(desktop, "The Evil Within 2.desktop");
-        String content = "[Desktop Entry]\nName=The Evil Within 2\nExec=wine \"" + windowsPath + "\"\nType=Application\nStartupWMClass=EvilWithin2\n";
+        String content = "[Desktop Entry]\nName=The Evil Within 2\nExec=wine \"" + windowsPath + "\"\nType=Application\nStartupWMClass=EvilWithin2\n\n[Extra Data]\nhideCursor=1\nsimTouchScreen=1\n";
         try (FileOutputStream output = new FileOutputStream(shortcutFile)) {
             output.write(content.getBytes(StandardCharsets.UTF_8));
             FileUtils.chmod(shortcutFile, 0755);
@@ -356,6 +356,8 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.Button sensitivity = makeArtworkButton("SENSIBILIDAD TÁCTIL", "bt_sensibilidad.png");
             android.widget.Button fps = makeArtworkButton("FPS", "bt_fps.png");
             android.widget.Button controls = makeButton("CONFIGURAR CONTROLES");
+            controls.setTextSize(13);
+            controls.setPadding(dp(10), dp(4), dp(10), dp(4));
 
             android.widget.LinearLayout rowOne = new android.widget.LinearLayout(requireContext());
             rowOne.setOrientation(android.widget.LinearLayout.HORIZONTAL);
@@ -391,12 +393,24 @@ public final class TheEvilWithin2Fragment extends Fragment {
             panel.addView(fps, fpsLp);
 
             android.widget.LinearLayout.LayoutParams controlsLp =
-                    new android.widget.LinearLayout.LayoutParams(-1, dp(62));
+                    new android.widget.LinearLayout.LayoutParams(dp(330), dp(48));
             controlsLp.topMargin = dp(12);
+            controlsLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
             panel.addView(controls, controlsLp);
             controls.setOnClickListener(v -> {
+                com.winlator.cmod.inputcontrols.InputControlsManager controlsManager =
+                        new com.winlator.cmod.inputcontrols.InputControlsManager(requireContext());
+                ArrayList<com.winlator.cmod.inputcontrols.ControlsProfile> profiles =
+                        controlsManager.getProfiles(true);
+                if (profiles.isEmpty()) {
+                    Toast.makeText(requireContext(), "No hay un perfil táctil disponible todavía.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                int selectedIndex = prefs.getInt("selected_profile_index", 0);
+                if (selectedIndex < 0 || selectedIndex >= profiles.size()) selectedIndex = 0;
+                com.winlator.cmod.inputcontrols.ControlsProfile selectedProfile = profiles.get(selectedIndex);
                 Intent editorIntent = new Intent(requireContext(), ControlsEditorActivity.class);
-                editorIntent.putExtra("profile_id", 0);
+                editorIntent.putExtra("profile_id", selectedProfile.id);
                 startActivity(editorIntent);
             });
 
