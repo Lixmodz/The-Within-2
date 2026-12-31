@@ -416,7 +416,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     Toast.makeText(requireContext(), "No se encontró el perfil táctil de The Evil Within 2.", Toast.LENGTH_LONG).show();
                     return;
                 }
-                prefs.edit().putInt("selected_profile_index", selectedIndex).apply();
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putInt("selected_profile_index", selectedIndex).apply();
                 Intent editorIntent = new Intent(requireContext(), TheEvilWithin2ControlsEditorActivity.class);
                 editorIntent.putExtra("profile_id", selectedProfile.id);
                 startActivity(editorIntent);
