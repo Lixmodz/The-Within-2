@@ -718,16 +718,16 @@ public class ControlElement {
 
         Paint paint = inputControlsView.getPaint();
         float opacity = getEffectiveOpacity();
-        setupPaint(paint, Paint.Style.FILL, withAlpha(0xff0a1019, (int)(150 * opacity)), 0);
+        setupPaint(paint, Paint.Style.FILL, withAlpha(0xff5a101d, (int)(155 * opacity)), 0);
         canvas.drawPath(star, paint);
-        setupPaint(paint, Paint.Style.STROKE, withAlpha(0xffc8d4e2, (int)(145 * opacity)),
+        setupPaint(paint, Paint.Style.STROKE, withAlpha(0xffed526b, (int)(165 * opacity)),
                 Math.max(1.2f, size * 0.018f));
         canvas.drawPath(star, paint);
 
         float arm = size * 0.23f;
         float arrow = size * 0.075f;
-        int idle = withAlpha(0xffd6dee7, (int)(180 * opacity));
-        int active = withAlpha(0xffffffff, (int)(245 * opacity));
+        int idle = withAlpha(0xffffa0ad, (int)(190 * opacity));
+        int active = withAlpha(0xffffe1e5, (int)(250 * opacity));
         drawTriangle(canvas, cx, cy - arm, arrow, 0, pressed.length > 0 && pressed[0] ? active : idle);
         drawTriangle(canvas, cx + arm, cy, arrow, 1, pressed.length > 1 && pressed[1] ? active : idle);
         drawTriangle(canvas, cx, cy + arm, arrow, 2, pressed.length > 2 && pressed[2] ? active : idle);
@@ -805,8 +805,44 @@ public class ControlElement {
         }
     }
 
-    // GameHub-inspired shoulder buttons: dark translucent body, soft glass rim and angled ends.
-    // GameHub-style translucent shoulder buttons with angled outer ends.
+    // Unified TEW2 button shell: same angled GameHub shoulder silhouette for every button.
+    // Red translucent glass body; artwork/icons are drawn separately and remain unchanged.
+    private void drawTew2RedGlassButton(Canvas canvas, Rect bounds, boolean active, int snappingSize) {
+        float inset = Math.max(1.5f, snappingSize * 0.07f);
+        float left = bounds.left + inset, top = bounds.top + inset;
+        float right = bounds.right - inset, bottom = bounds.bottom - inset;
+        float width = right - left, height = bottom - top;
+        float shoulder = Math.min(width * 0.19f, height * 0.46f);
+        float corner = Math.max(4f, height * 0.22f);
+        Path body = inputControlsView.getPath();
+        body.reset();
+        body.moveTo(left + shoulder, top);
+        body.lineTo(right - shoulder, top);
+        body.cubicTo(right - shoulder * 0.35f, top, right, top + corner * 0.15f, right, top + corner);
+        body.lineTo(right - shoulder * 0.20f, bottom - corner);
+        body.cubicTo(right - shoulder * 0.25f, bottom, right - shoulder * 0.42f, bottom, right - shoulder, bottom);
+        body.lineTo(left + shoulder, bottom);
+        body.cubicTo(left + shoulder * 0.42f, bottom, left + shoulder * 0.25f, bottom, left + shoulder * 0.20f, bottom - corner);
+        body.lineTo(left, top + corner);
+        body.cubicTo(left, top + corner * 0.15f, left + shoulder * 0.35f, top, left + shoulder, top);
+        body.close();
+        float opacity = getEffectiveOpacity();
+        Paint paint = inputControlsView.getPaint();
+        setupPaint(paint, Paint.Style.FILL,
+                withAlpha(active ? 0xffa71932 : 0xff5a101d, (int)((active ? 165 : 112) * opacity)), 0);
+        canvas.drawPath(body, paint);
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffed526b, (int)((active ? 190 : 135) * opacity)),
+                Math.max(1f, snappingSize * 0.11f * scale));
+        canvas.drawPath(body, paint);
+        setupPaint(paint, Paint.Style.STROKE,
+                withAlpha(0xffffa0ad, (int)((active ? 75 : 42) * opacity)),
+                Math.max(1f, snappingSize * 0.055f * scale));
+        canvas.drawLine(left + shoulder + corner * 0.35f, top + 1.5f,
+                right - shoulder - corner * 0.35f, top + 1.5f, paint);
+    }
+
+    // GameHub-inspired shoulder buttons: translucent red body with angled ends.
     private void drawTew2Shoulder(Canvas canvas, Rect bounds, boolean active, String label, int snappingSize) {
         float inset = Math.max(1.5f, snappingSize * 0.07f);
         float left = bounds.left + inset;
@@ -832,21 +868,19 @@ public class ControlElement {
         body.close();
 
         float opacity = getEffectiveOpacity();
-        setupPaint(inputControlsView.getPaint(), Paint.Style.FILL,
-                withAlpha(0xff101820, (int)((active ? 115 : 82) * opacity)), 0);
-        canvas.drawPath(body, inputControlsView.getPaint());
-
-        setupPaint(inputControlsView.getPaint(), Paint.Style.STROKE,
-                withAlpha(0xffc5ced8, (int)((active ? 155 : 105) * opacity)),
+        Paint glassPaint = inputControlsView.getPaint();
+        setupPaint(glassPaint, Paint.Style.FILL,
+                withAlpha(active ? 0xffa71932 : 0xff5a101d, (int)((active ? 165 : 112) * opacity)), 0);
+        canvas.drawPath(body, glassPaint);
+        setupPaint(glassPaint, Paint.Style.STROKE,
+                withAlpha(0xffed526b, (int)((active ? 190 : 135) * opacity)),
                 Math.max(1f, snappingSize * 0.11f * scale));
-        canvas.drawPath(body, inputControlsView.getPaint());
-
-        Paint highlight = inputControlsView.getPaint();
-        setupPaint(highlight, Paint.Style.STROKE,
-                withAlpha(0xffedf1f5, (int)((active ? 65 : 35) * opacity)),
+        canvas.drawPath(body, glassPaint);
+        setupPaint(glassPaint, Paint.Style.STROKE,
+                withAlpha(0xffffa0ad, (int)((active ? 75 : 42) * opacity)),
                 Math.max(1f, snappingSize * 0.055f * scale));
         canvas.drawLine(left + shoulder + corner * 0.35f, top + 1.5f,
-                right - shoulder - corner * 0.35f, top + 1.5f, highlight);
+                right - shoulder - corner * 0.35f, top + 1.5f, glassPaint);
 
         drawCenteredText(canvas, label, bounds.centerX(), bounds.centerY(),
                 bounds.width() * 0.72f, snappingSize * 2.0f * scale, 0xffffffff);
@@ -875,29 +909,7 @@ public class ControlElement {
                 int accent = colorForText(label);
                 boolean faceButton = "A".equalsIgnoreCase(label) || "B".equalsIgnoreCase(label) || "X".equalsIgnoreCase(label) || "Y".equalsIgnoreCase(label);
 
-                if (faceButton) {
-                    drawGameHubFaceButton(canvas, cx, cy, Math.min(w, h) * 0.5f, active, snappingSize);
-                } else switch (shape) {
-                    case CIRCLE: {
-                        drawSoftCircle(canvas, cx, cy, w * 0.5f, active, accent, true);
-                        break;
-                    }
-                    case RECT: {
-                        float radius = snappingSize * 0.35f * scale;
-                        drawSoftRoundRect(canvas, boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom, radius, active);
-                        break;
-                    }
-                    case ROUND_RECT: {
-                        float radius = h * 0.45f;
-                        drawSoftRoundRect(canvas, boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom, radius, active);
-                        break;
-                    }
-                    case SQUARE: {
-                        float radius = snappingSize * 1.05f * scale;
-                        drawSoftRoundRect(canvas, boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom, radius, active);
-                        break;
-                    }
-                }
+                drawTew2RedGlassButton(canvas, boundingBox, active, snappingSize);
 
                 if (!drawTew2Icon(canvas, cx, cy, w, h)) {
                     if (iconId > 0 || customIconPath != null) drawIcon(canvas, cx, cy, w, h, iconId);
