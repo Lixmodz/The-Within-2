@@ -1872,6 +1872,18 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         setupSidebarHudControls();
         setupSidebarGraphicsControls();
+
+        // TEW2 exposes a single optional FPS indicator; all other HUD telemetry stays hidden.
+        FrameLayout tew2HudRoot = findViewById(R.id.FLXServerDisplay);
+        if (tew2HudRoot != null) tew2HudRoot.post(() -> {
+            boolean showTew2Fps = androidx.preference.PreferenceManager
+                    .getDefaultSharedPreferences(this)
+                    .getBoolean("tew2_fps_enabled", false);
+            saveHudModeToContainer(showTew2Fps ? 1 : 0);
+            if (showTew2Fps) enableHudLazily(1);
+            else if (classicHud != null) classicHud.disableByUser(false);
+            if (modernHud != null) modernHud.disableByUser(false);
+        });
     }
 
     private ActivityResultLauncher<Intent> controlsEditorActivityResultLauncher = registerForActivityResult(
