@@ -158,6 +158,9 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
 
         String wowbox64Version = container.getBox64Version();
         String fexcoreVersion = container.getFEXCoreVersion();
+        // Some TEW2 containers intentionally use FEXCore and do not store a WOWBox64 version.
+        // Keep null-safe defaults so an unset optional runtime cannot crash launcher startup.
+        if (fexcoreVersion == null || fexcoreVersion.isEmpty()) fexcoreVersion = "2611";
 
         if (shortcut != null) {
             wowbox64Version = shortcut.getExtra("box64Version", shortcut.container.getBox64Version());
@@ -167,7 +170,8 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         Log.d("GuestProgramLauncherComponent", "box64Version in use: " + wowbox64Version);
         Log.d("GuestProgramLauncherComponent", "fexcoreVersion in use: " + fexcoreVersion);
 
-        if (!wowbox64Version.equals(container.getExtra("box64Version"))) {
+        if (wowbox64Version != null && !wowbox64Version.isEmpty()
+                && !wowbox64Version.equals(container.getExtra("box64Version"))) {
             boolean applied = applyRuntimeContent(
                     ContentProfile.ContentType.CONTENT_TYPE_WOWBOX64,
                     wowbox64Version,
