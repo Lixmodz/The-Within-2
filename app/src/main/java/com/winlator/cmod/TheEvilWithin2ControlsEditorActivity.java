@@ -89,8 +89,8 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
                 if (event.getAction() == MotionEvent.ACTION_DOWN) {
                     downRawX = event.getRawX();
                     downRawY = event.getRawY();
-                    startX = lp.leftMargin;
-                    startY = lp.topMargin;
+                    startX = bar.getLeft();
+                    startY = bar.getTop();
                     dragging = false;
                     return true;
                 }
