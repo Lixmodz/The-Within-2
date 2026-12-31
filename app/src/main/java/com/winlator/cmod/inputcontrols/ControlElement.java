@@ -732,7 +732,7 @@ public class ControlElement {
             case 12: g.moveTo(-4,-38);g.quadTo(10,-42,15,-30);g.quadTo(18,-20,6,-14);g.lineTo(-8,-11);g.lineTo(-20,-2);g.lineTo(-35,-2);g.moveTo(-8,-11);g.lineTo(4,1);g.lineTo(18,4);g.lineTo(29,15);g.moveTo(-20,-2);g.lineTo(-28,14);g.lineTo(-42,20);g.moveTo(4,1);g.lineTo(-2,20);g.lineTo(-18,31);g.moveTo(18,4);g.lineTo(31,15);g.lineTo(42,15);canvas.drawPath(g,p);break;
         }
         canvas.restore();
-        drawCenteredText(canvas,getDisplayText(),cx,cy+s*1.38f,width*0.4f,Math.max(10f,height*0.20f),withAlpha(0xffffffff,220));
+        // TEW2 artwork already identifies the action; hide the extra A/B/X/Y binding caption.
         p.setStyle(Paint.Style.FILL);p.setStrokeCap(Paint.Cap.BUTT);p.setStrokeJoin(Paint.Join.MITER);return true;
     }
     public void draw(Canvas canvas) {
