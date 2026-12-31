@@ -24,6 +24,9 @@ import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.contentdialog.GraphicsDriverConfigDialog;
 import com.winlator.cmod.core.FileUtils;
+import com.winlator.cmod.contents.ContentsManager;
+import com.winlator.cmod.core.WineInfo;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -163,12 +166,14 @@ public final class TheEvilWithin2Fragment extends Fragment {
             showStatus("Selecciona de nuevo la carpeta del juego.");
             return;
         }
-        ArrayList<Container> containers = new ContainerManager(requireContext()).getContainers();
-        if (containers.isEmpty()) {
-            Toast.makeText(requireContext(), "Primero falta crear el contenedor de Winlator.", Toast.LENGTH_LONG).show();
+        ensureContainer(container -> launchWithContainer(container));
+    }
+
+    private void launchWithContainer(Container container) {
+        if (container == null) {
+            Toast.makeText(requireContext(), "No se pudo preparar el entorno Winlator.", Toast.LENGTH_LONG).show();
             return;
         }
-        Container container = containers.get(0);
         File storage = Environment.getExternalStorageDirectory();
         String absolute = gameExe.getAbsolutePath();
         if (!absolute.startsWith(storage.getAbsolutePath() + File.separator)) {
@@ -194,23 +199,55 @@ public final class TheEvilWithin2Fragment extends Fragment {
         }
     }
 
-    private void openDriverSettings(View anchor) {
-        ArrayList<Container> containers = new ContainerManager(requireContext()).getContainers();
-        if (containers.isEmpty()) {
-            Toast.makeText(requireContext(), "Crea primero el contenedor Winlator para configurar su driver.", Toast.LENGTH_LONG).show();
+    private void ensureContainer(java.util.function.Consumer<Container> callback) {
+        ContainerManager manager = new ContainerManager(requireContext());
+        ArrayList<Container> existing = manager.getContainers();
+        if (!existing.isEmpty()) {
+            callback.accept(existing.get(0));
             return;
         }
-        Container container = containers.get(0);
-        TextView value = new TextView(requireContext());
-        value.setTag(container.getGraphicsDriverConfig());
-        GraphicsDriverConfigDialog dialog = new GraphicsDriverConfigDialog(value, container.getGraphicsDriver(), value);
-        dialog.show();
-        dialog.setOnDismissListener(d -> {
-            Object updated = value.getTag();
-            if (updated instanceof String) {
-                container.setGraphicsDriverConfig((String) updated);
-                container.saveData();
-            }
+        try {
+            ContentsManager contents = new ContentsManager(requireContext());
+            JSONObject data = new JSONObject();
+            data.put("name", "The Evil Within 2");
+            data.put("wineVersion", WineInfo.MAIN_WINE_VERSION.identifier());
+            data.put("screenSize", Container.DEFAULT_SCREEN_SIZE);
+            data.put("envVars", Container.DEFAULT_ENV_VARS);
+            data.put("graphicsDriver", Container.DEFAULT_GRAPHICS_DRIVER);
+            data.put("graphicsDriverConfig", Container.DEFAULT_GRAPHICSDRIVERCONFIG);
+            data.put("dxwrapper", "dxvk+vkd3d");
+            data.put("dxwrapperConfig", Container.DEFAULT_DXWRAPPERCONFIG
+                    .replace("version=" + com.winlator.cmod.core.DefaultVersion.DXVK, "version=2.6-2-gplasync")
+                    .replace(",async=0,asyncCache=0", ",async=1,asyncCache=1"));
+            data.put("audioDriver", Container.DEFAULT_AUDIO_DRIVER);
+            data.put("emulator", "FEXCore");
+            data.put("wincomponents", Container.DEFAULT_WINCOMPONENTS);
+            data.put("drives", Container.DEFAULT_DRIVES);
+            data.put("exclusiveXInput", true);
+            data.put("forceSsbs", true);
+            data.put("fexcoreVersion", com.winlator.cmod.core.DefaultVersion.FEXCORE);
+            data.put("fexcorePreset", com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE);
+            manager.createContainerAsync(data, contents, created -> callback.accept(created));
+        } catch (Exception error) {
+            Toast.makeText(requireContext(), "Error preparando Proton/FEXCore: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            callback.accept(null);
+        }
+    }
+
+    private void openDriverSettings(View anchor) {
+        ensureContainer(container -> {
+            if (container == null) return;
+            TextView value = new TextView(requireContext());
+            value.setTag(container.getGraphicsDriverConfig());
+            GraphicsDriverConfigDialog dialog = new GraphicsDriverConfigDialog(value, container.getGraphicsDriver(), value);
+            dialog.show();
+            dialog.setOnDismissListener(d -> {
+                Object updated = value.getTag();
+                if (updated instanceof String) {
+                    container.setGraphicsDriverConfig((String) updated);
+                    container.saveData();
+                }
+            });
         });
     }
 
