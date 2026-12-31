@@ -376,6 +376,19 @@ public class InputControlsView extends View {
         if (editMode && onEditSelectionChangedListener != null) onEditSelectionChangedListener.run();
     }
 
+    /**
+     * Persist the active editor profile only after its elements have been loaded
+     * against this view's real dimensions. This prevents the first Save from
+     * preserving the stale on-disk element array.
+     */
+    public synchronized void saveProfileNow() {
+        if (profile == null) return;
+        if (!profile.isElementsLoaded() && getWidth() > 0 && getHeight() > 0) {
+            profile.loadElements(this);
+        }
+        if (profile.isElementsLoaded()) profile.save();
+    }
+
     public synchronized ControlsProfile getProfile() {
         return profile;
     }
