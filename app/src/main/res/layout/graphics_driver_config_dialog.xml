@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_height="wrap_content" >
+    android:paddingBottom="4dp">
 
     <ScrollView
         android:id="@+id/SVContent"
-        android:layout_width="wrap_content"
-        android:layout_height="232dp" >
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="false">
 
         <LinearLayout
-            android:layout_width="300dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
@@ -20,164 +20,29 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_vulkan_version"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:entries="@array/vulkan_version_entries"
-                android:id="@+id/SGraphicsDriverVulkanVersion"
-                android:spinnerMode="dialog"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:paddingBottom="8dp"
                 android:text="@string/graphics_driver_version"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
+                android:textAppearance="?android:attr/textAppearanceMedium" />
 
             <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:id="@+id/SGraphicsDriverVersion"
-                android:spinnerMode="dialog"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_available_extensions"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-
-            <com.winlator.cmod.widget.MultiSelectionComboBox
                 style="@style/ComboBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/MSCAvailableExtensions"
-                android:spinnerMode="dialog"/>
+                android:spinnerMode="dialog" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/gpu_name"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/SGraphicsDriverGPUName"
-                android:spinnerMode="dialog"/>
-
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_max_device_memory"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/SGraphicsDriverMaxDeviceMemory"
-                android:entries="@array/device_memory_entries"
-                android:spinnerMode="dialog"/>
-
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_present_modes"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/SGraphicsDriverPresentMode"
-                android:entries="@array/present_mode_entries"
-                android:spinnerMode="dialog"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_resource_type"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/SGraphicsDriverResourceType"
-                android:entries="@array/resource_type_entries"
-                android:spinnerMode="dialog"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_bcn_emulation"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/SGraphicsDriverBCnEmulation"
-                android:entries="@array/bcn_emulation_entries"
-                android:spinnerMode="dialog"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_bcn_emulation_type"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/SGraphicsDriverBCnEmulationType"
-                android:entries="@array/bcn_emulation_type_entries"
-                android:spinnerMode="dialog"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graphics_driver_bcn_emulation_cache"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:paddingBottom="8dp"/>
-
-            <Spinner
-                style="@style/ComboBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/SGraphicsDriverBCnEmulationCache"
-                android:entries="@array/bcn_emulation_cache_entries"
-                android:spinnerMode="dialog"/>
+            <Spinner android:id="@+id/SGraphicsDriverVulkanVersion" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:entries="@array/vulkan_version_entries" />
+            <com.winlator.cmod.widget.MultiSelectionComboBox android:id="@+id/MSCAvailableExtensions" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+            <Spinner android:id="@+id/SGraphicsDriverGPUName" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+            <Spinner android:id="@+id/SGraphicsDriverMaxDeviceMemory" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:entries="@array/device_memory_entries" />
+            <Spinner android:id="@+id/SGraphicsDriverPresentMode" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:entries="@array/present_mode_entries" />
+            <Spinner android:id="@+id/SGraphicsDriverResourceType" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:entries="@array/resource_type_entries" />
+            <Spinner android:id="@+id/SGraphicsDriverBCnEmulation" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:entries="@array/bcn_emulation_entries" />
+            <Spinner android:id="@+id/SGraphicsDriverBCnEmulationType" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:entries="@array/bcn_emulation_type_entries" />
+            <Spinner android:id="@+id/SGraphicsDriverBCnEmulationCache" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:entries="@array/bcn_emulation_cache_entries" />
         </LinearLayout>
     </ScrollView>
 
-    <CheckBox
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:id="@+id/CBSyncFrame"
-        android:text="@string/graphics_driver_sync_frame" />
-    <CheckBox
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:id="@+id/CBDisablePresentWait"
-        android:text="@string/graphics_driver_disable_present_wait" />
+    <CheckBox android:id="@+id/CBSyncFrame" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:text="@string/graphics_driver_sync_frame" />
+    <CheckBox android:id="@+id/CBDisablePresentWait" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:text="@string/graphics_driver_disable_present_wait" />
 </LinearLayout>
-
