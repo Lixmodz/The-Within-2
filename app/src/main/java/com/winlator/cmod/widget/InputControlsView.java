@@ -60,6 +60,7 @@ public class InputControlsView extends View {
     };
     private final float[] joystickValues = new float[6];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private Bitmap editorBackground;
     private final Path path = new Path();
     private final Rect drawClip = new Rect();
     private final ColorFilter colorFilter = new PorterDuffColorFilter(0xff2184ff, PorterDuff.Mode.SRC_IN);
@@ -303,15 +304,25 @@ public class InputControlsView extends View {
     private void drawGrid(Canvas canvas) {
         paint.setStyle(Paint.Style.FILL);
         paint.setStrokeWidth(snappingSize * 0.0625f);
-        if (translucentEditBackground) {
-            canvas.drawColor(0x44000000);
+        if (editorBackground == null) {
+            try (InputStream input = getContext().getAssets().open("app_image/controls/fondo_editor.jpg")) {
+                editorBackground = BitmapFactory.decodeStream(input);
+            } catch (IOException error) {
+                Log.w("ControlsEditor", "Editor background not found; using black", error);
+            }
+        }
+        if (editorBackground != null && !editorBackground.isRecycled()) {
+            android.graphics.Rect destination = new android.graphics.Rect(0, 0, getWidth(), getHeight());
+            paint.setAlpha(translucentEditBackground ? 150 : 255);
+            canvas.drawBitmap(editorBackground, null, destination, paint);
+            paint.setAlpha(255);
         } else {
-            paint.setColor(0xff000000);
             canvas.drawColor(Color.BLACK);
         }
+        if (translucentEditBackground) canvas.drawColor(0x33000000);
 
         paint.setAntiAlias(false);
-        paint.setColor(translucentEditBackground ? 0x28ffffff : 0xff303030);
+        paint.setColor(translucentEditBackground ? 0x66ffffff : 0x66303030);
 
         int width = getMaxWidth();
         int height = getMaxHeight();
