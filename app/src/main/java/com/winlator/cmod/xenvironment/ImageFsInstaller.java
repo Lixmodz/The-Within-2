@@ -252,7 +252,7 @@ public abstract class ImageFsInstaller {
                         });
                 if (success) success = installOpenGLFallback(activity, imageFs);
                 if (success) {
-                    installWineFromAssets(null, activity);
+                    // Proton 11 is downloaded and SHA-256 verified by DefaultComponentsInstaller.
                     if (listener != null) activity.runOnUiThread(() -> listener.onProgress(82));
                     installDriversFromAssets(null, activity);
                     installOptionalGoldberg(activity);
