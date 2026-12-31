@@ -983,28 +983,20 @@ public class ControlElement {
                 Math.max(1.8f, snappingSize * 0.20f * scale));
         canvas.drawPath(star, paint);
 
-        Path innerStar = new Path();
-        for (int i = 0; i < 10; i++) {
-            double angle = Math.toRadians(-90.0 + i * 36.0);
-            float r = (i & 1) == 0 ? outerRadius * 0.88f : innerRadius * 0.88f;
-            float px = cx + (float)Math.cos(angle) * r;
-            float py = cy + (float)Math.sin(angle) * r;
-            if (i == 0) innerStar.moveTo(px, py); else innerStar.lineTo(px, py);
-        }
-        innerStar.close();
+        // Reuse the same path at a smaller scale to avoid per-frame Path/Shader allocations.
+        canvas.save();
+        canvas.translate(cx, cy);
+        canvas.scale(0.88f, 0.88f);
+        canvas.translate(-cx, -cy);
         setupPaint(paint, Paint.Style.FILL,
                 withAlpha(pressed ? 0xffe12b2b : 0xffa71920,
                         (int)((pressed ? 255 : 235) * opacity)), 0);
-        paint.setShader(new android.graphics.LinearGradient(cx - outerRadius, cy - outerRadius,
-                cx + outerRadius, cy + outerRadius, 0xffe34a3d, 0xff51090e,
-                android.graphics.Shader.TileMode.CLAMP));
-        canvas.drawPath(innerStar, paint);
-        paint.setShader(null);
-
+        canvas.drawPath(star, paint);
         setupPaint(paint, Paint.Style.STROKE,
                 withAlpha(0xffffb1a0, (int)((pressed ? 210 : 125) * opacity)),
                 Math.max(1f, snappingSize * 0.075f * scale));
-        canvas.drawPath(innerStar, paint);
+        canvas.drawPath(star, paint);
+        canvas.restore();
 
         // A few restrained engraved cuts give the star the worn-metal TEW2 finish.
         setupPaint(paint, Paint.Style.STROKE,
