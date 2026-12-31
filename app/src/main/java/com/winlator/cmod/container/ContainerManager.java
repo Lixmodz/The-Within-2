@@ -321,6 +321,9 @@ public class ContainerManager {
 
         if (!result) {
             File containerPatternFile = new File(wineInfo.path + "/prefixPack.txz");
+            // Release reclaimable Java memory before the XZ decoder allocates its
+            // dictionary buffer (the bundled prefix pack may require about 64 MiB).
+            System.gc();
             result = TarCompressorUtils.extract(TarCompressorUtils.Type.XZ, containerPatternFile, containerDir);
         }
 
