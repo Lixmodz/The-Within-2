@@ -1,6 +1,7 @@
 package com.winlator.cmod.xenvironment;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.SystemClock;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -192,41 +193,48 @@ public abstract class ImageFsInstaller {
             try {
                 for (int attempt = 1; attempt <= 3 && !downloaded; attempt++) {
                     partial.delete();
-                    try (FileOutputStream output = new FileOutputStream(partial)) {
-                        long copiedTotal = 0L;
-                        for (int part = 0; part < partSizes.length; part++) {
-                            HttpURLConnection connection = (HttpURLConnection)
-                                    new URL(baseUrl + String.format(java.util.Locale.US, "imagefs.tar.zst.%02d", part)).openConnection();
-                            connection.setConnectTimeout(30000);
-                            connection.setReadTimeout(120000);
-                            connection.setRequestProperty("User-Agent", "The-Evil-Within-2/0.6.0");
-                            try {
-                                int code = connection.getResponseCode();
-                                if (code < 200 || code >= 300) throw new java.io.IOException("ImageFS HTTP " + code);
-                                long partCopied = 0L;
-                                try (InputStream input = connection.getInputStream()) {
-                                    byte[] buffer = new byte[64 * 1024];
-                                    int count;
-                                    while ((count = input.read(buffer)) != -1) {
-                                        partCopied += count;
-                                        copiedTotal += count;
-                                        if (partCopied > partSizes[part]) throw new java.io.IOException("ImageFS part exceeds expected size");
-                                        output.write(buffer, 0, count);
-                                        int progress = 5 + (int) (copiedTotal * 45L / totalSize);
-                                        if (listener != null) activity.runOnUiThread(() -> listener.onProgress(progress));
+                    try {
+                        try (FileOutputStream output = new FileOutputStream(partial)) {
+                            long copiedTotal = 0L;
+                            for (int part = 0; part < partSizes.length; part++) {
+                                HttpURLConnection connection = (HttpURLConnection)
+                                        new URL(baseUrl + String.format(java.util.Locale.US, "imagefs.tar.zst.%02d", part)).openConnection();
+                                connection.setConnectTimeout(30000);
+                                connection.setReadTimeout(120000);
+                                connection.setRequestProperty("User-Agent", "The-Evil-Within-2/0.6.0");
+                                try {
+                                    int code = connection.getResponseCode();
+                                    if (code < 200 || code >= 300) throw new java.io.IOException("ImageFS HTTP " + code);
+                                    long partCopied = 0L;
+                                    try (InputStream input = connection.getInputStream()) {
+                                        byte[] buffer = new byte[64 * 1024];
+                                        int count;
+                                        while ((count = input.read(buffer)) != -1) {
+                                            partCopied += count;
+                                            copiedTotal += count;
+                                            if (partCopied > partSizes[part]) throw new java.io.IOException("ImageFS part exceeds expected size");
+                                            output.write(buffer, 0, count);
+                                            int progress = 5 + (int) (copiedTotal * 45L / totalSize);
+                                            if (listener != null) activity.runOnUiThread(() -> listener.onProgress(progress));
+                                        }
                                     }
+                                    if (partCopied != partSizes[part]) throw new java.io.IOException("ImageFS part size mismatch");
+                                } finally {
+                                    connection.disconnect();
                                 }
-                                if (partCopied != partSizes[part]) throw new java.io.IOException("ImageFS part size mismatch");
-                            } finally {
-                                connection.disconnect();
                             }
+                            output.flush();
                         }
-                        output.flush();
+                        if (partial.length() != totalSize || !verifySha256(partial, expectedSha))
+                            throw new java.io.IOException("ImageFS size/SHA-256 verification failed");
+                        if (!partial.renameTo(archive)) throw new java.io.IOException("Unable to finalize ImageFS archive");
+                        downloaded = true;
+                    } catch (Exception attemptError) {
+                        partial.delete();
+                        android.util.Log.w("ImageFsInstaller", "ImageFS download attempt " + attempt + " failed", attemptError);
+                        if (attempt == 3) throw attemptError;
+                        Thread.sleep(2500L * attempt);
                     }
-                    if (partial.length() != totalSize || !verifySha256(partial, expectedSha))
-                        throw new java.io.IOException("ImageFS size/SHA-256 verification failed");
-                    if (!partial.renameTo(archive)) throw new java.io.IOException("Unable to finalize ImageFS archive");
-                    downloaded = true;
                 }
                 if (!downloaded) throw new java.io.IOException("Unable to download verified ImageFS after retries");
 
@@ -234,10 +242,13 @@ public abstract class ImageFsInstaller {
                 File rootDir = imageFs.getRootDir();
                 SettingsFragment.resetEmulatorsVersion(activity);
                 clearRootDir(rootDir);
-                boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, archive, rootDir,
-                        (file, size) -> {
-                            if (listener != null) activity.runOnUiThread(() -> listener.onProgress(50));
-                            return file;
+                boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, activity,
+                        Uri.fromFile(archive), rootDir, (file, size) -> file,
+                        value -> {
+                            if (listener != null) {
+                                int progress = 50 + Math.max(0, Math.min(100, value)) * 28 / 100;
+                                activity.runOnUiThread(() -> listener.onProgress(progress));
+                            }
                         });
                 if (success) success = installOpenGLFallback(activity, imageFs);
                 if (success) {
