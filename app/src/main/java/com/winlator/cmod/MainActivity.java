@@ -278,9 +278,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             if (selectedMenuItemId > 0) {
                 menuItemId = selectedMenuItemId;
             } else {
-                menuItemId = new ContainerManager(this).hasAnyShortcut()
-                        ? R.id.main_menu_shortcuts
-                        : R.id.main_menu_containers;
+                menuItemId = R.id.main_menu_shortcuts;
             }
 
             if (actionBar != null) actionBar.setDisplayHomeAsUpEnabled(false);
@@ -492,7 +490,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 com.winlator.cmod.steam.SteamLibrary.showMenu(this);
                 break;
             case R.id.main_menu_shortcuts:
-                show(ShortcutsFragment.class, ShortcutsFragment::new);
+                show(TheEvilWithin2Fragment.class, TheEvilWithin2Fragment::new);
                 break;
             case R.id.main_menu_containers:
                 show(ContainersFragment.class, ContainersFragment::new);
@@ -581,7 +579,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private static boolean isRetainedMainTab(Fragment fragment) {
-        return fragment instanceof ShortcutsFragment || fragment instanceof ContainersFragment
+        return fragment instanceof TheEvilWithin2Fragment || fragment instanceof ShortcutsFragment || fragment instanceof ContainersFragment
                 || fragment instanceof InputControlsFragment || fragment instanceof SettingsFragment;
     }
 
