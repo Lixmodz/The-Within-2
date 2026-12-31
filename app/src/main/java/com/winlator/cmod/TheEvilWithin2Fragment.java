@@ -137,7 +137,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
         playParams.topMargin = dp(12);
         root.addView(play, playParams);
 
-        Button settings = makeButton("CONFIGURACIÓN • DRIVER");
+        Button settings = makeButton("CONFIGURACIÓN");
         settings.setOnClickListener(v -> openDriverSettings(v));
         LinearLayout.LayoutParams settingsParams = buttonParams();
         settingsParams.topMargin = dp(12);
@@ -270,18 +270,102 @@ public final class TheEvilWithin2Fragment extends Fragment {
 
     private void openDriverSettings(View anchor) {
         ensureContainer(container -> {
-            if (container == null) return;
-            TextView value = new TextView(requireContext());
-            value.setTag(container.getGraphicsDriverConfig());
-            GraphicsDriverConfigDialog dialog = new GraphicsDriverConfigDialog(value, container.getGraphicsDriver(), value);
-            dialog.show();
-            dialog.setOnDismissListener(d -> {
-                Object updated = value.getTag();
-                if (updated instanceof String) {
-                    container.setGraphicsDriverConfig((String) updated);
-                    container.saveData();
+            if (container == null || !isAdded()) return;
+            android.widget.LinearLayout panel = new android.widget.LinearLayout(requireContext());
+            panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+            panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            panel.setPadding(dp(24), dp(30), dp(24), dp(24));
+            panel.setBackgroundColor(android.graphics.Color.BLACK);
+
+            TextView title = new TextView(requireContext());
+            title.setText("CONFIGURACIÓN");
+            title.setTextColor(android.graphics.Color.WHITE);
+            title.setTextSize(24);
+            title.setGravity(android.view.Gravity.CENTER);
+            title.setPadding(0, 0, 0, dp(24));
+            panel.addView(title, new android.widget.LinearLayout.LayoutParams(-1, -2));
+
+            android.widget.Button driver = makeButton("DRIVER");
+            android.widget.Button booster = makeButton("POTENCIADOR");
+            android.widget.Button beta = makeButton("BETA");
+            for (android.widget.Button button : new android.widget.Button[]{driver, booster, beta}) {
+                android.widget.LinearLayout.LayoutParams lp =
+                        new android.widget.LinearLayout.LayoutParams(-1, dp(58));
+                lp.topMargin = dp(12);
+                panel.addView(button, lp);
+            }
+
+            android.app.AlertDialog settings = new android.app.AlertDialog.Builder(requireContext())
+                    .setView(panel).create();
+            settings.setOnShowListener(d -> {
+                if (settings.getWindow() != null) {
+                    settings.getWindow().setBackgroundDrawable(
+                            new android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK));
+                    settings.getWindow().setLayout(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT);
                 }
             });
+
+            driver.setOnClickListener(v -> {
+                TextView value = new TextView(requireContext());
+                value.setTag(container.getGraphicsDriverConfig());
+                GraphicsDriverConfigDialog driverDialog =
+                        new GraphicsDriverConfigDialog(value, container.getGraphicsDriver(), value);
+                driverDialog.show();
+                driverDialog.setOnDismissListener(dismissed -> {
+                    Object updated = value.getTag();
+                    if (updated instanceof String) {
+                        container.setGraphicsDriverConfig((String) updated);
+                        container.saveData();
+                    }
+                });
+            });
+
+            android.content.SharedPreferences prefs =
+                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext());
+            booster.setOnClickListener(v -> {
+                String[] modes = {"Medio", "Performance", "Máximo"};
+                String selected = prefs.getString("tew2_performance_preset", "intermediate");
+                int checked = "maximum".equals(selected) ? 2 : ("performance".equals(selected) ? 1 : 0);
+                new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Potenciador")
+                        .setSingleChoiceItems(modes, checked, (dialog, which) -> {
+                            String box = which == 0
+                                    ? com.winlator.cmod.box64.Box64Preset.INTERMEDIATE
+                                    : com.winlator.cmod.box64.Box64Preset.PERFORMANCE;
+                            String fex = which == 0
+                                    ? com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE
+                                    : (which == 1 ? com.winlator.cmod.fexcore.FEXCorePreset.PERFORMANCE
+                                            : com.winlator.cmod.fexcore.FEXCorePreset.EXTREME);
+                            prefs.edit()
+                                    .putString("tew2_performance_preset",
+                                            which == 0 ? "intermediate" : (which == 1 ? "performance" : "maximum"))
+                                    .putString("box64_preset", box)
+                                    .putString("fexcore_preset", fex)
+                                    .apply();
+                            dialog.dismiss();
+                        })
+                        .setNegativeButton("Cerrar", null)
+                        .show();
+            });
+
+            beta.setOnClickListener(v -> {
+                String[] renderers = {"X1 (Vulkan)", "PFx2 (DisplayX)"};
+                int checked = "pfx2".equals(prefs.getString("tew2_beta_renderer", "x1")) ? 1 : 0;
+                new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Beta")
+                        .setSingleChoiceItems(renderers, checked, (dialog, which) -> {
+                            prefs.edit().putString("tew2_beta_renderer", which == 0 ? "x1" : "pfx2").apply();
+                            dialog.dismiss();
+                        })
+                        .setNegativeButton("Cerrar", null)
+                        .show();
+            });
+            settings.show();
+            if (settings.getWindow() != null) settings.getWindow().setLayout(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT);
         });
     }
 
