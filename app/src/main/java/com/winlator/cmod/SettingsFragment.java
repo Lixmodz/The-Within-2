@@ -286,8 +286,7 @@ public class SettingsFragment extends Fragment {
             heading.setPadding(0, 0, 0, 20);
             panel.addView(heading, 0);
             return panel;
-        }
-
+        
         View view = inflater.inflate(R.layout.settings_fragment, container, false);
 
         // Check for Dark Mode preference
