@@ -47,7 +47,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(12), dp(8), dp(12), dp(8));
+        bar.setPadding(dp(8), dp(5), dp(8), dp(5));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xE6161920);
         bg.setCornerRadius(dp(16));
@@ -55,7 +55,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         bar.setBackground(bg);
 
         selectedLabel = new TextView(this);
-        selectedLabel.setText("Toca un control para seleccionarlo y arrástralo");
+        selectedLabel.setText("MOVER: arrastra · TAMAÑO: − / +");
         selectedLabel.setTextColor(Color.WHITE);
         selectedLabel.setTextSize(12);
         selectedLabel.setGravity(Gravity.CENTER);
@@ -64,15 +64,15 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         Button smaller = makeButton("−");
         Button larger = makeButton("+");
         Button save = makeButton("GUARDAR");
-        bar.addView(smaller, new LinearLayout.LayoutParams(dp(48), dp(42)));
+        bar.addView(smaller, new LinearLayout.LayoutParams(dp(40), dp(36)));
         LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(48), dp(42));
         largerLp.leftMargin = dp(6);
         bar.addView(larger, largerLp);
-        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(104), dp(42));
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(88), dp(36));
         saveLp.leftMargin = dp(8);
         bar.addView(save, saveLp);
 
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-1, dp(60), Gravity.BOTTOM);
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-1, dp(50), Gravity.BOTTOM);
         barLp.leftMargin = dp(12);
         barLp.rightMargin = dp(12);
         barLp.bottomMargin = dp(12);
@@ -130,8 +130,8 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         if (selectedLabel == null || controlsView == null) return;
         com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
         selectedLabel.setText(element == null
-                ? "Toca un control y arrástralo"
-                : "Tamaño: " + Math.round(element.getScale() * 100) + "%");
+                ? "Selecciona y arrastra un control"
+                : "Control · " + Math.round(element.getScale() * 100) + "%");
     }
 
     private int dp(int value) {
