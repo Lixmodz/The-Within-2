@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background_color">#000000</color>
-    <color name="colorPrimary">#E7E8EC</color>
+    <color name="colorPrimary">#AFC3D8</color>
     <color name="colorPrimaryDark">#17181D</color>
-    <color name="colorAccent">#E7E8EC</color>
+    <color name="colorAccent">#AFC3D8</color>
     <color name="black">#000000</color>
 
     <color name="window_background_color_dark">#000000</color>
     <color name="colorPrimaryDarkMode">#000000</color>
     <color name="colorPrimaryDarkModeDark">#000000</color>
-    <color name="colorAccentDark">#E7E8EC</color>
+    <color name="colorAccentDark">#AFC3D8</color>
     <color name="white">#ffffff</color>
 
     <color name="combo_box_dark">#070707</color>
     <color name="content_dialog_background_dark">#000000</color>
     <color name="button_neutral_dark">#101010</color>
-    <color name="button_positive_dark">#4A4D56</color>
+    <color name="button_positive_dark">#B51F32</color>
 
     <color name="abc_decor_view_status_guard">#ff000000</color>
     <color name="abc_decor_view_status_guard_light">#ff000000</color>
@@ -132,16 +132,16 @@
     <color name="tooltip_background_dark">#e6616161</color>
     <color name="tooltip_background_light">#e6000000</color>
 
-    <color name="ui_background">#07080B</color>
-    <color name="ui_surface">#E814151B</color>
-    <color name="ui_surface_alt">#D91D1F26</color>
-    <color name="ui_stroke">#343740</color>
-    <color name="ui_accent">#E7E8EC</color>
+    <color name="ui_background">#202B3B</color>
+    <color name="ui_surface">#D92D4057</color>
+    <color name="ui_surface_alt">#D9364B63</color>
+    <color name="ui_stroke">#52677F</color>
+    <color name="ui_accent">#AFC3D8</color>
     <color name="ui_text_primary">#F4F4F6</color>
     <color name="ui_text_muted">#9699A3</color>
     <color name="ui_success">#D5D7DC</color>
     <color name="ui_warning">#BFC1C8</color>
     <color name="ui_custom">#AAADB6</color>
-    <color name="ui_danger">#F26672</color>
+    <color name="ui_danger">#EF3E4E</color>
 
 </resources>
