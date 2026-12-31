@@ -288,7 +288,9 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.Button driver = makeButton("DRIVER");
             android.widget.Button booster = makeButton("POTENCIADOR");
             android.widget.Button beta = makeButton("BETA");
-            for (android.widget.Button button : new android.widget.Button[]{driver, booster, beta}) {
+            android.widget.Button sensitivity = makeButton("SENSIBILIDAD TÁCTIL");
+            android.widget.Button fps = makeButton("FPS");
+            for (android.widget.Button button : new android.widget.Button[]{driver, booster, beta, sensitivity, fps}) {
                 android.widget.LinearLayout.LayoutParams lp =
                         new android.widget.LinearLayout.LayoutParams(-1, dp(58));
                 lp.topMargin = dp(12);
@@ -361,6 +363,44 @@ public final class TheEvilWithin2Fragment extends Fragment {
                         })
                         .setNegativeButton("Cerrar", null)
                         .show();
+            });
+
+            sensitivity.setOnClickListener(v -> {
+                int current = prefs.getInt("tew2_touch_sensitivity", 100);
+                android.widget.LinearLayout content = new android.widget.LinearLayout(requireContext());
+                content.setOrientation(android.widget.LinearLayout.VERTICAL);
+                content.setPadding(dp(24), dp(18), dp(24), dp(8));
+                TextView value = new TextView(requireContext());
+                value.setText(current + "%");
+                value.setTextColor(android.graphics.Color.WHITE);
+                value.setTextSize(18);
+                value.setGravity(android.view.Gravity.CENTER);
+                android.widget.SeekBar seek = new android.widget.SeekBar(requireContext());
+                seek.setMax(150);
+                seek.setProgress(Math.max(0, Math.min(150, current - 50)));
+                seek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                    @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                        value.setText((progress + 50) + "%");
+                    }
+                    @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {}
+                    @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {}
+                });
+                content.addView(value, new android.widget.LinearLayout.LayoutParams(-1, -2));
+                content.addView(seek, new android.widget.LinearLayout.LayoutParams(-1, -2));
+                new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Sensibilidad táctil")
+                        .setView(content)
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Guardar", (dialog, which) ->
+                                prefs.edit().putInt("tew2_touch_sensitivity", seek.getProgress() + 50).apply())
+                        .show();
+            });
+
+            fps.setText(prefs.getBoolean("tew2_fps_enabled", false) ? "FPS: ACTIVADO" : "FPS: DESACTIVADO");
+            fps.setOnClickListener(v -> {
+                boolean enabled = !prefs.getBoolean("tew2_fps_enabled", false);
+                prefs.edit().putBoolean("tew2_fps_enabled", enabled).apply();
+                fps.setText(enabled ? "FPS: ACTIVADO" : "FPS: DESACTIVADO");
             });
             settings.show();
             if (settings.getWindow() != null) settings.getWindow().setLayout(
