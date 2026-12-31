@@ -9,6 +9,9 @@ import com.winlator.cmod.contents.ContentsManager;
 import com.winlator.cmod.contents.Downloader;
 import com.winlator.cmod.contents.RemoteDriverCatalog;
 import com.winlator.cmod.xenvironment.ImageFs;
+import com.winlator.cmod.container.Container;
+import com.winlator.cmod.container.ContainerManager;
+import com.winlator.cmod.container.Shortcut;
 
 import java.io.File;
 import java.util.List;
@@ -170,8 +173,9 @@ public final class DefaultComponentsInstaller {
         com.winlator.cmod.contents.AdrenotoolsManager manager =
                 new com.winlator.cmod.contents.AdrenotoolsManager(context);
         String savedId = context.getSharedPreferences(PREFS, 0).getString(DRIVER_PREF, "");
-        if (!savedId.isEmpty() && manager.ensureDriverLibrary(savedId) != null
+        if (!savedId.isEmpty() && !manager.ensureDriverLibrary(savedId).isEmpty()
                 && !manager.getDriverName(savedId).isEmpty()) {
+            applyDefaultRendererDriver(context, savedId);
             Log.i(TAG, "Turnip Gen8 V41 already installed: " + savedId);
             return;
         }
@@ -203,7 +207,26 @@ public final class DefaultComponentsInstaller {
             return;
         }
         context.getSharedPreferences(PREFS, 0).edit().putString(DRIVER_PREF, id).apply();
+        applyDefaultRendererDriver(context, id);
         Log.i(TAG, "Turnip Gen8 V41 installed and registered: " + id);
+    }
+
+    private static void applyDefaultRendererDriver(Context context, String driverId) {
+        ContainerManager containers = new ContainerManager(context);
+        for (Container container : containers.getContainers()) {
+            String current = container.getRendererDriverId();
+            if (current == null || current.isEmpty() || "system".equalsIgnoreCase(current)) {
+                container.setRendererDriverId(driverId);
+                container.saveData();
+            }
+        }
+        for (com.winlator.cmod.container.Shortcut shortcut : containers.loadShortcuts()) {
+            String current = shortcut.getRendererDriverId();
+            if (current == null || current.isEmpty() || "system".equalsIgnoreCase(current)) {
+                shortcut.setRendererDriverId(driverId);
+                shortcut.saveData();
+            }
+        }
     }
 
     public static String getInstalledTurnipDriverId(Context context) {
