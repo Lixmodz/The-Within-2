@@ -161,7 +161,45 @@ public class SettingsFragment extends Fragment {
         final Context context = requireContext();
         preferences = PreferenceManager.getDefaultSharedPreferences(context);
         if (!isLegacyMode()) {
-            // Restore only data; onResume always revalidates preferences and files.
+            // Dedicated TEW2 settings surface: only Driver and Potenciador are exposed.
+            android.widget.LinearLayout panel = new android.widget.LinearLayout(context);
+            panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+            panel.setPadding(24, 24, 24, 24);
+            panel.setBackgroundColor(android.graphics.Color.BLACK);
+
+            android.widget.Button driverButton = new android.widget.Button(context);
+            driverButton.setText("Driver");
+            panel.addView(driverButton, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            android.widget.Button boosterButton = new android.widget.Button(context);
+            boosterButton.setText("Potenciador");
+            android.widget.LinearLayout.LayoutParams boosterParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            boosterParams.topMargin = 16;
+            panel.addView(boosterButton, boosterParams);
+
+            driverButton.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), OnboardingActivity.class);
+                intent.putExtra(OnboardingActivity.EXTRA_COMPONENT_MANAGER, true);
+                startActivity(intent);
+            });
+            boosterButton.setOnClickListener(v -> {
+                String[] modes = new String[]{"Medio", "Performance"};
+                String selected = preferences.getString("tew2_performance_preset", "intermediate");
+                int checked = "performance".equals(selected) ? 1 : 0;
+                new AlertDialog.Builder(requireContext())
+                        .setTitle("Potenciador")
+                        .setSingleChoiceItems(modes, checked, (dialog, which) -> {
+                            preferences.edit().putString("tew2_performance_preset",
+                                    which == 1 ? "performance" : "intermediate").apply();
+                            dialog.dismiss();
+                        })
+                        .setNegativeButton("Aceptar", null)
+                        .show();
+            });
+            return panel;
+        }
             SettingsModel initial = getActivity() instanceof MainActivity
                     ? ((MainActivity) getActivity()).getNavigationCache().getSettingsModel() : null;
             composeView = SettingsComposeHost.createWithInitial(context, initial, createComposeCallbacks(), this::refreshCompose);
