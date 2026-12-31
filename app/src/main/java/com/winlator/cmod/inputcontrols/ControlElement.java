@@ -738,6 +738,56 @@ public class ControlElement {
         p.setAlpha(255);
         return true;
     }
+    private String getTew2ShoulderLabel() {
+        switch (getBindingAt(0)) {
+            case GAMEPAD_BUTTON_L2: return "LT";
+            case GAMEPAD_BUTTON_L1: return "LB";
+            case GAMEPAD_BUTTON_R2: return "RT";
+            case GAMEPAD_BUTTON_R1: return "RB";
+            default: return null;
+        }
+    }
+
+    // GameHub-inspired shoulder buttons: dark translucent body, soft glass rim and angled ends.
+    private void drawTew2Shoulder(Canvas canvas, Rect bounds, boolean active, String label, int snappingSize) {
+        float inset = Math.max(2f, snappingSize * 0.12f);
+        float slant = Math.min(bounds.height() * 0.34f, bounds.width() * 0.16f);
+        float left = bounds.left + inset;
+        float top = bounds.top + inset;
+        float right = bounds.right - inset;
+        float bottom = bounds.bottom - inset;
+
+        Path body = inputControlsView.getPath();
+        body.reset();
+        body.moveTo(left + slant, top);
+        body.lineTo(right - slant, top);
+        body.quadTo(right, top, right - inset * 0.25f, top + slant * 0.55f);
+        body.lineTo(right, bottom - slant * 0.55f);
+        body.quadTo(right, bottom, right - slant, bottom);
+        body.lineTo(left + slant, bottom);
+        body.quadTo(left, bottom, left + inset * 0.25f, bottom - slant * 0.55f);
+        body.lineTo(left, top + slant * 0.55f);
+        body.quadTo(left, top, left + slant, top);
+        body.close();
+
+        setupPaint(inputControlsView.getPaint(), Paint.Style.FILL,
+                withAlpha(0xff070b12, active ? 205 : 172), 0);
+        canvas.drawPath(body, inputControlsView.getPaint());
+
+        setupPaint(inputControlsView.getPaint(), Paint.Style.STROKE,
+                withAlpha(0xffc7d7ed, active ? 220 : 135),
+                Math.max(1f, snappingSize * 0.13f));
+        canvas.drawPath(body, inputControlsView.getPaint());
+
+        Paint highlight = inputControlsView.getPaint();
+        setupPaint(highlight, Paint.Style.STROKE, withAlpha(0xffffffff, active ? 115 : 58),
+                Math.max(1f, snappingSize * 0.08f));
+        canvas.drawLine(left + slant + inset, top + inset, right - slant - inset, top + inset, highlight);
+
+        drawCenteredText(canvas, label, bounds.centerX(), bounds.centerY(),
+                bounds.width() * 0.72f, snappingSize * 2.0f * scale, 0xffffffff);
+    }
+
     public void draw(Canvas canvas) {
         int snappingSize = inputControlsView.getSnappingSize();
         Paint paint = inputControlsView.getPaint();
@@ -753,6 +803,11 @@ public class ControlElement {
                 float h = boundingBox.height();
 
                 String label = getDisplayText();
+                String shoulderLabel = getTew2ShoulderLabel();
+                if (shoulderLabel != null) {
+                    drawTew2Shoulder(canvas, boundingBox, active, shoulderLabel, snappingSize);
+                    break;
+                }
                 int accent = colorForText(label);
                 boolean faceButton = "A".equalsIgnoreCase(label) || "B".equalsIgnoreCase(label) || "X".equalsIgnoreCase(label) || "Y".equalsIgnoreCase(label);
 
