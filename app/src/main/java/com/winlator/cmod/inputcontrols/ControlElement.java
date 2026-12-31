@@ -703,6 +703,36 @@ public class ControlElement {
         canvas.drawPath(path, paint);
     }
 
+    private void drawStarDPad(Canvas canvas, float cx, float cy, float size, boolean[] pressed) {
+        float r = size * 0.49f;
+        float valley = size * 0.20f;
+        Path star = inputControlsView.getPath();
+        star.reset();
+        star.moveTo(cx, cy - r);
+        star.cubicTo(cx + valley * 0.55f, cy - valley * 0.75f, cx + valley * 0.75f, cy - valley * 0.55f, cx + r, cy);
+        star.cubicTo(cx + valley * 0.75f, cy + valley * 0.55f, cx + valley * 0.55f, cy + valley * 0.75f, cx, cy + r);
+        star.cubicTo(cx - valley * 0.55f, cy + valley * 0.75f, cx - valley * 0.75f, cy + valley * 0.55f, cx - r, cy);
+        star.cubicTo(cx - valley * 0.75f, cy - valley * 0.55f, cx - valley * 0.55f, cy - valley * 0.75f, cx, cy - r);
+        star.close();
+
+        Paint paint = inputControlsView.getPaint();
+        float opacity = getEffectiveOpacity();
+        setupPaint(paint, Paint.Style.FILL, withAlpha(0xff0a1019, (int)(150 * opacity)), 0);
+        canvas.drawPath(star, paint);
+        setupPaint(paint, Paint.Style.STROKE, withAlpha(0xffc8d4e2, (int)(145 * opacity)),
+                Math.max(1.2f, size * 0.018f));
+        canvas.drawPath(star, paint);
+
+        float arm = size * 0.23f;
+        float arrow = size * 0.075f;
+        int idle = withAlpha(0xffe3eaf3, (int)(170 * opacity));
+        int active = withAlpha(0xffff5368, (int)(255 * opacity));
+        drawTriangle(canvas, cx, cy - arm, arrow, 0, pressed.length > 0 && pressed[0] ? active : idle);
+        drawTriangle(canvas, cx + arm, cy, arrow, 1, pressed.length > 1 && pressed[1] ? active : idle);
+        drawTriangle(canvas, cx, cy + arm, arrow, 2, pressed.length > 2 && pressed[2] ? active : idle);
+        drawTriangle(canvas, cx - arm, cy, arrow, 3, pressed.length > 3 && pressed[3] ? active : idle);
+    }
+
     private void drawDPadPiece(Canvas canvas, float cx, float cy, float size, int direction, boolean active) {
         float radius = size * 0.28f;
         drawSoftRoundRect(canvas, cx - size * 0.5f, cy - size * 0.5f, cx + size * 0.5f, cy + size * 0.5f, radius, active);
@@ -892,25 +922,11 @@ public class ControlElement {
                 }
 
                 float base = Math.min(boundingBox.width(), boundingBox.height());
-                float piece = base * 0.30f;       
-                float dist = piece * 1.15f;       
-                float centerSize = piece * 0.26f; 
-
-                setupPaint(paint, Paint.Style.FILL, withAlpha(DARK_SURFACE, active ? 72 : 42), 0);
-                canvas.drawRoundRect(
-                        cx - centerSize * 0.5f,
-                        cy - centerSize * 0.5f,
-                        cx + centerSize * 0.5f,
-                        cy + centerSize * 0.5f,
-                        centerSize * 0.22f,
-                        centerSize * 0.22f,
-                        paint
-                );
-
-                drawDPadPiece(canvas, cx, cy - dist, piece, 0, states.length > 0 && states[0]);
-                drawDPadPiece(canvas, cx + dist, cy, piece, 1, states.length > 1 && states[1]);
-                drawDPadPiece(canvas, cx, cy + dist, piece, 2, states.length > 2 && states[2]);
-                drawDPadPiece(canvas, cx - dist, cy, piece, 3, states.length > 3 && states[3]);
+                boolean[] pressed = new boolean[] {
+                        states.length > 0 && states[0], states.length > 1 && states[1],
+                        states.length > 2 && states[2], states.length > 3 && states[3]
+                };
+                drawStarDPad(canvas, cx, cy, base * 0.94f, pressed);
                 break;
             }
 
