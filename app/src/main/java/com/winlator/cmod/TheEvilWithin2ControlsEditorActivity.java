@@ -42,9 +42,6 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         controlsView.setEditMode(true);
         controlsView.setOverlayOpacity(1.0f);
         controlsView.setTranslucentEditBackground(true);
-        profile.loadElements(controlsView);
-        controlsView.setProfile(profile);
-        controlsView.setShowTouchscreenControls(true);
         root.addView(controlsView, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout bar = new LinearLayout(this);
@@ -83,6 +80,13 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         setContentView(root);
 
         controlsView.setOnEditSelectionChangedListener(this::refreshSelection);
+        controlsView.post(() -> {
+            profile.loadElements(controlsView);
+            controlsView.setProfile(profile);
+            controlsView.setShowTouchscreenControls(true);
+            controlsView.invalidate();
+            refreshSelection();
+        });
         smaller.setOnClickListener(v -> resizeSelected(0.9f));
         larger.setOnClickListener(v -> resizeSelected(1.1f));
         save.setOnClickListener(v -> {
