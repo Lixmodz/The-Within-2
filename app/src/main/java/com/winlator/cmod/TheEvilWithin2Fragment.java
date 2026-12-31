@@ -119,7 +119,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
         title.setImageDrawable(loadArtwork("tew2_title.png"));
         title.setScaleType(ImageView.ScaleType.FIT_CENTER);
         title.setContentDescription("THE EVIL WITHIN 2");
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(86)));
+        root.addView(title, new LinearLayout.LayoutParams(-1, dp(142)));
 
         status = new TextView(requireContext());
         status.setText("Selecciona la carpeta donde está instalado The Evil Within 2.");
@@ -429,7 +429,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
         button.setTextColor(0xFFFFFFFF);
         button.setTextSize(13);
         button.setAllCaps(false);
-        Drawable artwork = loadArtwork(assetName);
+        Drawable artwork = loadButtonArtwork(assetName);
         if (artwork != null) {
             button.setText("");
             button.setBackground(artwork);
@@ -438,6 +438,24 @@ public final class TheEvilWithin2Fragment extends Fragment {
             button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8E171B));
         }
         return button;
+    }
+
+    @Nullable private Drawable loadButtonArtwork(String assetName) {
+        try (InputStream input = requireContext().getAssets().open("app_image/" + assetName)) {
+            android.graphics.Bitmap source = BitmapFactory.decodeStream(input);
+            if (source == null) return null;
+            // Trim the unused outer edge of the button artwork so the metal panel fills its view.
+            int cropX = Math.max(1, Math.round(source.getWidth() * 0.035f));
+            int cropY = Math.max(1, Math.round(source.getHeight() * 0.025f));
+            int width = source.getWidth() - (cropX * 2);
+            int height = source.getHeight() - (cropY * 2);
+            android.graphics.Bitmap cropped = android.graphics.Bitmap.createBitmap(
+                    source, cropX, cropY, width, height);
+            if (cropped != source) source.recycle();
+            return new BitmapDrawable(getResources(), cropped);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     @Nullable private Drawable loadArtwork(String assetName) {
