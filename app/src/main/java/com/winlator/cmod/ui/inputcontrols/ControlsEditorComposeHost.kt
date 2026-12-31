@@ -165,7 +165,13 @@ private fun Editor(
     androidx.compose.runtime.DisposableEffect(canvas, history) {
         canvas.setOnEditBackgroundTapListener { colors = false; selected = null }
         canvas.setOnEditStartListener { history.begin() }
-        canvas.setOnEditEndListener { history.commit(); localRevision++ }
+        canvas.setOnEditEndListener {
+            history.commit()
+            // Persist drag/resize changes immediately so the very first Save keeps them.
+            profile.save()
+            canvas.invalidate()
+            localRevision++
+        }
         canvas.setOnEditSelectionChangedListener { if (selected != null) selected = canvas.selectedElement; localRevision++ }
         onDispose {
             canvas.setOnEditBackgroundTapListener(null)
