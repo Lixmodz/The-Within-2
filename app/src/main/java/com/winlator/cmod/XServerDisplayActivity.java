@@ -620,13 +620,19 @@ public class XServerDisplayActivity extends AppCompatActivity {
         boolean tew2UseDisplayX = "pfx2".equals(
                 androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                         .getString("tew2_beta_renderer", "x1"));
+        String tew2BoosterModeForRenderer = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getString("tew2_performance_preset", "intermediate");
+        boolean tew2DisplayXPerformance = "performance".equals(tew2BoosterModeForRenderer)
+                || "maximum".equals(tew2BoosterModeForRenderer);
         if (shortcut != null) {
             shortcut.setUseDisplayX(tew2UseDisplayX);
             if (!tew2UseDisplayX) shortcut.setRendererNative(false);
+            shortcut.setDisplayXPerformanceMode(tew2DisplayXPerformance);
             shortcut.saveData();
         } else if (container != null) {
             container.setUseDisplayX(tew2UseDisplayX);
             if (!tew2UseDisplayX) container.setRendererNative(false);
+            container.setDisplayXPerformanceMode(tew2DisplayXPerformance);
             container.saveData();
         }
         boolean useDisplayX = isDisplayXEnabled();
@@ -1487,8 +1493,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // "Medio" keeps the normal runtime; "Performance" enables the ADPF booster.
         String tew2BoosterMode = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .getString("tew2_performance_preset", "intermediate");
-        boolean enablePerfBoost = "performance".equals(tew2BoosterMode)
-                || "maximum".equals(tew2BoosterMode);
+        // Match Ludashi: the global ADPF booster is for Vulkan/EGL; DisplayX uses its own performanceMode flag.
+        boolean enablePerfBoost = !isDisplayXEnabled()
+                && ("performance".equals(tew2BoosterMode) || "maximum".equals(tew2BoosterMode));
         final int dxvkFpsLimit;
         {
             int parsed = 0;
