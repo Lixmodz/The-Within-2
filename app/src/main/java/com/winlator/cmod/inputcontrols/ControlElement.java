@@ -1206,13 +1206,21 @@ public class ControlElement {
                 
                 Binding firstBinding = getBindingAt(0);
                 if (firstBinding.isGamepad()) {
-                    float magnitude = (float) Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                    // Faster response for the invisible TEW2 camera zone, still sent as
+                    // native right-stick axes (never converted to mouse movement).
+                    float responseX = deltaX;
+                    float responseY = deltaY;
+                    if (type == Type.DYNAMIC_STICK && firstBinding == Binding.GAMEPAD_RIGHT_THUMB_UP) {
+                        responseX = Mathf.clamp(deltaX * 2.2f, -1f, 1f);
+                        responseY = Mathf.clamp(deltaY * 2.2f, -1f, 1f);
+                    }
+                    float magnitude = (float) Math.sqrt(responseX * responseX + responseY * responseY);
                     float finalX = 0;
                     float finalY = 0;
 
                     if (magnitude > deadZone) {
-                        float normalizedX = deltaX / magnitude;
-                        float normalizedY = deltaY / magnitude;
+                        float normalizedX = responseX / magnitude;
+                        float normalizedY = responseY / magnitude;
                         // Keep the legacy response at the default fixed-stick dead zone.
                         // Custom dead zones and the floating stick ramp smoothly from zero.
                         float responseStart = type == Type.STICK && deadZone == STICK_DEAD_ZONE
