@@ -25,6 +25,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -167,6 +173,116 @@ public abstract class ImageFsInstaller {
             dialog.closeOnUiThread();
             activity.runOnUiThread(() -> {if (callback != null) callback.call();});
         });
+    }
+
+    // Download the large ImageFS archive on first launch instead of packaging it in the APK.
+    // The three release parts are concatenated, size-checked and SHA-256 verified before extraction.
+    public static void installFromRemoteSilently(final AppCompatActivity activity,
+                                                   final InstallationProgressListener listener) {
+        AppUtils.keepScreenOn(activity);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            File archive = new File(activity.getCacheDir(), "imagefs.tar.zst");
+            File partial = new File(activity.getCacheDir(), "imagefs.tar.zst.part");
+            final long[] partSizes = {94371840L, 94371840L, 28807435L};
+            final long totalSize = 217551115L;
+            final String baseUrl = "https://github.com/stevenmx2/winlator-imagefs-v2/releases/download/imagefs-zstd22-opengl-928abd3/";
+            final String expectedSha = "6d2ef38912d3818d8d6deb7ced2fcd69fcd6618012e526ee6b770f313e9c40b5";
+            boolean downloaded = false;
+            try {
+                for (int attempt = 1; attempt <= 3 && !downloaded; attempt++) {
+                    partial.delete();
+                    try (FileOutputStream output = new FileOutputStream(partial)) {
+                        long copiedTotal = 0L;
+                        for (int part = 0; part < partSizes.length; part++) {
+                            HttpURLConnection connection = (HttpURLConnection)
+                                    new URL(baseUrl + String.format(java.util.Locale.US, "imagefs.tar.zst.%02d", part)).openConnection();
+                            connection.setConnectTimeout(30000);
+                            connection.setReadTimeout(120000);
+                            connection.setRequestProperty("User-Agent", "The-Evil-Within-2/0.6.0");
+                            try {
+                                int code = connection.getResponseCode();
+                                if (code < 200 || code >= 300) throw new java.io.IOException("ImageFS HTTP " + code);
+                                long partCopied = 0L;
+                                try (InputStream input = connection.getInputStream()) {
+                                    byte[] buffer = new byte[64 * 1024];
+                                    int count;
+                                    while ((count = input.read(buffer)) != -1) {
+                                        partCopied += count;
+                                        copiedTotal += count;
+                                        if (partCopied > partSizes[part]) throw new java.io.IOException("ImageFS part exceeds expected size");
+                                        output.write(buffer, 0, count);
+                                        int progress = 5 + (int) (copiedTotal * 45L / totalSize);
+                                        if (listener != null) activity.runOnUiThread(() -> listener.onProgress(progress));
+                                    }
+                                }
+                                if (partCopied != partSizes[part]) throw new java.io.IOException("ImageFS part size mismatch");
+                            } finally {
+                                connection.disconnect();
+                            }
+                        }
+                        output.flush();
+                    }
+                    if (partial.length() != totalSize || !verifySha256(partial, expectedSha))
+                        throw new java.io.IOException("ImageFS size/SHA-256 verification failed");
+                    if (!partial.renameTo(archive)) throw new java.io.IOException("Unable to finalize ImageFS archive");
+                    downloaded = true;
+                }
+                if (!downloaded) throw new java.io.IOException("Unable to download verified ImageFS after retries");
+
+                ImageFs imageFs = ImageFs.find(activity);
+                File rootDir = imageFs.getRootDir();
+                SettingsFragment.resetEmulatorsVersion(activity);
+                clearRootDir(rootDir);
+                boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, archive, rootDir,
+                        (file, size) -> {
+                            if (listener != null) activity.runOnUiThread(() -> listener.onProgress(50));
+                            return file;
+                        });
+                if (success) success = installOpenGLFallback(activity, imageFs);
+                if (success) {
+                    installWineFromAssets(null, activity);
+                    if (listener != null) activity.runOnUiThread(() -> listener.onProgress(82));
+                    installDriversFromAssets(null, activity);
+                    installOptionalGoldberg(activity);
+                    imageFs.createImgVersionFile(LATEST_VERSION);
+                    FileUtils.symlink("libSDL2-2.0.so", new File(imageFs.getLibDir(), "libSDL2-2.0.so.0").getAbsolutePath());
+                    resetContainerImgVersions(activity);
+                }
+                final boolean completed = success;
+                activity.runOnUiThread(() -> {
+                    if (listener != null) {
+                        if (completed) listener.onProgress(100);
+                        listener.onFinished(completed);
+                    }
+                });
+            } catch (Exception error) {
+                android.util.Log.e("ImageFsInstaller", "Remote ImageFS preparation failed", error);
+                partial.delete();
+                archive.delete();
+                activity.runOnUiThread(() -> {
+                    if (listener != null) listener.onFinished(false);
+                });
+            } finally {
+                archive.delete();
+                partial.delete();
+            }
+        });
+    }
+
+    private static boolean verifySha256(File file, String expected) {
+        try (InputStream input = new FileInputStream(file)) {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = input.read(buffer)) != -1) digest.update(buffer, 0, read);
+            StringBuilder actual = new StringBuilder();
+            for (byte value : digest.digest()) actual.append(String.format(java.util.Locale.US, "%02x", value & 0xff));
+            return expected.equalsIgnoreCase(actual.toString());
+        } catch (Exception error) {
+            android.util.Log.e("ImageFsInstaller", "ImageFS SHA-256 verification failed", error);
+            return false;
+        }
     }
 
     public static void installFromAssetsSilently(final AppCompatActivity activity,
