@@ -351,14 +351,27 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         com.winlator.cmod.xenvironment.ImageFs imageFs =
                 com.winlator.cmod.xenvironment.ImageFs.find(this);
         if (!imageFs.isValid() || imageFs.getVersion() < ImageFsInstaller.LATEST_VERSION) {
-            ImageFsInstaller.installFromAssetsSilently(this,
+            ImageFsInstaller.installFromRemoteSilently(this,
                     new ImageFsInstaller.InstallationProgressListener() {
                         @Override public void onProgress(int value) {
                             if (!isFinishing()) progress.setProgress(Math.min(60, Math.max(0, value * 60 / 100)));
                         }
                         @Override public void onFinished(boolean success) {
-                            if (success) installDefaultComponents(progress, progressDialog, finish);
-                            else finish.run();
+                            if (success) {
+                                installDefaultComponents(progress, progressDialog, finish);
+                            } else if (!isFinishing()) {
+                                if (progressDialog.isShowing()) progressDialog.dismiss();
+                                new AlertDialog.Builder(MainActivity.this)
+                                        .setTitle("No se pudo preparar el sistema")
+                                        .setMessage("No se pudo descargar o verificar los archivos necesarios. Comprueba tu conexión e inténtalo de nuevo.")
+                                        .setCancelable(false)
+                                        .setPositiveButton("Reintentar", (dialog, which) -> {
+                                            preparationStarted = false;
+                                            beginSilentPreparation();
+                                        })
+                                        .setNegativeButton("Cerrar", (dialog, which) -> finish())
+                                        .show();
+                            }
                         }
                     });
         } else {
