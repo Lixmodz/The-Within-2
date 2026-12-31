@@ -124,19 +124,14 @@ public class ControlsEditorActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         // Flush the live editor profile when leaving the screen, including the first edit session.
-        if (profile != null && inputControlsView != null) {
-            if (!profile.isElementsLoaded() && inputControlsView.getWidth() > 0 && inputControlsView.getHeight() > 0) {
-                profile.loadElements(inputControlsView);
-            }
-            if (profile.isElementsLoaded()) profile.save();
-        }
+        if (inputControlsView != null) inputControlsView.saveProfileNow();
         super.onPause();
     }
 
     @Override
     protected void onStop() {
         // A second lifecycle flush protects against the editor being covered or closed quickly.
-        if (profile != null && profile.isElementsLoaded()) profile.save();
+        if (inputControlsView != null) inputControlsView.saveProfileNow();
         super.onStop();
     }
 
