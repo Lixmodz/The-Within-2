@@ -229,21 +229,25 @@ public class SettingsFragment extends Fragment {
                         .show();
             });
             boosterButton.setOnClickListener(v -> {
-                String[] modes = new String[]{"Medio", "Performance"};
+                String[] modes = new String[]{"Medio", "Performance", "Máximo"};
                 String selected = preferences.getString("tew2_performance_preset", "intermediate");
-                int checked = "performance".equals(selected) ? 1 : 0;
+                int checked = "maximum".equals(selected) ? 2 : ("performance".equals(selected) ? 1 : 0);
                 new AlertDialog.Builder(requireContext())
                         .setTitle("Potenciador")
                         .setSingleChoiceItems(modes, checked, (dialog, which) -> {
-                            String preset = which == 1
-                                    ? com.winlator.cmod.box64.Box64Preset.PERFORMANCE
-                                    : com.winlator.cmod.box64.Box64Preset.INTERMEDIATE;
-                            preferences.edit()
-                                    .putString("tew2_performance_preset", which == 1 ? "performance" : "intermediate")
-                                    .putString("box64_preset", preset)
-                                    .putString("fexcore_preset", which == 1
+                            String preset = which == 0
+                                    ? com.winlator.cmod.box64.Box64Preset.INTERMEDIATE
+                                    : com.winlator.cmod.box64.Box64Preset.PERFORMANCE;
+                            String fexPreset = which == 0
+                                    ? com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE
+                                    : (which == 1
                                             ? com.winlator.cmod.fexcore.FEXCorePreset.PERFORMANCE
-                                            : com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE)
+                                            : com.winlator.cmod.fexcore.FEXCorePreset.EXTREME);
+                            String mode = which == 0 ? "intermediate" : (which == 1 ? "performance" : "maximum");
+                            preferences.edit()
+                                    .putString("tew2_performance_preset", mode)
+                                    .putString("box64_preset", preset)
+                                    .putString("fexcore_preset", fexPreset)
                                     .apply();
                             dialog.dismiss();
                         })
