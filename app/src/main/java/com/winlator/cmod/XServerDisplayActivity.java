@@ -1839,6 +1839,23 @@ public class XServerDisplayActivity extends AppCompatActivity {
             }
         }
 
+        // TEW2 launcher: always activate a touchscreen profile when the game starts.
+        if (inputControlsView.getProfile() == null) {
+            ArrayList<ControlsProfile> availableProfiles = inputControlsManager.getProfiles();
+            int preferredIndex = preferences.getInt("selected_profile_index", 0);
+            if (preferredIndex < 0 || preferredIndex >= availableProfiles.size()) preferredIndex = 0;
+            if (!availableProfiles.isEmpty()) {
+                ControlsProfile defaultProfile = availableProfiles.get(preferredIndex);
+                showInputControls(defaultProfile);
+                persistControlsProfileToShortcut(defaultProfile);
+            }
+        }
+        inputControlsView.setShowTouchscreenControls(true);
+        if (inputControlsView.getProfile() != null) {
+            inputControlsView.setVisibility(View.VISIBLE);
+            inputControlsView.invalidate();
+        }
+
         AppUtils.observeSoftKeyboardVisibility(drawerLayout, renderer::setScreenOffsetYRelativeToCursor);
 
         setupSidebarHudControls();
@@ -3854,6 +3871,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
 
         inputControlsView.setProfile(profile);
+        inputControlsView.setShowTouchscreenControls(true);
         inputControlsView.setVisibility(View.VISIBLE);
         inputControlsView.requestFocus();
 
