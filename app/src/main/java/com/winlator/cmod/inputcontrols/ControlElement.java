@@ -1217,9 +1217,13 @@ public class ControlElement {
                         // Custom dead zones and the floating stick ramp smoothly from zero.
                         float responseStart = type == Type.STICK && deadZone == STICK_DEAD_ZONE
                                 ? 0.01f : deadZone;
-                        float touchSensitivity = androidx.preference.PreferenceManager
-                                .getDefaultSharedPreferences(inputControlsView.getContext())
-                                .getInt("tew2_touch_sensitivity", 100) / 100.0f;
+                        // The TEW2 touch sensitivity setting controls only the right camera stick.
+                        // Keep movement (left stick) at its original response curve.
+                        float touchSensitivity = firstBinding == Binding.GAMEPAD_RIGHT_THUMB_UP
+                                ? androidx.preference.PreferenceManager
+                                        .getDefaultSharedPreferences(inputControlsView.getContext())
+                                        .getInt("tew2_touch_sensitivity", 100) / 100.0f
+                                : 1.0f;
                         float scaledMagnitude = Math.max(0f, magnitude - responseStart)
                                 * STICK_SENSITIVITY * Math.max(0.5f, Math.min(2.0f, touchSensitivity));
                         scaledMagnitude = Math.min(scaledMagnitude, 1.0f);
