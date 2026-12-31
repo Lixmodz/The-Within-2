@@ -1,0 +1,134 @@
+package com.winlator.cmod;
+
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.winlator.cmod.inputcontrols.ControlsProfile;
+import com.winlator.cmod.inputcontrols.InputControlsManager;
+import com.winlator.cmod.widget.InputControlsView;
+
+/** Minimal TEW2 touch-layout editor: drag controls and resize the selected item. */
+public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivity {
+    private ControlsProfile profile;
+    private InputControlsView controlsView;
+    private TextView selectedLabel;
+
+    @Override protected void onCreate(@Nullable Bundle state) {
+        super.onCreate(state);
+        AppUtils.hideSystemUI(this);
+        int profileId = getIntent().getIntExtra("profile_id", -1);
+        profile = InputControlsManager.loadProfile(this, ControlsProfile.getProfileFile(this, profileId));
+        if (profile == null) {
+            Toast.makeText(this, "No se pudo cargar el perfil táctil.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        controlsView = new InputControlsView(this);
+        controlsView.setEditMode(true);
+        controlsView.setOverlayOpacity(1.0f);
+        controlsView.setTranslucentEditBackground(true);
+        profile.loadElements(controlsView);
+        controlsView.setProfile(profile);
+        root.addView(controlsView, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(12), dp(8), dp(12), dp(8));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xE6161920);
+        bg.setCornerRadius(dp(16));
+        bg.setStroke(dp(1), 0xFF8E2429);
+        bar.setBackground(bg);
+
+        selectedLabel = new TextView(this);
+        selectedLabel.setText("Toca un control para seleccionarlo y arrástralo");
+        selectedLabel.setTextColor(Color.WHITE);
+        selectedLabel.setTextSize(12);
+        selectedLabel.setGravity(Gravity.CENTER);
+        bar.addView(selectedLabel, new LinearLayout.LayoutParams(0, -1, 1f));
+
+        Button smaller = makeButton("−");
+        Button larger = makeButton("+");
+        Button save = makeButton("GUARDAR");
+        bar.addView(smaller, new LinearLayout.LayoutParams(dp(48), dp(42)));
+        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(48), dp(42));
+        largerLp.leftMargin = dp(6);
+        bar.addView(larger, largerLp);
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(104), dp(42));
+        saveLp.leftMargin = dp(8);
+        bar.addView(save, saveLp);
+
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-1, dp(60), Gravity.BOTTOM);
+        barLp.leftMargin = dp(12);
+        barLp.rightMargin = dp(12);
+        barLp.bottomMargin = dp(12);
+        root.addView(bar, barLp);
+        setContentView(root);
+
+        controlsView.setOnEditSelectionChangedListener(this::refreshSelection);
+        smaller.setOnClickListener(v -> resizeSelected(0.9f));
+        larger.setOnClickListener(v -> resizeSelected(1.1f));
+        save.setOnClickListener(v -> {
+            profile.save();
+            Toast.makeText(this, "Distribución guardada", Toast.LENGTH_SHORT).show();
+            finish();
+        });
+        refreshSelection();
+    }
+
+    private Button makeButton(String text) {
+        Button button = new Button(this);
+        button.setText(text);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(13);
+        button.setAllCaps(false);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF65191D);
+        bg.setCornerRadius(dp(10));
+        bg.setStroke(dp(1), 0xFFB78A4B);
+        button.setBackground(bg);
+        button.setPadding(dp(4), 0, dp(4), 0);
+        return button;
+    }
+
+    private void resizeSelected(float factor) {
+        if (controlsView == null) return;
+        com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
+        if (element == null) {
+            Toast.makeText(this, "Primero toca el control que quieres cambiar.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        float scale = Math.max(0.55f, Math.min(2.0f, element.getScale() * factor));
+        element.setScale(scale);
+        profile.save();
+        controlsView.invalidate();
+        refreshSelection();
+    }
+
+    private void refreshSelection() {
+        if (selectedLabel == null || controlsView == null) return;
+        com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
+        selectedLabel.setText(element == null
+                ? "Toca un control y arrástralo"
+                : "Tamaño: " + Math.round(element.getScale() * 100) + "%");
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}
