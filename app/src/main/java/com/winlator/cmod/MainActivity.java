@@ -202,6 +202,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
 
         notificationService = new Intent(this, NotificationService.class);
+        // Clear any old persistent Winlator notification left by an earlier installation.
+        NotificationManager oldNotifications = getSystemService(NotificationManager.class);
+        if (oldNotifications != null) oldNotifications.cancel(NOTIFICATION_ID);
         // TEW2 edition: do not create or show Winlator foreground notifications.
 
         boolean isBigPictureModeEnabled = sharedPreferences.getBoolean("enable_big_picture_mode", false);
