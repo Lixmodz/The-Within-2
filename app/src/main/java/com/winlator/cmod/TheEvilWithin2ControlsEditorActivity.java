@@ -46,10 +46,10 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         root.setBackgroundColor(Color.BLACK);
         ImageView editorBackground = new ImageView(this);
         editorBackground.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        try (InputStream backgroundStream = getAssets().open("app_image/controls/editor_background.png")) {
+        try (InputStream backgroundStream = getAssets().open("app_image/controls/fondo_editor.jpg")) {
             editorBackground.setImageDrawable(new BitmapDrawable(getResources(), BitmapFactory.decodeStream(backgroundStream)));
         } catch (IOException ignored) {
-            // A black background is kept until the user adds editor_background.png.
+            // Keep a black fallback only if the supplied editor background is unavailable.
         }
         root.addView(editorBackground, new FrameLayout.LayoutParams(-1, -1));
         controlsView = new InputControlsView(this);
@@ -71,7 +71,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel = new TextView(this);
         selectedLabel.setText("MOVER: arrastra · TAMAÑO: − / +");
         selectedLabel.setTextColor(Color.WHITE);
-        selectedLabel.setTextSize(10);
+        selectedLabel.setTextSize(9);
         selectedLabel.setSingleLine(true);
         selectedLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
         selectedLabel.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
@@ -81,19 +81,19 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         Button smaller = makeButton("−");
         Button larger = makeButton("+");
         Button save = makeButton("GUARDAR");
-        bar.addView(smaller, new LinearLayout.LayoutParams(dp(28), dp(28)));
-        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        bar.addView(smaller, new LinearLayout.LayoutParams(dp(25), dp(25)));
+        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(25), dp(25));
         largerLp.leftMargin = dp(6);
         bar.addView(larger, largerLp);
-        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(60), dp(28));
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(54), dp(25));
         saveLp.leftMargin = dp(8);
         bar.addView(save, saveLp);
 
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(238), dp(40), Gravity.BOTTOM | Gravity.LEFT);
-        barLp.leftMargin = dp(14);
-        barLp.bottomMargin = dp(14);
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(204), dp(36), Gravity.BOTTOM | Gravity.LEFT);
+        barLp.leftMargin = dp(10);
+        barLp.bottomMargin = dp(10);
         root.addView(bar, barLp);
-        selectedLabel.setOnTouchListener(new View.OnTouchListener() {
+        View.OnTouchListener dragBarListener = new View.OnTouchListener() {
             private float downRawX, downRawY;
             private int startX, startY;
             private boolean dragging;
@@ -124,6 +124,15 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
                 }
                 return true;
             }
+        };
+        selectedLabel.setOnTouchListener(dragBarListener);
+        bar.setOnTouchListener((view, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_DOWN ||
+                event.getAction() == MotionEvent.ACTION_MOVE ||
+                event.getAction() == MotionEvent.ACTION_UP) {
+                return dragBarListener.onTouch(selectedLabel, event);
+            }
+            return false;
         });
         setContentView(root);
 
