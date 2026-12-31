@@ -78,6 +78,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             requireContext().getSharedPreferences(PREFS, 0).edit()
                     .putString(KEY_GAME_DIR, folder.getAbsolutePath()).apply();
             showStatus("Juego detectado\n" + exe.getAbsolutePath());
+            if (gameArtwork != null) gameArtwork.setVisibility(View.VISIBLE);
             play.setEnabled(true);
         });
     }
@@ -216,6 +217,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
         gameExe = findGameExe(folder);
         if (gameExe != null) {
             showStatus("Juego detectado\n" + gameExe.getAbsolutePath());
+            if (gameArtwork != null) gameArtwork.setVisibility(View.VISIBLE);
             play.setEnabled(true);
         }
     }
