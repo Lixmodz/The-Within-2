@@ -693,47 +693,54 @@ public class ControlElement {
         canvas.drawLine(cx, cy - h * 0.48f, cx, cy - h * 0.15f, paint);
     }
 
+    private static android.graphics.Bitmap tew2ControlsAtlas;
+    private static boolean tew2ControlsAtlasChecked = false;
+
     private boolean drawTew2Icon(Canvas canvas, float cx, float cy, float width, float height) {
         ControlsProfile profile = inputControlsView.getProfile();
-        if (profile == null || profile.getName() == null || !profile.getName().toLowerCase(java.util.Locale.ROOT).contains("evil within")) return false;
-        int kind;
+        if (profile == null || profile.getName() == null ||
+                !profile.getName().toLowerCase(java.util.Locale.ROOT).contains("evil within")) return false;
+
+        int cell = -1;
         switch (getBindingAt(0)) {
-            case GAMEPAD_BUTTON_L2: kind=1; break;
-            case GAMEPAD_BUTTON_L1: kind=2; break;
-            case GAMEPAD_BUTTON_L3: kind=12; break;
-            case GAMEPAD_BUTTON_R2: kind=3; break;
-            case GAMEPAD_BUTTON_R1: kind=4; break;
-            case GAMEPAD_BUTTON_Y: kind=5; break;
-            case GAMEPAD_BUTTON_X: kind=6; break;
-            case GAMEPAD_BUTTON_B: kind=7; break;
-            case GAMEPAD_BUTTON_A: kind=8; break;
-            case GAMEPAD_BUTTON_START: kind=9; break;
-            case GAMEPAD_BUTTON_SELECT: kind=10; break;
-            case GAMEPAD_BUTTON_R3: kind=11; break;
+            case GAMEPAD_BUTTON_L2: cell = 0; break;  // Apuntar
+            case GAMEPAD_BUTTON_A: cell = 1; break;   // Interactuar / recoger
+            case GAMEPAD_BUTTON_Y: cell = 2; break;   // Curar / comunicador
+            case GAMEPAD_BUTTON_SELECT: cell = 3; break; // Mapa
+            case GAMEPAD_BUTTON_B: cell = 4; break;   // Linterna
+            case GAMEPAD_BUTTON_R1: cell = 5; break;  // Cubrirse
+            case GAMEPAD_BUTTON_L1: cell = 8; break;  // Arsenal
+            case GAMEPAD_BUTTON_R2: cell = 7; break;  // Golpe cuerpo a cuerpo
+            case GAMEPAD_BUTTON_X: cell = 9; break;   // Recargar
+            case GAMEPAD_BUTTON_R3: cell = 6; break;  // Cámara
+            case GAMEPAD_BUTTON_L3: cell = 6; break;  // Esprintar
             default: return false;
         }
-        Paint p=inputControlsView.getPaint();
-        float s=Math.min(width,height)*0.34f;
-        p.setColor(withAlpha(0xffffffff,245)); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(2f,s*0.11f)); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); p.setColorFilter(null);
-        canvas.save(); canvas.translate(cx,cy-s*0.08f); canvas.scale(s/50f,s/50f);
-        Path g=inputControlsView.getPath(); g.reset();
-        switch(kind) {
-            case 1: canvas.drawCircle(0,0,24,p); canvas.drawCircle(0,0,7,p); canvas.drawLine(-44,0,-11,0,p); canvas.drawLine(11,0,44,0,p); canvas.drawLine(0,-44,0,-11,p); canvas.drawLine(0,11,0,44,p); break;
-            case 2: canvas.drawCircle(10,-27,7,p); g.moveTo(7,-17);g.lineTo(-2,2);g.lineTo(15,9);g.lineTo(25,0);g.moveTo(1,-10);g.lineTo(-17,-2);g.lineTo(-27,10);g.moveTo(-2,2);g.lineTo(-20,20);g.lineTo(-34,20);g.moveTo(13,8);g.lineTo(4,27);g.lineTo(-12,34);g.moveTo(15,9);g.lineTo(31,19);g.lineTo(40,18);canvas.drawPath(g,p);break;
-            case 3: canvas.save();canvas.rotate(42);g.moveTo(-10,25);g.lineTo(-10,-13);g.quadTo(-10,-34,0,-42);g.quadTo(10,-34,10,-13);g.lineTo(10,25);g.close();canvas.drawPath(g,p);canvas.drawLine(-10,5,10,5,p);canvas.restore();break;
-            case 4: canvas.drawCircle(15,-25,7,p);g.moveTo(10,-16);g.lineTo(1,-1);g.lineTo(-13,4);g.lineTo(-27,4);g.moveTo(0,-2);g.lineTo(12,8);g.lineTo(5,20);g.lineTo(-14,20);g.moveTo(5,20);g.lineTo(20,29);g.lineTo(36,29);g.moveTo(-13,4);g.lineTo(-26,19);g.lineTo(-39,19);canvas.drawPath(g,p);break;
-            case 5: p.setStyle(Paint.Style.FILL);canvas.drawRoundRect(-12,-40,12,40,4,4,p);canvas.drawRoundRect(-40,-12,40,12,4,4,p);break;
-            case 6: canvas.drawArc(-32,-32,32,32,35,285,false,p);g.moveTo(24,-35);g.lineTo(39,-32);g.lineTo(35,-17);canvas.drawPath(g,p);canvas.drawLine(-7,-15,7,-15,p);canvas.drawLine(-7,-15,-7,15,p);canvas.drawLine(7,-15,7,15,p);canvas.drawLine(-7,15,7,15,p);break;
-            case 7: canvas.save();canvas.rotate(43);g.moveTo(-7,25);g.lineTo(-7,-22);g.lineTo(0,-43);g.lineTo(7,-22);g.lineTo(7,25);g.moveTo(-15,13);g.lineTo(15,13);canvas.drawPath(g,p);canvas.restore();canvas.drawLine(22,-28,35,-40,p);canvas.drawLine(30,-13,44,-13,p);break;
-            case 8: g.moveTo(-24,2);g.lineTo(-24,-15);g.quadTo(-24,-23,-17,-23);g.quadTo(-10,-23,-10,-15);g.lineTo(-10,-32);g.quadTo(-10,-40,-3,-40);g.quadTo(4,-40,4,-32);g.lineTo(4,-17);g.lineTo(4,-35);g.quadTo(4,-43,11,-43);g.quadTo(18,-43,18,-35);g.lineTo(18,-13);g.lineTo(24,-24);g.quadTo(29,-30,35,-25);g.quadTo(40,-20,35,-12);g.lineTo(24,22);g.quadTo(18,35,4,35);g.lineTo(-12,35);g.quadTo(-22,32,-27,19);g.lineTo(-37,3);g.quadTo(-40,-4,-34,-8);g.quadTo(-28,-10,-24,2);canvas.drawPath(g,p);break;
-            case 9: p.setStrokeWidth(7);canvas.drawLine(-30,-22,30,-22,p);canvas.drawLine(-30,0,30,0,p);canvas.drawLine(-30,22,30,22,p);break;
-            case 10: canvas.drawCircle(0,0,35,p);canvas.drawCircle(0,0,24,p);g.moveTo(0,-27);g.lineTo(10,8);g.lineTo(0,3);g.lineTo(-10,8);g.close();canvas.drawPath(g,p);break;
-            case 11: canvas.save();canvas.rotate(35);canvas.drawRoundRect(-9,-24,9,30,4,4,p);canvas.drawLine(-19,-37,-13,-31,p);canvas.drawLine(0,-43,0,-34,p);canvas.drawLine(19,-37,13,-31,p);canvas.restore();break;
-            case 12: g.moveTo(-4,-38);g.quadTo(10,-42,15,-30);g.quadTo(18,-20,6,-14);g.lineTo(-8,-11);g.lineTo(-20,-2);g.lineTo(-35,-2);g.moveTo(-8,-11);g.lineTo(4,1);g.lineTo(18,4);g.lineTo(29,15);g.moveTo(-20,-2);g.lineTo(-28,14);g.lineTo(-42,20);g.moveTo(4,1);g.lineTo(-2,20);g.lineTo(-18,31);g.moveTo(18,4);g.lineTo(31,15);g.lineTo(42,15);canvas.drawPath(g,p);break;
+
+        if (!tew2ControlsAtlasChecked) {
+            tew2ControlsAtlasChecked = true;
+            try (java.io.InputStream in = inputControlsView.getContext().getAssets()
+                    .open("tew2_controls_atlas.webp")) {
+                tew2ControlsAtlas = android.graphics.BitmapFactory.decodeStream(in);
+            } catch (Exception ignored) {
+                tew2ControlsAtlas = null;
+            }
         }
-        canvas.restore();
-        // TEW2 artwork already identifies the action; hide the extra A/B/X/Y binding caption.
-        p.setStyle(Paint.Style.FILL);p.setStrokeCap(Paint.Cap.BUTT);p.setStrokeJoin(Paint.Join.MITER);return true;
+        if (tew2ControlsAtlas == null) return false;
+
+        int cellSize = 64;
+        Rect src = new Rect((cell % 5) * cellSize, (cell / 5) * cellSize,
+                (cell % 5 + 1) * cellSize, (cell / 5 + 1) * cellSize);
+        float side = Math.min(width, height) * 0.78f;
+        Rect dst = new Rect(Math.round(cx - side / 2f), Math.round(cy - side / 2f),
+                Math.round(cx + side / 2f), Math.round(cy + side / 2f));
+        Paint p = inputControlsView.getPaint();
+        p.setAlpha(isVisuallyPressed() ? 255 : 238);
+        p.setColorFilter(null);
+        p.setStyle(Paint.Style.FILL);
+        canvas.drawBitmap(tew2ControlsAtlas, src, dst, p);
+        p.setAlpha(255);
+        return true;
     }
     public void draw(Canvas canvas) {
         int snappingSize = inputControlsView.getSnappingSize();
