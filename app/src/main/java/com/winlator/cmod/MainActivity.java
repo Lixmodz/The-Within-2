@@ -195,10 +195,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (orientationLocked || !ORIENTATION_MODE_AUTO.equals(orientationMode)) applyOrientationMode();
         applyImmersiveMode();
 
+        // Dedicated TEW2 launcher: skip the generic Winlator onboarding/component picker.
+        // The ImageFS and fixed runtime are prepared silently below.
         if (!sharedPreferences.getBoolean(OnboardingActivity.PREF_ONBOARDING_COMPLETE, false)) {
-            startActivity(new Intent(this, OnboardingActivity.class));
-            finish();
-            return;
+            sharedPreferences.edit().putBoolean(OnboardingActivity.PREF_ONBOARDING_COMPLETE, true).apply();
         }
 
         notificationService = new Intent(this, NotificationService.class);
