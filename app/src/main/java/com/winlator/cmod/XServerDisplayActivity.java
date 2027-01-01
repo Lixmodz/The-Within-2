@@ -1512,42 +1512,49 @@ public class XServerDisplayActivity extends AppCompatActivity {
             } catch (NumberFormatException ignored) {}
             dxvkFpsLimit = parsed;
         }
-        if (enablePerfBoost) {
-            if (performanceBooster != null) performanceBooster.stop();
-            Log.i("GamePerfBooster", "Enabling Performance mode (x11=" + (isNativeX11Enabled() ? "X++" : "Java")
-                    + ", refresh=" + Math.round(refreshRate) + "Hz, dxvkCap=" + dxvkFpsLimit + ")");
-            performanceBooster = new com.winlator.cmod.core.GamePerformanceBooster(
-                    this,
-                    new com.winlator.cmod.core.GamePerformanceBooster.TelemetrySource() {
-                        @Override
-                        public long getFrameCount() {
-                            if (xServerView instanceof com.winlator.cmod.widget.NativeX11View) {
-                                return ((com.winlator.cmod.widget.NativeX11View) xServerView).getHudFrameCount();
-                            }
-                            return javaFrameCounter.get();
+        if (performanceBooster != null) performanceBooster.stop();
+        Log.i("GamePerfBooster", "Starting runtime controller (ADPF=" + enablePerfBoost
+                + ", thermalProtection=" + thermalProtectionEnabled
+                + ", x11=" + (isNativeX11Enabled() ? "X++" : "Java")
+                + ", refresh=" + Math.round(refreshRate) + "Hz, dxvkCap=" + dxvkFpsLimit + ")");
+        performanceBooster = new com.winlator.cmod.core.GamePerformanceBooster(
+                this,
+                new com.winlator.cmod.core.GamePerformanceBooster.TelemetrySource() {
+                    @Override
+                    public long getFrameCount() {
+                        if (xServerView instanceof com.winlator.cmod.widget.NativeX11View) {
+                            return ((com.winlator.cmod.widget.NativeX11View) xServerView).getHudFrameCount();
                         }
+                        return javaFrameCounter.get();
+                    }
 
-                        @Override
-                        public float getRefreshRateHz() {
-                            return refreshRate;
-                        }
+                    @Override
+                    public float getRefreshRateHz() {
+                        return refreshRate;
+                    }
 
-                        @Override
-                        public int getFpsLimit() {
-                            int limit = com.winlator.cmod.widget.FpsLimitSettings.read(container, shortcut);
-                            return limit > 0 ? limit : dxvkFpsLimit;
-                        }
+                    @Override
+                    public int getFpsLimit() {
+                        int limit = com.winlator.cmod.widget.FpsLimitSettings.read(container, shortcut);
+                        return limit > 0 ? limit : dxvkFpsLimit;
+                    }
 
-                        @Override
-                        public int getActiveWindowPid() {
-                            return activeGameWindowPid;
-                        }
-                    }, thermalProtectionEnabled);
-            performanceBooster.start();
-        } else {
-            Log.i("GamePerfBooster", "Not starting global Performance mode ("
-                    + (isDisplayXEnabled() ? "DisplayX active - using DisplayX perf mode" : "disabled in settings") + ")");
-        }
+                    @Override
+                    public int getActiveWindowPid() {
+                        return activeGameWindowPid;
+                    }
+
+                    @Override
+                    public void onThermalThrottleChanged(boolean active) {
+                        runOnUiThread(() -> {
+                            int restoreLimit = com.winlator.cmod.widget.FpsLimitSettings.read(container, shortcut);
+                            if (restoreLimit <= 0) restoreLimit = dxvkFpsLimit;
+                            XServerRendererView renderer = xServerView;
+                            if (renderer != null) renderer.setFpsLimit(active ? 30 : restoreLimit);
+                        });
+                    }
+                }, thermalProtectionEnabled, enablePerfBoost);
+        performanceBooster.start();
 
         dxwrapperConfig = null;
 
@@ -2025,6 +2032,30 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 if (classicHud != null) classicHud.disableByUser(false);
                 if (modernHud != null) modernHud.disableByUser(false);
             }
+        });
+
+        Switch adpfSwitch = new Switch(this);
+        adpfSwitch.setText("ADPF");
+        adpfSwitch.setTextColor(Color.WHITE);
+        adpfSwitch.setTextSize(14);
+        adpfSwitch.setPadding(0, (int)(5*density), 0, (int)(3*density));
+        adpfSwitch.setChecked(preferences.getBoolean("tew2_adpf_enabled", true));
+        panel.addView(adpfSwitch, new android.widget.LinearLayout.LayoutParams(-1, (int)(42*density)));
+        adpfSwitch.setOnCheckedChangeListener((button, enabled) -> {
+            preferences.edit().putBoolean("tew2_adpf_enabled", enabled).apply();
+            if (performanceBooster != null) performanceBooster.setAdpfEnabled(enabled);
+        });
+
+        Switch thermalSwitch = new Switch(this);
+        thermalSwitch.setText("Protección térmica · límite 30 FPS");
+        thermalSwitch.setTextColor(Color.WHITE);
+        thermalSwitch.setTextSize(13);
+        thermalSwitch.setPadding(0, (int)(3*density), 0, (int)(5*density));
+        thermalSwitch.setChecked(preferences.getBoolean("tew2_thermal_protection", true));
+        panel.addView(thermalSwitch, new android.widget.LinearLayout.LayoutParams(-1, (int)(44*density)));
+        thermalSwitch.setOnCheckedChangeListener((button, enabled) -> {
+            preferences.edit().putBoolean("tew2_thermal_protection", enabled).apply();
+            if (performanceBooster != null) performanceBooster.setThermalProtectionEnabled(enabled);
         });
 
         android.widget.TextView editControls = new android.widget.TextView(this);
