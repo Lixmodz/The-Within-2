@@ -199,10 +199,6 @@ public final class TheEvilWithin2Fragment extends Fragment {
         playLp.bottomMargin = dp(12);
         right.addView(play, playLp);
 
-        Button settings = makeArtworkButton("CONFIGURACIÓN", "btn_configuracion.png");
-        settings.setOnClickListener(v -> openDriverSettings(v));
-        right.addView(settings, new LinearLayout.LayoutParams(-1, 0, 0.28f));
-
         android.widget.ImageButton gear = new android.widget.ImageButton(requireContext());
         gear.setImageResource(android.R.drawable.ic_menu_manage);
         gear.setColorFilter(0xFFE8E8E8);
