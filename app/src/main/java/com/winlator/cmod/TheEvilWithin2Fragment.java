@@ -348,6 +348,10 @@ public final class TheEvilWithin2Fragment extends Fragment {
         container.setFEXCoreVersion("2611");
         container.setEmulator("FEXCore");
         container.setFEXCorePreset(com.winlator.cmod.fexcore.FEXCorePreset.INTERMEDIATE);
+        String selectedResolution = androidx.preference.PreferenceManager
+                .getDefaultSharedPreferences(requireContext())
+                .getString("tew2_resolution", "1280x720");
+        container.setScreenSize(selectedResolution);
         String dx = container.getDXWrapperConfig();
         if (dx == null || dx.isEmpty()) dx = Container.DEFAULT_DXWRAPPERCONFIG;
         dx = dx.replace("version=" + com.winlator.cmod.core.DefaultVersion.DXVK, "version=2.6-2-gplasync")
@@ -373,16 +377,6 @@ public final class TheEvilWithin2Fragment extends Fragment {
             panel.setPadding(dp(12), dp(12), dp(12), dp(12));
             // Reuse the exact launcher artwork as the configuration window background.
             panel.setBackgroundColor(0x00000000);
-
-            TextView title = new TextView(requireContext());
-            title.setText("CONFIGURACIÓN");
-            title.setTextColor(android.graphics.Color.WHITE);
-            title.setTextSize(19);
-            title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-            title.setShadowLayer(dp(2), 0, dp(1), 0x99000000);
-            title.setGravity(android.view.Gravity.CENTER);
-            title.setPadding(0, dp(8), 0, dp(6));
-            panel.addView(title, new android.widget.LinearLayout.LayoutParams(-1, -2));
 
             android.widget.Button driver = makeArtworkButton("DRIVER", "bt_driver.png");
             android.widget.Button booster = makeArtworkButton("POTENCIADOR", "bt_potenciador.png");
@@ -467,6 +461,32 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 Intent editorIntent = new Intent(requireContext(), TheEvilWithin2ControlsEditorActivity.class);
                 editorIntent.putExtra("profile_id", selectedProfile.id);
                 startActivity(editorIntent);
+            });
+
+            android.widget.Button resolution = makeArtworkButton("RESOLUCIÓN", "bt_resolucion.png");
+            resolution.setContentDescription("Cambiar resolución de pantalla");
+            android.widget.LinearLayout.LayoutParams resolutionLp =
+                    new android.widget.LinearLayout.LayoutParams(-1, dp(56));
+            resolutionLp.topMargin = dp(8);
+            panel.addView(resolution, resolutionLp);
+            resolution.setOnClickListener(v -> {
+                String[] choices = {"1280x720", "1680x720", "1260x540"};
+                String current = prefs.getString("tew2_resolution", "1280x720");
+                int selected = java.util.Arrays.asList(choices).indexOf(current);
+                new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Resolución")
+                        .setSingleChoiceItems(choices, Math.max(0, selected), (dialog, which) -> {
+                            String chosen = choices[which];
+                            container.setScreenSize(chosen);
+                            container.saveData();
+                            prefs.edit().putString("tew2_resolution", chosen).apply();
+                            dialog.dismiss();
+                            Toast.makeText(requireContext(),
+                                    "Resolución " + chosen + " guardada. Se aplicará al iniciar el juego.",
+                                    Toast.LENGTH_LONG).show();
+                        })
+                        .setNegativeButton("Cerrar", null)
+                        .show();
             });
 
             android.widget.LinearLayout saveActions = new android.widget.LinearLayout(requireContext());
