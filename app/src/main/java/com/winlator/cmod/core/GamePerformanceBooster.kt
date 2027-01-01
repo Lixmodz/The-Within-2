@@ -27,13 +27,18 @@ import kotlin.math.roundToLong
 class GamePerformanceBooster(
     context: Context,
     private val telemetry: TelemetrySource,
-    private val thermalProtectionEnabled: Boolean = true
+    thermalProtectionInitiallyEnabled: Boolean = true,
+    adpfInitiallyEnabled: Boolean = true
 ) {
+    @Volatile private var thermalProtectionEnabled: Boolean = thermalProtectionInitiallyEnabled
+    @Volatile private var adpfEnabled: Boolean = adpfInitiallyEnabled
     interface TelemetrySource {
         fun getFrameCount(): Long
         fun getRefreshRateHz(): Float
         fun getFpsLimit(): Int
         fun getActiveWindowPid(): Int
+        /** Called when thermal protection enters or leaves its 30 FPS safety state. */
+        fun onThermalThrottleChanged(active: Boolean) {}
     }
 
     private val appContext = context.applicationContext
@@ -66,6 +71,18 @@ class GamePerformanceBooster(
             isDaemon = true
             start()
         }
+    }
+
+    /** Change ADPF without restarting the game or the controller thread. */
+    fun setAdpfEnabled(enabled: Boolean) {
+        adpfEnabled = enabled
+        Log.i(TAG, "ADPF " + (if (enabled) "enabled" else "disabled") + " from in-game menu")
+    }
+
+    /** Thermal protection is independent from ADPF and can be toggled at runtime. */
+    fun setThermalProtectionEnabled(enabled: Boolean) {
+        thermalProtectionEnabled = enabled
+        Log.i(TAG, "Thermal protection " + (if (enabled) "enabled" else "disabled") + " from in-game menu")
     }
 
     fun pause() {
@@ -103,6 +120,7 @@ class GamePerformanceBooster(
         var lastHeadroomCheckMs = 0L
         var cachedHeadroom = Float.NaN
         var reportDurationNs = (currentTargetNs * BOOST_GAIN_DEFAULT).roundToLong()
+        var lastThermalThrottled = false
         var tick = 0
 
         try {
@@ -134,6 +152,18 @@ class GamePerformanceBooster(
                     val thermalThrottled = thermalProtectionEnabled && (powerManager.isPowerSaveMode ||
                         thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE ||
                         (!cachedHeadroom.isNaN() && cachedHeadroom >= HEADROOM_CUTOFF))
+
+                    if (thermalThrottled != lastThermalThrottled) {
+                        lastThermalThrottled = thermalThrottled
+                        Log.w(TAG, if (thermalThrottled)
+                            "Thermal protection active: applying 30 FPS safety cap"
+                        else "Thermal protection cleared: restoring configured FPS limit")
+                        try {
+                            telemetry.onThermalThrottleChanged(thermalThrottled)
+                        } catch (t: Throwable) {
+                            Log.w(TAG, "Could not update thermal FPS cap", t)
+                        }
+                    }
 
                     // Measure recent frame rate from the active renderer.
                     val frames = telemetry.getFrameCount()
@@ -168,6 +198,7 @@ class GamePerformanceBooster(
                     // Drop session on thermal/power-save or prolonged idle with no presented frames.
                     // When holding pace, keep existing boosted threads inside budget (no sawtooth drop).
                     val nextTids = when {
+                        !adpfEnabled -> IntArray(0)
                         thermalThrottled -> IntArray(0)
                         idleNoFramesScans >= IDLE_NO_FRAMES_SCANS -> IntArray(0)
                         holdingPace -> selectThreads(activeTidSet, threadLoads.filterKeys { it in activeTidSet })
@@ -202,6 +233,7 @@ class GamePerformanceBooster(
                                 Log.i(TAG, "Boosting [$summary] target=${currentTargetNs / 1_000_000}ms fps=${measuredFps.toInt()}${if (holdingPace) " (holding pace)" else ""}")
                             } else if (hadSession) {
                                 val reason = when {
+                                    !adpfEnabled -> "ADPF disabled"
                                     thermalThrottled -> "thermal/power-save"
                                     idleNoFramesScans >= IDLE_NO_FRAMES_SCANS -> "idle"
                                     else -> "low thread load"
@@ -248,6 +280,10 @@ class GamePerformanceBooster(
             Log.w(TAG, "Booster loop stopped unexpectedly", t)
         } finally {
             closeQuietly(session)
+            try {
+                telemetry.onThermalThrottleChanged(false)
+            } catch (_: Throwable) {
+            }
         }
     }
 
