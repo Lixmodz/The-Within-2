@@ -1860,6 +1860,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             inputControlsView.setVisibility(View.VISIBLE);
             inputControlsView.invalidate();
         }
+        installTew2InGameMenu(rootView);
 
         AppUtils.observeSoftKeyboardVisibility(drawerLayout, renderer::setScreenOffsetYRelativeToCursor);
 
@@ -1877,6 +1878,160 @@ public class XServerDisplayActivity extends AppCompatActivity {
             else if (classicHud != null) classicHud.disableByUser(false);
             if (modernHud != null) modernHud.disableByUser(false);
         });
+    }
+
+
+    /** Compact TEW2-only overlay menu. It stays outside the editable control profile. */
+    private void installTew2InGameMenu(FrameLayout rootView) {
+        if (shortcut == null || !"The Evil Within 2".equalsIgnoreCase(shortcut.name)) return;
+        final float density = getResources().getDisplayMetrics().density;
+        final int menuDp = (int) (density + 0.5f);
+        android.widget.FrameLayout overlay = new android.widget.FrameLayout(this);
+        overlay.setClipChildren(false);
+        overlay.setClipToPadding(false);
+        FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(-1, -1);
+        rootView.addView(overlay, overlayLp);
+
+        android.widget.TextView menuButton = new android.widget.TextView(this);
+        menuButton.setText("MENU");
+        menuButton.setTextColor(Color.WHITE);
+        menuButton.setTextSize(10);
+        menuButton.setGravity(android.view.Gravity.CENTER);
+        menuButton.setBackground(makeTew2MenuSurface(true));
+        FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(
+                (int)(58*density), (int)(42*density),
+                android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+        menuLp.topMargin = (int)(10*density);
+        overlay.addView(menuButton, menuLp);
+
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        panel.setPadding((int)(16*density), (int)(12*density),
+                (int)(16*density), (int)(14*density));
+        panel.setBackground(makeTew2MenuSurface(false));
+        panel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams panelLp = new FrameLayout.LayoutParams(
+                (int)(330*density), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+        panelLp.topMargin = (int)(58*density);
+        overlay.addView(panel, panelLp);
+
+        android.widget.FrameLayout header = new android.widget.FrameLayout(this);
+        android.widget.TextView heading = new android.widget.TextView(this);
+        heading.setText("MENÚ");
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(17);
+        heading.setGravity(android.view.Gravity.CENTER);
+        header.addView(heading, new android.widget.FrameLayout.LayoutParams(-1, (int)(38*density)));
+        android.widget.TextView back = new android.widget.TextView(this);
+        back.setText("←");
+        back.setTextColor(Color.WHITE);
+        back.setTextSize(25);
+        back.setGravity(android.view.Gravity.CENTER);
+        android.widget.FrameLayout.LayoutParams backLp = new android.widget.FrameLayout.LayoutParams(
+                (int)(42*density), (int)(38*density), android.view.Gravity.RIGHT | android.view.Gravity.TOP);
+        header.addView(back, backLp);
+        panel.addView(header);
+
+        android.widget.LinearLayout fpsRow = new android.widget.LinearLayout(this);
+        fpsRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        fpsRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        android.widget.TextView fpsLabel = new android.widget.TextView(this);
+        fpsLabel.setText("FPS");
+        fpsLabel.setTextColor(Color.WHITE);
+        fpsLabel.setTextSize(15);
+        fpsRow.addView(fpsLabel, new android.widget.LinearLayout.LayoutParams(0, (int)(42*density), 1f));
+        android.widget.TextView fpsDot = new android.widget.TextView(this);
+        fpsDot.setText("●");
+        fpsDot.setTextSize(23);
+        fpsDot.setPadding((int)(8*density), 0, (int)(8*density), 0);
+        fpsRow.addView(fpsDot);
+        panel.addView(fpsRow);
+
+        boolean fpsOn = preferences.getBoolean("tew2_fps_enabled", false);
+        fpsDot.setTextColor(fpsOn ? 0xFF35D45A : 0xFFE33A3A);
+        fpsRow.setOnClickListener(v -> {
+            boolean enabled = !preferences.getBoolean("tew2_fps_enabled", false);
+            preferences.edit().putBoolean("tew2_fps_enabled", enabled).apply();
+            fpsDot.setTextColor(enabled ? 0xFF35D45A : 0xFFE33A3A);
+            saveHudModeToContainer(enabled ? 1 : 0);
+            if (enabled) enableHudLazily(1);
+            else {
+                if (classicHud != null) classicHud.disableByUser(false);
+                if (modernHud != null) modernHud.disableByUser(false);
+            }
+        });
+
+        android.widget.TextView editControls = new android.widget.TextView(this);
+        editControls.setText("EDITAR CONTROLES");
+        editControls.setTextColor(Color.WHITE);
+        editControls.setTextSize(14);
+        editControls.setGravity(android.view.Gravity.CENTER);
+        editControls.setBackground(makeTew2MenuSurface(true));
+        android.widget.LinearLayout.LayoutParams editLp = new android.widget.LinearLayout.LayoutParams(
+                -1, (int)(42*density));
+        editLp.topMargin = (int)(7*density);
+        panel.addView(editControls, editLp);
+        editControls.setOnClickListener(v -> {
+            panel.setVisibility(View.GONE);
+            ControlsProfile profile = inputControlsView != null ? inputControlsView.getProfile() : null;
+            if (profile != null) openInGameControlsEditor(profile, null);
+            else Toast.makeText(this, "No se encontró el perfil de controles.", Toast.LENGTH_SHORT).show();
+        });
+
+        android.widget.TextView opacityLabel = new android.widget.TextView(this);
+        opacityLabel.setText("Opacidad de controles");
+        opacityLabel.setTextColor(Color.WHITE);
+        opacityLabel.setTextSize(13);
+        opacityLabel.setPadding(0, (int)(8*density), 0, 0);
+        panel.addView(opacityLabel);
+        android.widget.SeekBar opacity = new android.widget.SeekBar(this);
+        opacity.setMax(100);
+        opacity.setProgress(Math.round(inputControlsView.getOverlayOpacity() * 100f));
+        panel.addView(opacity, new android.widget.LinearLayout.LayoutParams(-1, (int)(34*density)));
+        opacity.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar bar, int value, boolean fromUser) {
+                float amount = Math.max(0.15f, value / 100f);
+                inputControlsView.setOverlayOpacity(amount);
+                inputControlsView.invalidate();
+                preferences.edit().putFloat("overlay_opacity", amount).apply();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {}
+        });
+
+        android.widget.TextView sensitivityLabel = new android.widget.TextView(this);
+        sensitivityLabel.setText("Sensibilidad touch derecho");
+        sensitivityLabel.setTextColor(Color.WHITE);
+        sensitivityLabel.setTextSize(13);
+        panel.addView(sensitivityLabel);
+        android.widget.SeekBar sensitivity = new android.widget.SeekBar(this);
+        sensitivity.setMax(150);
+        int initialSensitivity = preferences.getInt("tew2_touch_sensitivity", 100);
+        sensitivity.setProgress(Math.max(0, Math.min(150, initialSensitivity - 50)));
+        panel.addView(sensitivity, new android.widget.LinearLayout.LayoutParams(-1, (int)(34*density)));
+        sensitivity.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar bar, int value, boolean fromUser) {
+                int percent = value + 50;
+                touchpadView.setSensitivity(percent / 100f);
+                preferences.edit().putInt("tew2_touch_sensitivity", percent).putFloat("cursor_speed", percent / 100f).apply();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {}
+        });
+
+        menuButton.setOnClickListener(v ->
+                panel.setVisibility(panel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        back.setOnClickListener(v -> panel.setVisibility(View.GONE));
+    }
+
+    private android.graphics.drawable.Drawable makeTew2MenuSurface(boolean compact) {
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(compact ? 0xE52A1718 : 0xF01B1B1D);
+        bg.setCornerRadius(14 * getResources().getDisplayMetrics().density);
+        bg.setStroke((int)Math.max(1, getResources().getDisplayMetrics().density),
+                compact ? 0xFF9D4448 : 0xFF6F3438);
+        return bg;
     }
 
     private ActivityResultLauncher<Intent> controlsEditorActivityResultLauncher = registerForActivityResult(
