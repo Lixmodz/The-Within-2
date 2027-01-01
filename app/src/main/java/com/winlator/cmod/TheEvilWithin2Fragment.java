@@ -472,7 +472,8 @@ public final class TheEvilWithin2Fragment extends Fragment {
             panel.addView(resolution, resolutionLp);
             resolution.setOnClickListener(v -> {
                 String[] choices = {"1280x720", "1680x720", "1260x540"};
-                String current = prefs.getString("tew2_resolution", "1280x720");
+                android.content.SharedPreferences resolutionPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext());
+                String current = resolutionPrefs.getString("tew2_resolution", "1280x720");
                 int selected = java.util.Arrays.asList(choices).indexOf(current);
                 android.app.AlertDialog resolutionDialog = new android.app.AlertDialog.Builder(requireContext())
                         .setTitle("Resolución")
@@ -480,7 +481,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
                             String chosen = choices[which];
                             container.setScreenSize(chosen);
                             container.saveData();
-                            prefs.edit().putString("tew2_resolution", chosen).apply();
+                            resolutionPrefs.edit().putString("tew2_resolution", chosen).apply();
                             dialog.dismiss();
                             Toast.makeText(requireContext(),
                                     "Resolución " + chosen + " guardada. Se aplicará al iniciar el juego.",
