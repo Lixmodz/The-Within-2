@@ -742,7 +742,7 @@ public class InputControlsView extends View {
                         // element and cannot be moved, resized, or cover visible buttons.
                         if (tew2CameraPointerId == -1 && touchpadView != null) {
                             tew2CameraPointerId = pointerId;
-                            touchpadView.mouseMove(x, y, MotionEvent.ACTION_DOWN);
+                            dispatchCameraTouch(x, y, MotionEvent.ACTION_DOWN, event.getDownTime(), event.getEventTime());
                             handled = true;
                         }
                     } else if (!handled) {
@@ -779,7 +779,7 @@ public class InputControlsView extends View {
                         handled = false;
                         if (pid == tew2CameraPointerId) {
                             if (touchpadView != null) {
-                                touchpadView.mouseMove(x, y, MotionEvent.ACTION_MOVE);
+                                dispatchCameraTouch(x, y, MotionEvent.ACTION_MOVE, event.getDownTime(), event.getEventTime());
                             }
                             // Keep this pointer exclusively owned by the camera gesture.
                             continue;
@@ -815,7 +815,7 @@ public class InputControlsView extends View {
                 case MotionEvent.ACTION_POINTER_UP:
                     for (ControlElement element : profile.getElements()) if (element.handleTouchUp(pointerId)) handled = true;
                     if (pointerId == tew2CameraPointerId && touchpadView != null) {
-                        touchpadView.mouseMove(event.getX(actionIndex), event.getY(actionIndex), MotionEvent.ACTION_UP);
+                        dispatchCameraTouch(event.getX(actionIndex), event.getY(actionIndex), MotionEvent.ACTION_UP, event.getDownTime(), event.getEventTime());
                         tew2CameraPointerId = -1;
                     }
                     break;
@@ -825,7 +825,7 @@ public class InputControlsView extends View {
                         for (ControlElement element : profile.getElements()) element.handleTouchUp(cancelledPointerId);
                     }
                     if (tew2CameraPointerId != -1 && touchpadView != null) {
-                        touchpadView.mouseMove(event.getX(), event.getY(), MotionEvent.ACTION_CANCEL);
+                        dispatchCameraTouch(event.getX(), event.getY(), MotionEvent.ACTION_CANCEL, event.getDownTime(), event.getEventTime());
                     }
                     tew2CameraPointerId = -1;
                     break;
@@ -837,6 +837,20 @@ public class InputControlsView extends View {
 
 
 
+
+    // Forward the fixed right-side camera finger through the normal touchpad
+    // event pipeline. This preserves its pointer tracking, sensitivity and
+    // relative-mouse handling instead of using a separate synthetic mouse path.
+    private void dispatchCameraTouch(float x, float y, int action, long downTime, long eventTime) {
+        if (touchpadView == null) return;
+        MotionEvent cameraEvent = MotionEvent.obtain(
+                downTime, eventTime, action, x, y, 0);
+        try {
+            touchpadView.dispatchTouchEvent(cameraEvent);
+        } finally {
+            cameraEvent.recycle();
+        }
+    }
 
     private void updateTouchscreenTimeout(MotionEvent event) {
         if (!AUTO_HIDE_CONTROLS || timeoutHandler == null || hideControlsRunnable == null) return;
