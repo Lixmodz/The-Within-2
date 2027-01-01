@@ -1497,8 +1497,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         String tew2BoosterMode = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .getString("tew2_performance_preset", "intermediate");
         // The selected TEW2 booster applies to both X1 (Vulkan) and PFx2 (DisplayX).
-        boolean enablePerfBoost = "performance".equals(tew2BoosterMode)
-                || "maximum".equals(tew2BoosterMode);
+        boolean enablePerfBoost = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean("tew2_adpf_enabled", true);
         final int dxvkFpsLimit;
         {
             int parsed = 0;
