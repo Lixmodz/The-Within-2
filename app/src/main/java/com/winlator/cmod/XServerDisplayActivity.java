@@ -1015,7 +1015,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID);
         boolean removeLoadingBar = PreferenceManager.getDefaultSharedPreferences(this)
                 .getBoolean("remove_loading_bar_when_booting_games", false);
-        if (!removeLoadingBar) preloaderDialog.showOnUiThread(R.string.shutdown);
+        boolean isTew2Shortcut = shortcut != null && "The Evil Within 2".equalsIgnoreCase(shortcut.name);
+        if (!removeLoadingBar && !isTew2Shortcut) preloaderDialog.showOnUiThread(R.string.shutdown);
 
         savePlaytimeData();
         handler.removeCallbacks(savePlaytimeRunnable);
