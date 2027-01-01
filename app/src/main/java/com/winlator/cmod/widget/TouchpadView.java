@@ -594,10 +594,9 @@ public class TouchpadView extends View {
                         // Captured game mouse: send relative finger displacement.
                         xServer.getWinHandler().mouseEvent(MouseEventFlags.MOVE, dx, dy, 0);
                     } else {
-                        // Uncaptured/absolute game mouse: inject the transformed screen
-                        // position. A delta here is interpreted as a tiny absolute
-                        // coordinate and makes right-side camera drags appear frozen.
-                        xServer.injectPointerMove(tx, ty);
+                        // Uncaptured mouse mode still needs relative movement for
+                        // camera-look gestures. Match the normal touchpad path.
+                        xServer.injectPointerMoveDelta(dx, dy);
                     }
                 }
                 break;
