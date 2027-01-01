@@ -149,16 +149,17 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
                     element.setShape(com.winlator.cmod.inputcontrols.ControlElement.Shape.CIRCLE);
                 }
             }
-            profile.save();
             controlsView.setProfile(profile);
             controlsView.setShowTouchscreenControls(true);
+            // Persist only after the profile has been loaded into the real editor view.
+            controlsView.saveProfileNow();
             controlsView.invalidate();
             refreshSelection();
         });
         smaller.setOnClickListener(v -> resizeSelected(0.9f));
         larger.setOnClickListener(v -> resizeSelected(1.1f));
         save.setOnClickListener(v -> {
-            profile.save();
+            controlsView.saveProfileNow();
             Toast.makeText(this, "Distribución guardada", Toast.LENGTH_SHORT).show();
             finish();
         });
@@ -189,7 +190,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         }
         float scale = Math.max(0.55f, Math.min(2.0f, element.getScale() * factor));
         element.setScale(scale);
-        profile.save();
+        controlsView.saveProfileNow();
         controlsView.invalidate();
         refreshSelection();
     }
