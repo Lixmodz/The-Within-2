@@ -33,7 +33,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
     private ControlsProfile profile;
     private InputControlsView controlsView;
     private TextView selectedLabel;
-    private SeekBar sizeSlider;
+    private SizeWheel sizeWheel;
     private TextView sizeValue;
     private boolean updatingSizeSlider;
 
@@ -93,37 +93,29 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         valueLp.leftMargin = dp(4);
         bar.addView(sizeValue, valueLp);
 
-        sizeSlider = new SeekBar(this);
-        sizeSlider.setMax(100);
-        sizeSlider.setProgress(18);
-        sizeSlider.setContentDescription("Tamaño de controles: izquierda reduce, derecha aumenta");
-        sizeSlider.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFB8F52A));
-        sizeSlider.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
-        LinearLayout.LayoutParams sliderLp = new LinearLayout.LayoutParams(0, dp(30), 1f);
-        sliderLp.leftMargin = dp(4);
-        bar.addView(sizeSlider, sliderLp);
-        Button save = makeButton("GUARDAR");
-        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(58), dp(27));
-        saveLp.leftMargin = dp(5);
-        bar.addView(save, saveLp);
-        sizeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                float scale = scaleFromProgress(progress);
+        sizeWheel = new SizeWheel(this);
+        sizeWheel.setScaleValue(1.0f);
+        LinearLayout.LayoutParams wheelLp = new LinearLayout.LayoutParams(dp(38), dp(38));
+        wheelLp.leftMargin = dp(4);
+        bar.addView(sizeWheel, wheelLp);
+        sizeWheel.setOnScaleChanged(new ScaleChangedListener() {
+            @Override public void onScaleChanged(float scale) {
                 sizeValue.setText(Math.round(scale * 100f) + "%");
-                if (!fromUser || updatingSizeSlider) return;
                 com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
                 if (element == null) return;
                 element.setScale(scale);
                 controlsView.invalidate();
             }
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+            @Override public void onScaleFinished() {
                 controlsView.saveProfileNow();
                 if (profile != null && profile.isElementsLoaded()) profile.save();
                 refreshSelection();
             }
         });
-
+        Button save = makeButton("GUARDAR");
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(58), dp(27));
+        saveLp.leftMargin = dp(5);
+        bar.addView(save, saveLp);
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(310), dp(42), Gravity.BOTTOM | Gravity.LEFT);
         barLp.leftMargin = dp(10);
         barLp.bottomMargin = dp(10);
@@ -194,7 +186,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         refreshSelection();
     }
 
-    private interface ScaleChangedListener { void onScaleChanged(float scale); }
+    private interface ScaleChangedListener { void onScaleChanged(float scale); void onScaleFinished(); }
 
     /** Compact rotary size control: turn left to shrink and right to enlarge. */
     private final class SizeWheel extends View {
@@ -269,6 +261,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
             }
             if ((event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) && tracking) {
                 tracking = false;
+                if (listener != null) listener.onScaleFinished();
                 performClick();
                 return true;
             }
@@ -323,13 +316,12 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel.setText(element == null
                 ? "Selecciona y arrastra · rueda ← / →"
                 : controlName(element) + " · " + Math.round(element.getScale() * 100) + "%");
-        if (sizeSlider != null) {
-            updatingSizeSlider = true;
-            float scale = element != null ? element.getScale() : 1.0f;
-            sizeSlider.setProgress(progressFromScale(scale));
-            if (sizeValue != null) sizeValue.setText(Math.round(scale * 100f) + "%");
-            sizeSlider.setEnabled(element != null);
-            updatingSizeSlider = false;
+        float scale = element != null ? element.getScale() : 1.0f;
+        if (sizeValue != null) sizeValue.setText(Math.round(scale * 100f) + "%");
+        if (sizeWheel != null) {
+            sizeWheel.setScaleValue(scale);
+            sizeWheel.setEnabled(element != null);
+            sizeWheel.setAlpha(element != null ? 1.0f : 0.45f);
         }
     }
 
