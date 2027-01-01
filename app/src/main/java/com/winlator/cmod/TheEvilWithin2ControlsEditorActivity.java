@@ -16,6 +16,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,7 +33,9 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
     private ControlsProfile profile;
     private InputControlsView controlsView;
     private TextView selectedLabel;
-    private SizeWheel sizeWheel;
+    private SeekBar sizeSlider;
+    private TextView sizeValue;
+    private boolean updatingSizeSlider;
 
     @Override protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
@@ -72,7 +75,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         bar.setBackground(bg);
 
         selectedLabel = new TextView(this);
-        selectedLabel.setText("MOVER: arrastra · TAMAÑO: rueda ← / →");
+        selectedLabel.setText("MOVER: arrastra · TAMAÑO");
         selectedLabel.setTextColor(Color.WHITE);
         selectedLabel.setTextSize(9);
         selectedLabel.setSingleLine(true);
@@ -81,24 +84,47 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel.setPadding(dp(5), 0, dp(5), 0);
         bar.addView(selectedLabel, new LinearLayout.LayoutParams(0, -1, 1f));
 
-        sizeWheel = new SizeWheel(this);
-        LinearLayout.LayoutParams wheelLp = new LinearLayout.LayoutParams(dp(34), dp(34));
-        wheelLp.leftMargin = dp(5);
-        bar.addView(sizeWheel, wheelLp);
+        sizeValue = new TextView(this);
+        sizeValue.setText("100%");
+        sizeValue.setTextColor(Color.WHITE);
+        sizeValue.setTextSize(10);
+        sizeValue.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(dp(34), -1);
+        valueLp.leftMargin = dp(4);
+        bar.addView(sizeValue, valueLp);
+
+        sizeSlider = new SeekBar(this);
+        sizeSlider.setMax(100);
+        sizeSlider.setProgress(18);
+        sizeSlider.setContentDescription("Tamaño de controles: izquierda reduce, derecha aumenta");
+        sizeSlider.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFB8F52A));
+        sizeSlider.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
+        LinearLayout.LayoutParams sliderLp = new LinearLayout.LayoutParams(0, dp(30), 1f);
+        sliderLp.leftMargin = dp(4);
+        bar.addView(sizeSlider, sliderLp);
         Button save = makeButton("GUARDAR");
         LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(58), dp(27));
-        saveLp.leftMargin = dp(7);
+        saveLp.leftMargin = dp(5);
         bar.addView(save, saveLp);
-        sizeWheel.setOnScaleChanged(scale -> {
-            com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
-            if (element == null) return;
-            element.setScale(scale);
-            controlsView.saveProfileNow();
-            controlsView.invalidate();
-            refreshSelection();
+        sizeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                float scale = scaleFromProgress(progress);
+                sizeValue.setText(Math.round(scale * 100f) + "%");
+                if (!fromUser || updatingSizeSlider) return;
+                com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
+                if (element == null) return;
+                element.setScale(scale);
+                controlsView.invalidate();
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                controlsView.saveProfileNow();
+                if (profile != null && profile.isElementsLoaded()) profile.save();
+                refreshSelection();
+            }
         });
 
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(204), dp(36), Gravity.BOTTOM | Gravity.LEFT);
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(310), dp(42), Gravity.BOTTOM | Gravity.LEFT);
         barLp.leftMargin = dp(10);
         barLp.bottomMargin = dp(10);
         root.addView(bar, barLp);
@@ -270,7 +296,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         return button;
     }
 
-    private void resizeSelected(float factor) {
+    @Override protected void onPause() {\n        if (controlsView != null) controlsView.saveProfileNow();\n        if (profile != null && profile.isElementsLoaded()) profile.save();\n        super.onPause();\n    }\n\n    private void resizeSelected(float factor) {
         if (controlsView == null) return;
         com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
         if (element == null) {
@@ -291,7 +317,14 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel.setText(element == null
                 ? "Selecciona y arrastra · rueda ← / →"
                 : controlName(element) + " · " + Math.round(element.getScale() * 100) + "%");
-        if (sizeWheel != null && element != null) sizeWheel.setScaleValue(element.getScale());
+        if (sizeSlider != null) {
+            updatingSizeSlider = true;
+            float scale = element != null ? element.getScale() : 1.0f;
+            sizeSlider.setProgress(progressFromScale(scale));
+            if (sizeValue != null) sizeValue.setText(Math.round(scale * 100f) + "%");
+            sizeSlider.setEnabled(element != null);
+            updatingSizeSlider = false;
+        }
     }
 
     private String controlName(com.winlator.cmod.inputcontrols.ControlElement element) {
