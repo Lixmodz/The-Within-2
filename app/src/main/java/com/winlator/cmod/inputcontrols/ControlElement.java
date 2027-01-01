@@ -995,7 +995,7 @@ public class ControlElement {
                 if (selectedButtonSkin != null) {
                     drawSkinBitmap(canvas, selectedButtonSkin,
                             boundingBox.left, boundingBox.top,
-                            boundingBox.right, boundingBox.bottom, active ? 255 : 238);
+                            boundingBox.right, boundingBox.bottom, active ? 255 : 238, active);
                     break;
                 }
 
@@ -1020,7 +1020,7 @@ public class ControlElement {
                 Bitmap dpadSkin = getVisibleControlSkin();
                 if (dpadSkin != null) {
                     drawSkinBitmap(canvas, dpadSkin, boundingBox.left, boundingBox.top,
-                            boundingBox.right, boundingBox.bottom, active ? 255 : 238);
+                            boundingBox.right, boundingBox.bottom, active ? 255 : 238, active);
                 } else {
                     drawStarDPad(canvas, cx, cy, base * 0.94f, pressed);
                 }
@@ -1131,7 +1131,7 @@ public class ControlElement {
                 float thumbR = radius * 0.42f;
                 Bitmap baseSkin = getVisibleControlSkin();
                 if (baseSkin != null) {
-                    drawSkinBitmap(canvas, baseSkin, cx - radius, cy - radius, cx + radius, cy + radius, 235);
+                    drawSkinBitmap(canvas, baseSkin, cx - radius, cy - radius, cx + radius, cy + radius, 235, active);
                 } else {
                     setupPaint(paint, Paint.Style.FILL, withAlpha(DARK_SURFACE, 118), 0);
                     canvas.drawCircle(cx, cy, radius, paint);
@@ -1173,7 +1173,7 @@ public class ControlElement {
                 Bitmap thumbSkin = loadCustomThumbBitmap();
                 if (thumbSkin == null) thumbSkin = loadBundledControlSkin("stick_bola.png");
                 if (thumbSkin != null) {
-                    drawSkinBitmap(canvas, thumbSkin, thumbstickX - thumbRadius, thumbstickY - thumbRadius, thumbstickX + thumbRadius, thumbstickY + thumbRadius, currentPointerId != -1 ? 255 : 235);
+                    drawSkinBitmap(canvas, thumbSkin, thumbstickX - thumbRadius, thumbstickY - thumbRadius, thumbstickX + thumbRadius, thumbstickY + thumbRadius, currentPointerId != -1 ? 255 : 235, currentPointerId != -1);
                 } else {
                     drawTew2StickThumb(canvas, thumbstickX, thumbstickY, thumbRadius, snappingSize,
                             currentPointerId != -1);
@@ -1309,14 +1309,22 @@ public class ControlElement {
     }
 
     private void drawSkinBitmap(Canvas canvas, Bitmap bitmap, float left, float top, float right, float bottom, int baseAlpha) {
+        drawSkinBitmap(canvas, bitmap, left, top, right, bottom, baseAlpha, false);
+    }
+
+    // Red press feedback is clipped by the PNG alpha channel, preserving its silhouette.
+    private void drawSkinBitmap(Canvas canvas, Bitmap bitmap, float left, float top,
+            float right, float bottom, int baseAlpha, boolean pressed) {
         Paint paint = inputControlsView.getPaint();
         paint.setColor(0xffffffff);
-        paint.setColorFilter(null);
+        paint.setColorFilter(pressed
+                ? new PorterDuffColorFilter(0xffe32636, PorterDuff.Mode.SRC_ATOP) : null);
         int alpha = (int)(baseAlpha * getEffectiveOpacity());
         paint.setAlpha(Math.max(0, Math.min(255, alpha)));
         iconSrcRect.set(0, 0, bitmap.getWidth(), bitmap.getHeight());
         iconDstRect.set((int)left, (int)top, (int)right, (int)bottom);
         canvas.drawBitmap(bitmap, iconSrcRect, iconDstRect, paint);
+        paint.setColorFilter(null);
         paint.setAlpha(255);
     }
 
