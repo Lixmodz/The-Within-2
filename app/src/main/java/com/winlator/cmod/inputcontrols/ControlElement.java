@@ -1395,7 +1395,7 @@ public class ControlElement {
     public boolean containsPoint(float x, float y) {
         Rect bounds = getBoundingBox();
         if (!bounds.contains((int)(x + 0.5f), (int)(y + 0.5f))) return false;
-        if (type == Type.BUTTON || type == Type.D_PAD) {
+        if (type == Type.BUTTON || type == Type.D_PAD || type == Type.STICK) {
             Bitmap skin = getVisibleControlSkin();
             if (skin != null) return hitInsideBitmap(skin, bounds, x, y);
         }
