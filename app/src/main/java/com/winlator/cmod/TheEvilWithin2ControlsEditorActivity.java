@@ -34,7 +34,9 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
     private InputControlsView controlsView;
     private TextView selectedLabel;
     private SizeWheel sizeWheel;
+    private SeekBar sizeSlider;
     private TextView sizeValue;
+    private boolean syncingSizeSlider;
     private boolean updatingSizeSlider;
 
     @Override protected void onCreate(@Nullable Bundle state) {
@@ -118,8 +120,45 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         bar.addView(save, saveLp);
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(310), dp(42), Gravity.BOTTOM | Gravity.LEFT);
         barLp.leftMargin = dp(10);
-        barLp.bottomMargin = dp(10);
+        barLp.bottomMargin = dp(48);
         root.addView(bar, barLp);
+
+        // Horizontal size slider: left reduces the selected control, right enlarges it.
+        sizeSlider = new SeekBar(this);
+        sizeSlider.setMax(245);
+        sizeSlider.setProgress(45); // 55% minimum .. 300% maximum; 100% default.
+        sizeSlider.setPadding(dp(12), 0, dp(12), 0);
+        sizeSlider.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFB78A4B));
+        sizeSlider.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFF1D3A0));
+        GradientDrawable sliderBg = new GradientDrawable();
+        sliderBg.setColor(0xE6161920);
+        sliderBg.setCornerRadius(dp(14));
+        sliderBg.setStroke(dp(1), 0xFF8E2429);
+        FrameLayout sliderFrame = new FrameLayout(this);
+        sliderFrame.setBackground(sliderBg);
+        sliderFrame.addView(sizeSlider, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams sliderLp = new FrameLayout.LayoutParams(dp(310), dp(34), Gravity.BOTTOM | Gravity.LEFT);
+        sliderLp.leftMargin = dp(10);
+        sliderLp.bottomMargin = dp(8);
+        root.addView(sliderFrame, sliderLp);
+        sizeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (syncingSizeSlider || !fromUser || controlsView == null) return;
+                com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
+                if (element == null) return;
+                float scale = 0.55f + progress / 100f;
+                element.setScale(scale);
+                sizeValue.setText(Math.round(scale * 100f) + "%");
+                sizeWheel.setScaleValue(scale);
+                controlsView.invalidate();
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                controlsView.saveProfileNow();
+                if (profile != null && profile.isElementsLoaded()) profile.save();
+                refreshSelection();
+            }
+        });
         View.OnTouchListener dragBarListener = new View.OnTouchListener() {
             private float downRawX, downRawY;
             private int startX, startY;
@@ -322,6 +361,13 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
             sizeWheel.setScaleValue(scale);
             sizeWheel.setEnabled(element != null);
             sizeWheel.setAlpha(element != null ? 1.0f : 0.45f);
+        }
+        if (sizeSlider != null) {
+            syncingSizeSlider = true;
+            sizeSlider.setProgress(Math.max(0, Math.min(245, Math.round((scale - 0.55f) * 100f))));
+            sizeSlider.setEnabled(element != null);
+            sizeSlider.setAlpha(element != null ? 1.0f : 0.45f);
+            syncingSizeSlider = false;
         }
     }
 
