@@ -1894,9 +1894,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
             }
             return;
         }
+        if (inputControlsView.getWidth() <= 0 || inputControlsView.getHeight() <= 0) {
+            inputControlsView.post(() -> applyTew2LayoutPreset(profile));
+            return;
+        }
         if (!profile.isElementsLoaded()) profile.loadElements(inputControlsView);
-        final int width = Math.max(1, inputControlsView.getMaxWidth());
-        final int height = Math.max(1, inputControlsView.getMaxHeight());
+        final int width = Math.max(1, inputControlsView.getWidth());
+        final int height = Math.max(1, inputControlsView.getHeight());
         for (com.winlator.cmod.inputcontrols.ControlElement element : profile.getElements()) {
             if (element.getBindingCount() <= 0) continue;
             String binding = element.getBindingAt(0).name();
