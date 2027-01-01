@@ -252,7 +252,12 @@ private fun Editor(
                 if (onDone != null && showTew2Settings) {
                     Tew2ElementPanel(
                         element = element,
-                        onSave = { canvas.saveProfileNow(); showTew2Settings = false; selected = null },
+                        onSave = {
+                            canvas.saveProfileNow()
+                            showTew2Settings = false
+                            selected = null
+                            onDone?.invoke()
+                        },
                         alignment = if (element.x > canvas.maxWidth / 2) Alignment.CenterStart else Alignment.CenterEnd
                     )
                 } else if (onDone == null) {
