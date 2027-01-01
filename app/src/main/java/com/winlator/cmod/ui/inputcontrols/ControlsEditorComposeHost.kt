@@ -206,7 +206,7 @@ private fun Editor(
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 8.dp
         ) {
-            Row(Modifier.width((LocalConfiguration.current.screenWidthDp - 16).coerceAtMost(if (onDone != null) 510 else 460).dp).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.width(if (onDone != null) 56.dp else (LocalConfiguration.current.screenWidthDp - 16).coerceAtMost(460).dp).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (onDone != null) {
                     // TEW2 editor: keep only the gear in the floating toolbar.
                     IconButton(onClick = {
@@ -294,10 +294,10 @@ private fun BoxScope.Tew2ElementPanel(
                 }
             }
             Percent("Tamaño", element.scale, 1,
-                { element.scale = it }, { /* persisted by the checkmark */ },
+                { element.scale = it; canvas.invalidate() }, { /* persisted by the checkmark */ },
                 0.5f..2.5f)
             Percent("Opacidad", element.opacity, 1,
-                { element.opacity = it }, { /* persisted by the checkmark */ },
+                { element.opacity = it; canvas.invalidate() }, { /* persisted by the checkmark */ },
                 0f..1f)
         }
     }
