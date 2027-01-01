@@ -569,6 +569,46 @@ public class TouchpadView extends View {
     private int lastMouseMoveX;
     private int lastMouseMoveY;
 
+    /**
+     * TEW2 fixed right-side camera gesture. Unlike desktop touchpad movement,
+     * this must always send relative mouse deltas to Wine: moving the desktop
+     * cursor does not rotate the in-game camera when pointer capture is off.
+     */
+    public void cameraMove(float x, float y, int action) {
+        float[] transformedPoint = XForm.transformPoint(xform, x, y);
+        int tx = (int) transformedPoint[0];
+        int ty = (int) transformedPoint[1];
+
+        switch (action) {
+            case MotionEvent.ACTION_DOWN:
+                lastMouseMoveX = tx;
+                lastMouseMoveY = ty;
+                break;
+            case MotionEvent.ACTION_MOVE: {
+                float dxF = (tx - lastMouseMoveX) * sensitivity;
+                float dyF = (ty - lastMouseMoveY) * sensitivity;
+                if (Math.abs(dxF) > CURSOR_ACCELERATION_THRESHOLD) dxF *= CURSOR_ACCELERATION;
+                if (Math.abs(dyF) > CURSOR_ACCELERATION_THRESHOLD) dyF *= CURSOR_ACCELERATION;
+                int dx = Mathf.roundPoint(dxF);
+                int dy = Mathf.roundPoint(dyF);
+                lastMouseMoveX = tx;
+                lastMouseMoveY = ty;
+
+                if (dx != 0 || dy != 0) {
+                    WinHandler winHandler = xServer.getWinHandler();
+                    if (winHandler != null) {
+                        winHandler.mouseEvent(MouseEventFlags.MOVE, dx, dy, 0);
+                    }
+                }
+                break;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+            default:
+                break;
+        }
+    }
+
     public void mouseMove(float x, float y, int action) {
         float[] transformedPoint = XForm.transformPoint(xform, x, y);
         int tx = (int)transformedPoint[0];
