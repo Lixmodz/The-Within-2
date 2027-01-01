@@ -1983,8 +1983,16 @@ public class XServerDisplayActivity extends AppCompatActivity {
         editControls.setOnClickListener(v -> {
             panel.setVisibility(View.GONE);
             ControlsProfile profile = inputControlsView != null ? inputControlsView.getProfile() : null;
-            if (profile != null) openInGameControlsEditor(profile, null);
-            else Toast.makeText(this, "No se encontró el perfil de controles.", Toast.LENGTH_SHORT).show();
+            if (profile == null) {
+                Toast.makeText(this, "No se encontró el perfil de controles.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            // TEW2 uses its dedicated editor, not the generic Ludashi/Compose editor.
+            profile.setName("control_the_evil2");
+            profile.save();
+            Intent editorIntent = new Intent(this, TheEvilWithin2ControlsEditorActivity.class);
+            editorIntent.putExtra("profile_id", profile.id);
+            startActivity(editorIntent);
         });
 
         android.widget.TextView opacityLabel = new android.widget.TextView(this);
