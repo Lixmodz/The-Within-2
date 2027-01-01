@@ -784,9 +784,11 @@ public class ControlElement {
         }
         if (icon == null) return false;
 
-        float side = Math.min(width, height) * 0.72f;
-        Rect dst = new Rect(Math.round(cx - side / 2f), Math.round(cy - side / 2f),
-                Math.round(cx + side / 2f), Math.round(cy + side / 2f));
+        // The supplied PNG is the complete control artwork: draw its entire canvas,
+        // including its transparent pixels and original silhouette. Do not add a
+        // generic circular/rounded button shell behind it.
+        Rect dst = new Rect(Math.round(cx - width / 2f), Math.round(cy - height / 2f),
+                Math.round(cx + width / 2f), Math.round(cy + height / 2f));
         Paint p = inputControlsView.getPaint();
         p.setAlpha((int)(238 * getEffectiveOpacity()));
         p.setColorFilter(null);
@@ -901,19 +903,16 @@ public class ControlElement {
                 float h = boundingBox.height();
 
                 String label = getDisplayText();
-                String shoulderLabel = getTew2ShoulderLabel();
-                if (shoulderLabel != null) {
-                    drawTew2Shoulder(canvas, boundingBox, active, shoulderLabel, snappingSize);
-                    break;
-                }
+                // For TEW2-mapped controls, the PNG itself supplies the silhouette,
+                // border, artwork and transparency. No extra shape is drawn.
+                if (drawTew2Icon(canvas, cx, cy, w, h)) break;
+
                 int accent = colorForText(label);
-                boolean faceButton = "A".equalsIgnoreCase(label) || "B".equalsIgnoreCase(label) || "X".equalsIgnoreCase(label) || "Y".equalsIgnoreCase(label);
-
-                drawTew2RedGlassButton(canvas, boundingBox, active, snappingSize);
-
-                if (!drawTew2Icon(canvas, cx, cy, w, h)) {
-                    if (iconId > 0 || customIconPath != null) drawIcon(canvas, cx, cy, w, h, iconId);
-                    else drawCenteredText(canvas, label, cx, cy, w * 0.55f, snappingSize * 2.1f * scale, active ? 0xffffffff : accent);
+                if (iconId > 0 || customIconPath != null) {
+                    drawIcon(canvas, cx, cy, w, h, iconId);
+                } else {
+                    drawCenteredText(canvas, label, cx, cy, w * 0.55f,
+                            snappingSize * 2.1f * scale, active ? 0xffffffff : accent);
                 }
                 break;
             }
