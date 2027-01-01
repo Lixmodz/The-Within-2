@@ -1645,6 +1645,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
         final XServerRendererView renderer = xServerView;
         renderer.setCursorVisible(false);
+        // TEW2 uses the virtual gamepad overlay exclusively; hide and disable the
+        // native mouse pointer so no Windows cursor is left over the game screen.
+        if (isCursorHidden || isMouseDisabled) xServer.setMouseDisabled(true);
 
         if (renderer instanceof VulkanXServerView) {
             VulkanXServerView vkRenderer = (VulkanXServerView) renderer;
