@@ -48,8 +48,8 @@ public final class GameSaveManager {
     public static final String EXTRA_AUTO_BACKUP = "autoSaveBackup";
     private static final String EXTRA_SAVE_FOLDER = "gameSaveFolder";
     private static final String EXTRA_BACKUP_LOCATION = "gameBackupLocation";
-    private static final String CUSTOM_ENTRY_PREFIX = ".partida-guardada/";
-    private static final String LEGACY_CUSTOM_ENTRY_PREFIX = ".ludashi-save-folder/";
+    private static final String CUSTOM_ENTRY_PREFIX = ".ludashi-save-folder/";
+    private static final String LEGACY_CUSTOM_ENTRY_PREFIX = ".partida-guardada/";
     public static final String PREF_ALL_SHORTCUTS = "game_saves_all_shortcuts";
     private static final String AUTO_FILE = "auto-latest.zip";
     private static final String MAP_FILE = "save.json";
@@ -332,8 +332,9 @@ public final class GameSaveManager {
                 ZipEntry entry;
                 while ((entry = zis.getNextEntry()) != null) {
                     String name = entry.getName().replace('\\', '/');
+                    boolean currentCustomEntry = name.startsWith(CUSTOM_ENTRY_PREFIX);
                     boolean legacyCustomEntry = name.startsWith(LEGACY_CUSTOM_ENTRY_PREFIX);
-                    boolean customEntry = name.startsWith(CUSTOM_ENTRY_PREFIX) || legacyCustomEntry;
+                    boolean customEntry = currentCustomEntry || legacyCustomEntry;
                     if (customEntry && customTarget == null) {
                         customTarget = customSaveFolder(shortcut);
                         if (customTarget == null) {
@@ -341,7 +342,9 @@ public final class GameSaveManager {
                         }
                     }
                     File target = customEntry ? customTarget : canonicalProfile;
-                    String rel = customEntry ? name.substring(legacyCustomEntry ? LEGACY_CUSTOM_ENTRY_PREFIX.length() : CUSTOM_ENTRY_PREFIX.length()) : remapArchiveEntry(name);
+                    String rel = customEntry
+                            ? name.substring(currentCustomEntry ? CUSTOM_ENTRY_PREFIX.length() : LEGACY_CUSTOM_ENTRY_PREFIX.length())
+                            : remapArchiveEntry(name);
                     if (rel == null || rel.isEmpty()) {
                         zis.closeEntry();
                         continue;
@@ -400,6 +403,9 @@ public final class GameSaveManager {
                     while (rel.startsWith("./")) rel = rel.substring(2);
                     while (rel.startsWith("/")) rel = rel.substring(1);
                     if (rel.startsWith(CUSTOM_ENTRY_PREFIX)) rel = rel.substring(CUSTOM_ENTRY_PREFIX.length());
+                    else if (rel.startsWith(LEGACY_CUSTOM_ENTRY_PREFIX)) rel = rel.substring(LEGACY_CUSTOM_ENTRY_PREFIX.length());
+                    // Ludashi archives may contain the save folder as a ZIP root entry.
+                    // Strip only the known wrapper; keep GAME-AUTOSAVE* and PROF directories intact.
                     String lower = rel.toLowerCase(Locale.ROOT);
                     int savegameAt = lower.indexOf("savegame/");
                     if (savegameAt >= 0) rel = rel.substring(savegameAt + "savegame/".length());
