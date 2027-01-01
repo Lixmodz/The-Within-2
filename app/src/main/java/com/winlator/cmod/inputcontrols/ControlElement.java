@@ -903,12 +903,22 @@ public class ControlElement {
                 float h = boundingBox.height();
 
                 String label = getDisplayText();
-                // For TEW2-mapped controls, the PNG itself supplies the silhouette,
-                // border, artwork and transparency. No extra shape is drawn.
+                // A PNG selected/imported by the user must take priority over the
+                // legacy bundled action glyph. Draw the complete bitmap canvas so
+                // its original silhouette, artwork and transparent edges are kept.
+                Bitmap selectedButtonSkin = loadCustomIconBitmap();
+                if (selectedButtonSkin != null) {
+                    drawSkinBitmap(canvas, selectedButtonSkin,
+                            boundingBox.left, boundingBox.top,
+                            boundingBox.right, boundingBox.bottom, active ? 255 : 238);
+                    break;
+                }
+
+                // Bundled TEW2 button PNGs are also complete button skins.
                 if (drawTew2Icon(canvas, cx, cy, w, h)) break;
 
                 int accent = colorForText(label);
-                if (iconId > 0 || customIconPath != null) {
+                if (iconId > 0) {
                     drawIcon(canvas, cx, cy, w, h, iconId);
                 } else {
                     drawCenteredText(canvas, label, cx, cy, w * 0.55f,
