@@ -32,6 +32,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
     private ControlsProfile profile;
     private InputControlsView controlsView;
     private TextView selectedLabel;
+    private SizeWheel sizeWheel;
 
     @Override protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
@@ -80,7 +81,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel.setPadding(dp(5), 0, dp(5), 0);
         bar.addView(selectedLabel, new LinearLayout.LayoutParams(0, -1, 1f));
 
-        SizeWheel sizeWheel = new SizeWheel(this);
+        sizeWheel = new SizeWheel(this);
         LinearLayout.LayoutParams wheelLp = new LinearLayout.LayoutParams(dp(34), dp(34));
         wheelLp.leftMargin = dp(5);
         bar.addView(sizeWheel, wheelLp);
@@ -184,6 +185,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         }
 
         void setOnScaleChanged(ScaleChangedListener listener) { this.listener = listener; }
+        void setScaleValue(float scale) { currentScale = Math.max(0.55f, Math.min(3.0f, scale)); invalidate(); }
 
         private float angle(float x, float y) {
             return (float)Math.toDegrees(Math.atan2(y - getHeight() / 2f, x - getWidth() / 2f));
@@ -289,6 +291,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel.setText(element == null
                 ? "Selecciona y arrastra · rueda ← / →"
                 : controlName(element) + " · " + Math.round(element.getScale() * 100) + "%");
+        if (sizeWheel != null && element != null) sizeWheel.setScaleValue(element.getScale());
     }
 
     private String controlName(com.winlator.cmod.inputcontrols.ControlElement element) {
