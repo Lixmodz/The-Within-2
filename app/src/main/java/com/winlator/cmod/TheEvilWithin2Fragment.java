@@ -418,7 +418,8 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
             cellTwoRightLp.leftMargin = dp(12);
             rowTwo.addView(beta, cellTwoLp);
-            rowTwo.addView(controls, cellTwoRightLp);
+            // TEW2 controls are edited only from the in-game MENU, not this settings screen.
+            controls.setVisibility(android.view.View.GONE);
 
             android.widget.LinearLayout rowThree = new android.widget.LinearLayout(requireContext());
             rowThree.setOrientation(android.widget.LinearLayout.HORIZONTAL);
