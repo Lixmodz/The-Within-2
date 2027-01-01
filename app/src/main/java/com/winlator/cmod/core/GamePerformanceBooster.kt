@@ -193,7 +193,9 @@ class GamePerformanceBooster(
                         isHoldingPace(measuredFps, refreshHz, fpsLimit)
 
                     val desiredTargetNs = computeTargetNs(effectiveGoalFps)
-                    val threadLoads = sampler.sample(telemetry.getActiveWindowPid())
+                    val threadLoads = if (adpfEnabled && !thermalThrottled) {
+                        sampler.sample(telemetry.getActiveWindowPid())
+                    } else emptyMap()
 
                     // Drop session on thermal/power-save or prolonged idle with no presented frames.
                     // When holding pace, keep existing boosted threads inside budget (no sawtooth drop).
