@@ -26,7 +26,8 @@ import kotlin.math.roundToLong
  */
 class GamePerformanceBooster(
     context: Context,
-    private val telemetry: TelemetrySource
+    private val telemetry: TelemetrySource,
+    private val thermalProtectionEnabled: Boolean = true
 ) {
     interface TelemetrySource {
         fun getFrameCount(): Long
@@ -130,9 +131,9 @@ class GamePerformanceBooster(
                     }
 
                     val thermalStatus = powerManager.currentThermalStatus
-                    val thermalThrottled = powerManager.isPowerSaveMode ||
+                    val thermalThrottled = thermalProtectionEnabled && (powerManager.isPowerSaveMode ||
                         thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE ||
-                        (!cachedHeadroom.isNaN() && cachedHeadroom >= HEADROOM_CUTOFF)
+                        (!cachedHeadroom.isNaN() && cachedHeadroom >= HEADROOM_CUTOFF))
 
                     // Measure recent frame rate from the active renderer.
                     val frames = telemetry.getFrameCount()
