@@ -252,6 +252,7 @@ private fun Editor(
                 if (onDone != null && showTew2Settings) {
                     Tew2ElementPanel(
                         element = element,
+                        canvas = canvas,
                         onSave = {
                             canvas.saveProfileNow()
                             showTew2Settings = false
@@ -274,6 +275,7 @@ private fun Editor(
 @Composable
 private fun BoxScope.Tew2ElementPanel(
     element: ControlElement,
+    canvas: InputControlsView,
     onSave: () -> Unit,
     alignment: Alignment
 ) {
@@ -294,10 +296,10 @@ private fun BoxScope.Tew2ElementPanel(
                 }
             }
             Percent("Tamaño", element.scale, 1,
-                { element.scale = it }, { /* persisted by the checkmark */ },
+                { element.scale = it; canvas.invalidate() }, { /* persisted by the checkmark */ },
                 0.5f..2.5f)
             Percent("Opacidad", element.opacity, 1,
-                { element.opacity = it }, { /* persisted by the checkmark */ },
+                { element.opacity = it; canvas.invalidate() }, { /* persisted by the checkmark */ },
                 0f..1f)
         }
     }
