@@ -175,6 +175,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private WinlatorHUD modernHud = null;
     private boolean graphicsControlsReady;
     private Runnable editInputControlsCallback;
+    private int tew2EditorProfileId = -1;
     private Shortcut shortcut;
     private String graphicsDriver = Container.DEFAULT_GRAPHICS_DRIVER;
     private HashMap<String, String> graphicsDriverConfig;
@@ -928,6 +929,20 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+
+        // Reload the profile saved by the shared Settings Compose editor.
+        if (tew2EditorProfileId >= 0 && inputControlsView != null) {
+            ControlsProfile updated = InputControlsManager.loadProfile(
+                    this, ControlsProfile.getProfileFile(this, tew2EditorProfileId));
+            tew2EditorProfileId = -1;
+            if (updated != null) {
+                updated.setName("control_The_evil2");
+                if (!updated.isElementsLoaded()) updated.loadElements(inputControlsView);
+                updated.save();
+                showInputControls(updated);
+                persistControlsProfileToShortcut(updated);
+            }
+        }
 
         if (!isInPictureInPictureMode()) {
             if (shouldSuspendGuestOnPause(shortcut)) {
@@ -1869,6 +1884,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 persistControlsProfileToShortcut(defaultProfile);
             }
         }
+        if (shortcut != null && "The Evil Within 2".equalsIgnoreCase(shortcut.name)) {
+            applyTew2LayoutPreset(inputControlsView.getProfile());
+        }
         inputControlsView.setShowTouchscreenControls(true);
         if (inputControlsView.getProfile() != null) {
             inputControlsView.setVisibility(View.VISIBLE);
@@ -1894,6 +1912,49 @@ public class XServerDisplayActivity extends AppCompatActivity {
         });
     }
 
+
+    /** Apply the reference layout once; later edits remain user-owned and persistent. */
+    private void applyTew2LayoutPreset(ControlsProfile profile) {
+        if (profile == null || inputControlsView == null) return;
+        if (preferences.getBoolean("tew2_layout_preset_v3", false)) {
+            if (!"control_The_evil2".equals(profile.getName())) {
+                profile.setName("control_The_evil2");
+                profile.save();
+            }
+            return;
+        }
+        if (!profile.isElementsLoaded()) profile.loadElements(inputControlsView);
+        final int width = Math.max(1, inputControlsView.getMaxWidth());
+        final int height = Math.max(1, inputControlsView.getMaxHeight());
+        for (com.winlator.cmod.inputcontrols.ControlElement element : profile.getElements()) {
+            if (element.getBindingCount() <= 0) continue;
+            String binding = element.getBindingAt(0).name();
+            float x = -1f, y = -1f;
+            switch (binding) {
+                case "GAMEPAD_BUTTON_L2": x = 0.209f; y = 0.245f; element.setTargetWidthPx(270); break;
+                case "GAMEPAD_BUTTON_L1": x = 0.297f; y = 0.336f; element.setTargetWidthPx(270); break;
+                case "GAMEPAD_BUTTON_R2": x = 0.859f; y = 0.223f; element.setTargetWidthPx(270); break;
+                case "GAMEPAD_BUTTON_R1": x = 0.771f; y = 0.315f; element.setTargetWidthPx(270); break;
+                case "GAMEPAD_BUTTON_L3": x = 0.340f; y = 0.578f; break;
+                case "GAMEPAD_BUTTON_Y": x = 0.799f; y = 0.623f; element.setTargetWidthPx(144); break;
+                case "GAMEPAD_BUTTON_X": x = 0.738f; y = 0.742f; element.setTargetWidthPx(144); break;
+                case "GAMEPAD_BUTTON_B": x = 0.870f; y = 0.725f; element.setTargetWidthPx(144); break;
+                case "GAMEPAD_BUTTON_A": x = 0.798f; y = 0.870f; element.setTargetWidthPx(144); break;
+                case "GAMEPAD_LEFT_THUMB_UP": x = 0.243f; y = 0.757f; element.setTargetWidthPx(150); break;
+                case "GAMEPAD_DPAD_UP": x = 0.419f; y = 0.799f; break;
+                default: break;
+            }
+            if (x >= 0f) {
+                element.setX(Math.round(width * x));
+                element.setY(Math.round(height * y));
+            }
+        }
+        profile.setName("control_The_evil2");
+        profile.save();
+        preferences.edit().putBoolean("tew2_layout_preset_v3", true).apply();
+        persistControlsProfileToShortcut(profile);
+        inputControlsView.invalidate();
+    }
 
     /** Compact TEW2-only overlay menu. It stays outside the editable control profile. */
     private void installTew2InGameMenu(FrameLayout rootView) {
@@ -2009,7 +2070,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
             profile.save();
             Intent editorIntent = new Intent(this, ControlsEditorActivity.class);
             editorIntent.putExtra("profile_id", profile.id);
-            startActivityForResult(editorIntent, 7312);
+            tew2EditorProfileId = profile.id;
+            startActivity(editorIntent);
         });
 
         android.widget.TextView opacityLabel = new android.widget.TextView(this);
