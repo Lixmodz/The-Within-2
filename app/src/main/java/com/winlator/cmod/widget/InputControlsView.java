@@ -200,6 +200,8 @@ public class InputControlsView extends View {
     }
 
     public int getSnappingSize() {
+        // Profile presets and editor actions can query the grid before the first draw.
+        if (snappingSize <= 0 && getWidth() > 0) snappingSize = Math.max(1, getWidth() / 100);
         return snappingSize;
     }
 
