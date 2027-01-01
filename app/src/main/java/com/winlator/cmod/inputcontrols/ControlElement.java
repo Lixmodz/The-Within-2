@@ -449,8 +449,13 @@ public class ControlElement {
         // Use each supplied PNG's native aspect ratio for the visible and touch bounds.
         if (type == Type.BUTTON) {
             Bitmap skin = getVisibleControlSkin();
-            if (skin != null && skin.getHeight() > 0)
+            if (skin != null && skin.getHeight() > 0) {
+                // Give the complete supplied PNG a more comfortable on-screen size.
+                // The hitbox is derived from these same bounds, so transparent margins
+                // and visible artwork stay aligned and do not create accidental taps.
+                halfHeight = Math.round(halfHeight * 1.28f);
                 halfWidth = Math.max(1, Math.round(halfHeight * skin.getWidth() / (float)skin.getHeight()));
+            }
         }
         boundingBox.set(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
         boundingBoxNeedsUpdate = false;
