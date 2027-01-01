@@ -206,7 +206,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
             for (int i = 0; i <= 10; i++) {
                 float a = (float)Math.toRadians(-135 + i * 27);
                 float inner = radius * 0.56f, outer = radius * 0.82f;
-                dialPaint.setStrokeWidth(dp(i % 5 == 0 ? 1.5f : 1f));
+                dialPaint.setStrokeWidth(dp(i % 5 == 0 ? 2 : 1));
                 dialPaint.setColor(i / 10f <= progress ? 0xFFFFD28A : 0xFF777777);
                 canvas.drawLine(cx + (float)Math.cos(a) * inner, cy + (float)Math.sin(a) * inner,
                         cx + (float)Math.cos(a) * outer, cy + (float)Math.sin(a) * outer, dialPaint);
