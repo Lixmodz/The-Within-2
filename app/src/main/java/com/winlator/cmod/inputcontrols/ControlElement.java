@@ -684,24 +684,14 @@ public class ControlElement {
         float opacity = getEffectiveOpacity();
         float outer = radius * 0.98f;
 
-        // A/B/X/Y keep their crimson glass finish; the other controls stay neutral GameHub grey.
+        // Neutral face-button surface. A thin red outline appears only while pressed.
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(active ? 0xff9f142b : 0xff351018, (int)((active ? 175 : 118) * opacity)), 0);
+                withAlpha(0xff25272a, (int)(150 * opacity)), 0);
         canvas.drawCircle(cx, cy, outer, paint);
-
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffe45a70, (int)((active ? 220 : 155) * opacity)),
-                Math.max(1.2f, snappingSize * 0.15f * scale));
+                withAlpha(active ? 0xffff263f : 0xff777b80, (int)((active ? 245 : 135) * opacity)),
+                Math.max(1.2f, snappingSize * (active ? 0.19f : 0.11f) * scale));
         canvas.drawCircle(cx, cy, outer * 0.98f, paint);
-
-        setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffffa0ad, (int)((active ? 105 : 58) * opacity)),
-                Math.max(1f, snappingSize * 0.07f * scale));
-        canvas.drawCircle(cx, cy, outer * 0.88f, paint);
-
-        setupPaint(paint, Paint.Style.FILL,
-                withAlpha(0xffff657b, (int)((active ? 48 : 25) * opacity)), 0);
-        canvas.drawCircle(cx - outer * 0.22f, cy - outer * 0.30f, outer * 0.52f, paint);
     }
 
     private void drawTriangle(Canvas canvas, float cx, float cy, float size, int direction, int color) {
@@ -916,17 +906,12 @@ public class ControlElement {
         float opacity = getEffectiveOpacity();
         Paint paint = inputControlsView.getPaint();
         setupPaint(paint, Paint.Style.FILL,
-                withAlpha(active ? 0xffa71932 : 0xff5a101d, (int)((active ? 165 : 112) * opacity)), 0);
+                withAlpha(0xff292b2e, (int)(145 * opacity)), 0);
         canvas.drawPath(body, paint);
         setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffed526b, (int)((active ? 190 : 135) * opacity)),
-                Math.max(1f, snappingSize * 0.11f * scale));
+                withAlpha(active ? 0xffff263f : 0xff85898d, (int)((active ? 245 : 135) * opacity)),
+                Math.max(1f, snappingSize * (active ? 0.17f : 0.10f) * scale));
         canvas.drawPath(body, paint);
-        setupPaint(paint, Paint.Style.STROKE,
-                withAlpha(0xffffa0ad, (int)((active ? 75 : 42) * opacity)),
-                Math.max(1f, snappingSize * 0.055f * scale));
-        canvas.drawLine(left + shoulder + corner * 0.35f, top + 1.5f,
-                right - shoulder - corner * 0.35f, top + 1.5f, paint);
     }
 
     // GameHub-inspired shoulder buttons: translucent red body with angled ends.
