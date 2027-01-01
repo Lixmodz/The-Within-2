@@ -291,6 +291,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             intent.putExtra("container_id", container.id);
             intent.putExtra("shortcut_path", shortcutFile.getAbsolutePath());
             intent.putExtra("shortcut_name", shortcut.name);
+            intent.putExtra("tew2_full_black_start", true);
             startActivity(intent);
         } catch (Exception error) {
             Toast.makeText(requireContext(), "No se pudo preparar el acceso al juego: " + error.getMessage(), Toast.LENGTH_LONG).show();
