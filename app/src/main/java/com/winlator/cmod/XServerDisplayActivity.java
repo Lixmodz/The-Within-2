@@ -603,17 +603,21 @@ public class XServerDisplayActivity extends AppCompatActivity {
             };
         }
 
-        boolean removeLoadingBarWhenBootingGames = PreferenceManager.getDefaultSharedPreferences(this)
-                .getBoolean("remove_loading_bar_when_booting_games", false);
+        boolean tew2FullBlackStart = getIntent().getBooleanExtra("tew2_full_black_start", false);
+        boolean removeLoadingBarWhenBootingGames = tew2FullBlackStart ||
+                PreferenceManager.getDefaultSharedPreferences(this)
+                        .getBoolean("remove_loading_bar_when_booting_games", false);
         preloaderDialog.setLaunchCancel(() -> {
             if (exiting.get()) return;
             launchCancelled = true;
             preloaderDialog.close();
             exit();
         });
-        preloaderDialog.setLaunchSummary(buildCompactLaunchSummary());
-        preloaderDialog.updateLaunchStage(getString(R.string.starting_up), 15);
-        if (!removeLoadingBarWhenBootingGames) preloaderDialog.show(R.string.starting_up);
+        if (!tew2FullBlackStart) {
+            preloaderDialog.setLaunchSummary(buildCompactLaunchSummary());
+            preloaderDialog.updateLaunchStage(getString(R.string.starting_up), 15);
+            if (!removeLoadingBarWhenBootingGames) preloaderDialog.show(R.string.starting_up);
+        }
 
         inputControlsManager = new InputControlsManager(this);
         // Apply the renderer selected in TEW2 Settings > Beta to this game's active container/shortcut.
