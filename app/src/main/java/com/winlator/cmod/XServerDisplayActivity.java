@@ -1887,7 +1887,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     /** Apply the reference layout once; later edits remain user-owned and persistent. */
     private void applyTew2LayoutPreset(ControlsProfile profile) {
         if (profile == null || inputControlsView == null) return;
-        if (preferences.getBoolean("tew2_layout_preset_v3", false)) {
+        if (preferences.getBoolean("tew2_layout_preset_v4", false)) {
             if (!"control_The_evil2".equals(profile.getName())) {
                 profile.setName("control_The_evil2");
                 profile.save();
@@ -1906,16 +1906,17 @@ public class XServerDisplayActivity extends AppCompatActivity {
             String binding = element.getBindingAt(0).name();
             float x = -1f, y = -1f;
             switch (binding) {
-                case "GAMEPAD_BUTTON_L2": x = 0.209f; y = 0.245f; element.setTargetWidthPx(270); break;
-                case "GAMEPAD_BUTTON_L1": x = 0.297f; y = 0.336f; element.setTargetWidthPx(270); break;
-                case "GAMEPAD_BUTTON_R2": x = 0.859f; y = 0.223f; element.setTargetWidthPx(270); break;
-                case "GAMEPAD_BUTTON_R1": x = 0.771f; y = 0.315f; element.setTargetWidthPx(270); break;
-                case "GAMEPAD_BUTTON_L3": x = 0.340f; y = 0.578f; break;
-                case "GAMEPAD_BUTTON_Y": x = 0.799f; y = 0.623f; element.setTargetWidthPx(144); break;
-                case "GAMEPAD_BUTTON_X": x = 0.738f; y = 0.742f; element.setTargetWidthPx(144); break;
-                case "GAMEPAD_BUTTON_B": x = 0.870f; y = 0.725f; element.setTargetWidthPx(144); break;
-                case "GAMEPAD_BUTTON_A": x = 0.798f; y = 0.870f; element.setTargetWidthPx(144); break;
-                case "GAMEPAD_LEFT_THUMB_UP": x = 0.243f; y = 0.757f; element.setTargetWidthPx(150); break;
+                case "GAMEPAD_BUTTON_L2": x = 0.209f; y = 0.245f; element.setTargetWidthPx(250); break;
+                case "GAMEPAD_BUTTON_L1": x = 0.297f; y = 0.336f; element.setTargetWidthPx(250); break;
+                case "GAMEPAD_BUTTON_R2": x = 0.859f; y = 0.223f; element.setTargetWidthPx(250); break;
+                case "GAMEPAD_BUTTON_R1": x = 0.771f; y = 0.315f; element.setTargetWidthPx(250); break;
+                case "GAMEPAD_BUTTON_L3": x = 0.340f; y = 0.578f; element.setTargetWidthPx(150); break;
+                case "GAMEPAD_BUTTON_R3": element.setTargetWidthPx(150); break;
+                case "GAMEPAD_BUTTON_Y": x = 0.799f; y = 0.623f; element.setTargetWidthPx(140); break;
+                case "GAMEPAD_BUTTON_X": x = 0.738f; y = 0.742f; element.setTargetWidthPx(140); break;
+                case "GAMEPAD_BUTTON_B": x = 0.870f; y = 0.725f; element.setTargetWidthPx(140); break;
+                case "GAMEPAD_BUTTON_A": x = 0.798f; y = 0.870f; element.setTargetWidthPx(140); break;
+                case "GAMEPAD_LEFT_THUMB_UP": x = 0.243f; y = 0.757f; element.setTargetWidthPx(140); break;
                 case "GAMEPAD_DPAD_UP": x = 0.419f; y = 0.799f; break;
                 default: break;
             }
@@ -1926,7 +1927,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
         profile.setName("control_The_evil2");
         profile.save();
-        preferences.edit().putBoolean("tew2_layout_preset_v3", true).apply();
+        preferences.edit().putBoolean("tew2_layout_preset_v4", true).apply();
         persistControlsProfileToShortcut(profile);
         inputControlsView.invalidate();
     }
