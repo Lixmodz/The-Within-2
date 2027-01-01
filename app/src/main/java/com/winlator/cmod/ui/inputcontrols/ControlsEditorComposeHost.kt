@@ -294,10 +294,10 @@ private fun BoxScope.Tew2ElementPanel(
                 }
             }
             Percent("Tamaño", element.scale, 1,
-                { element.scale = it; canvas.invalidate() }, { /* persisted by the checkmark */ },
+                { element.scale = it }, { /* persisted by the checkmark */ },
                 0.5f..2.5f)
             Percent("Opacidad", element.opacity, 1,
-                { element.opacity = it; canvas.invalidate() }, { /* persisted by the checkmark */ },
+                { element.opacity = it }, { /* persisted by the checkmark */ },
                 0f..1f)
         }
     }
