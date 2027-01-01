@@ -590,10 +590,15 @@ public class TouchpadView extends View {
                 lastMouseMoveY = ty;
 
                 if (dx != 0 || dy != 0) {
-                    if (xServer.isRelativeMouseMovement())
+                    if (xServer.isRelativeMouseMovement()) {
+                        // Captured game mouse: send relative finger displacement.
                         xServer.getWinHandler().mouseEvent(MouseEventFlags.MOVE, dx, dy, 0);
-                    else
-                        xServer.injectPointerMoveDelta(dx, dy);
+                    } else {
+                        // Uncaptured/absolute game mouse: inject the transformed screen
+                        // position. A delta here is interpreted as a tiny absolute
+                        // coordinate and makes right-side camera drags appear frozen.
+                        xServer.injectPointerMove(tx, ty);
+                    }
                 }
                 break;
             }
