@@ -47,6 +47,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -335,6 +336,7 @@ private fun Percent(label: String, value: Float, step: Int, onChange: (Float) ->
     Column {
         Text("$label: ${(progress * 100).roundToInt()}%")
         Slider(
+            modifier = Modifier.fillMaxWidth(),
             value = progress.coerceIn(range),
             valueRange = range,
             onValueChange = {
@@ -342,7 +344,14 @@ private fun Percent(label: String, value: Float, step: Int, onChange: (Float) ->
                 progress = (rounded / 100f).coerceIn(range)
                 onChange(progress)
             },
-            onValueChangeFinished = onFinished
+            onValueChangeFinished = onFinished,
+            colors = SliderDefaults.colors(
+                thumbColor = Color(0xfff0d7d0),
+                activeTrackColor = Color(0xffb72b3d),
+                inactiveTrackColor = Color(0xff51343a),
+                activeTickColor = Color(0xffffc6c6),
+                inactiveTickColor = Color(0xff51343a)
+            )
         )
     }
 }
@@ -368,7 +377,7 @@ private fun ElementFields(
             if (it != element.shape) { element.shape = it; save() }
         }
     }
-    Percent(stringResource(R.string.scale), element.scale, 5, { element.scale = it; canvas.invalidate() }, save, 0.5f..2f)
+    Percent(stringResource(R.string.scale), element.scale, 5, { element.scale = it; canvas.invalidate() }, save, 0.5f..2.5f)
     if (type == ControlElement.Type.STICK || type == ControlElement.Type.DYNAMIC_STICK) {
         var deadZone by remember(element, revision) { mutableStateOf(element.deadZone) }
         Column {
