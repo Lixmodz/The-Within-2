@@ -175,7 +175,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private WinlatorHUD modernHud = null;
     private boolean graphicsControlsReady;
     private Runnable editInputControlsCallback;
-    private int tew2EditorProfileId = -1;
     private Shortcut shortcut;
     private String graphicsDriver = Container.DEFAULT_GRAPHICS_DRIVER;
     private HashMap<String, String> graphicsDriverConfig;
@@ -899,20 +898,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 7312 && resultCode == Activity.RESULT_OK) {
-            if (inputControlsView != null && inputControlsView.getProfile() != null) {
-                int profileId = inputControlsView.getProfile().id;
-                ControlsProfile updated = InputControlsManager.loadProfile(
-                        this, ControlsProfile.getProfileFile(this, profileId));
-                if (updated != null) {
-                    updated.setName("control_The_evil2");
-                    if (!updated.isElementsLoaded()) updated.loadElements(inputControlsView);
-                    updated.save();
-                    showInputControls(updated);
-                    persistControlsProfileToShortcut(updated);
-                }
-            }
-        }
         if (requestCode == MainActivity.EDIT_INPUT_CONTROLS_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
             if (editInputControlsCallback != null) {
                 editInputControlsCallback.run();
@@ -929,20 +914,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
-
-        // Reload the profile saved by the shared Settings Compose editor.
-        if (tew2EditorProfileId >= 0 && inputControlsView != null) {
-            ControlsProfile updated = InputControlsManager.loadProfile(
-                    this, ControlsProfile.getProfileFile(this, tew2EditorProfileId));
-            tew2EditorProfileId = -1;
-            if (updated != null) {
-                updated.setName("control_The_evil2");
-                if (!updated.isElementsLoaded()) updated.loadElements(inputControlsView);
-                updated.save();
-                showInputControls(updated);
-                persistControlsProfileToShortcut(updated);
-            }
-        }
 
         if (!isInPictureInPictureMode()) {
             if (shouldSuspendGuestOnPause(shortcut)) {
@@ -2065,13 +2036,15 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 Toast.makeText(this, "No se encontró el perfil de controles.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            // Use the same Compose editor exposed by the Settings screen.
+            // Reuse the existing Settings-style Compose editor with its draggable
+            // toolbar, profile actions, palette, undo, and Save checkmark.
             profile.setName("control_The_evil2");
             profile.save();
-            Intent editorIntent = new Intent(this, ControlsEditorActivity.class);
-            editorIntent.putExtra("profile_id", profile.id);
-            tew2EditorProfileId = profile.id;
-            startActivity(editorIntent);
+            openInGameControlsEditor(profile, () -> {
+                profile.setName("control_The_evil2");
+                profile.save();
+                persistControlsProfileToShortcut(profile);
+            });
         });
 
         android.widget.TextView opacityLabel = new android.widget.TextView(this);
