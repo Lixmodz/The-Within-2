@@ -898,6 +898,20 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 7312 && resultCode == Activity.RESULT_OK) {
+            if (inputControlsView != null && inputControlsView.getProfile() != null) {
+                int profileId = inputControlsView.getProfile().id;
+                ControlsProfile updated = InputControlsManager.loadProfile(
+                        this, ControlsProfile.getProfileFile(this, profileId));
+                if (updated != null) {
+                    updated.setName("control_The_evil2");
+                    if (!updated.isElementsLoaded()) updated.loadElements(inputControlsView);
+                    updated.save();
+                    showInputControls(updated);
+                    persistControlsProfileToShortcut(updated);
+                }
+            }
+        }
         if (requestCode == MainActivity.EDIT_INPUT_CONTROLS_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
             if (editInputControlsCallback != null) {
                 editInputControlsCallback.run();
@@ -1906,10 +1920,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
         } catch (IOException error) {
             Log.e("TEW2", "No se pudo cargar app_image/bt_menu.png", error);
         }
+        // Keep the menu directly below the FPS number at the top-left.
         FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(
-                (int)(76*density), (int)(54*density),
-                android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
-        menuLp.topMargin = (int)(8*density);
+                (int)(52*density), (int)(36*density),
+                android.view.Gravity.TOP | android.view.Gravity.LEFT);
+        menuLp.leftMargin = (int)(8*density);
+        menuLp.topMargin = (int)(43*density);
         overlay.addView(menuButton, menuLp);
 
         android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
@@ -1919,9 +1935,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
         panel.setBackground(makeTew2MenuSurface(false));
         panel.setVisibility(View.GONE);
         FrameLayout.LayoutParams panelLp = new FrameLayout.LayoutParams(
-                (int)(330*density), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
-        panelLp.topMargin = (int)(58*density);
+                (int)(270*density), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP | android.view.Gravity.LEFT);
+        panelLp.leftMargin = (int)(8*density);
+        panelLp.topMargin = (int)(82*density);
         overlay.addView(panel, panelLp);
 
         android.widget.FrameLayout header = new android.widget.FrameLayout(this);
@@ -1987,12 +2004,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 Toast.makeText(this, "No se encontró el perfil de controles.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            // TEW2 uses its dedicated editor, not the generic Ludashi/Compose editor.
-            profile.setName("control_the_evil2");
+            // Use the same Compose editor exposed by the Settings screen.
+            profile.setName("control_The_evil2");
             profile.save();
-            Intent editorIntent = new Intent(this, TheEvilWithin2ControlsEditorActivity.class);
+            Intent editorIntent = new Intent(this, ControlsEditorActivity.class);
             editorIntent.putExtra("profile_id", profile.id);
-            startActivity(editorIntent);
+            startActivityForResult(editorIntent, 7312);
         });
 
         android.widget.TextView opacityLabel = new android.widget.TextView(this);
