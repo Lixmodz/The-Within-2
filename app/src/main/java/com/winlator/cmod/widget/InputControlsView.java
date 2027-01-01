@@ -716,40 +716,55 @@ public class InputControlsView extends View {
                     float x = event.getX(actionIndex);
                     float y = event.getY(actionIndex);
 
-                    touchpadView.setPointerButtonLeftEnabled(true);
-                    for (ControlElement element : profile.getElements()) {
-                        // Give visible buttons and other controls priority over the large
-                        // invisible dynamic stick area, regardless of profile ordering.
-                        if (element.getType() != ControlElement.Type.DYNAMIC_STICK &&
-                                element.handleTouchDown(pointerId, x, y)) {
-                            handled = true;
+                    if (touchpadView != null) touchpadView.setPointerButtonLeftEnabled(true);
 
-                            // Trigger haptic feedback for input controls
-                            if (hapticsEnabled) {
-                                vibrateButtonPress();
-                            }
-                        }
-                        if (element.getBindingAt(0) == Binding.MOUSE_LEFT_BUTTON) {
-                            touchpadView.setPointerButtonLeftEnabled(false);
-                        }
-                    }
-                    if (!handled) {
+                    // TEW2 camera: the complete right half of the screen is a fixed,
+                    // invisible finger-look surface. Only real on-screen BUTTONs are
+                    // allowed to take a touch away from it; sticks, trackpads and
+                    // invisible movement areas can never intercept camera gestures.
+                    boolean inCameraZone = x >= getWidth() * 0.5f;
+                    if (inCameraZone) {
                         for (ControlElement element : profile.getElements()) {
-                            if (element.getType() == ControlElement.Type.DYNAMIC_STICK &&
+                            if (element.getType() == ControlElement.Type.BUTTON &&
                                     element.handleTouchDown(pointerId, x, y)) {
                                 handled = true;
-                                if (hapticsEnabled) performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                                if (hapticsEnabled) vibrateButtonPress();
+                                if (element.getBindingAt(0) == Binding.MOUSE_LEFT_BUTTON &&
+                                        touchpadView != null) {
+                                    touchpadView.setPointerButtonLeftEnabled(false);
+                                }
                                 break;
                             }
                         }
-                    }
-                    // The unoccupied right half is a fixed camera surface. Visible
-                    // buttons above it keep priority; the camera itself is direct
-                    // finger-delta input, not a virtual right stick.
-                    if (!handled && x >= getWidth() * 0.5f && tew2CameraPointerId == -1
-                            && touchpadView != null) {
-                        tew2CameraPointerId = pointerId;
-                        touchpadView.mouseMove(x, y, MotionEvent.ACTION_DOWN);
+                        if (!handled && tew2CameraPointerId == -1 && touchpadView != null) {
+                            tew2CameraPointerId = pointerId;
+                            touchpadView.mouseMove(x, y, MotionEvent.ACTION_DOWN);
+                            handled = true;
+                        }
+                    } else {
+                        // Left half keeps the movement pad and all configured controls.
+                        for (ControlElement element : profile.getElements()) {
+                            if (element.getType() != ControlElement.Type.DYNAMIC_STICK &&
+                                    element.handleTouchDown(pointerId, x, y)) {
+                                handled = true;
+                                if (hapticsEnabled) vibrateButtonPress();
+                            }
+                            if (element.getBindingAt(0) == Binding.MOUSE_LEFT_BUTTON &&
+                                    touchpadView != null) {
+                                touchpadView.setPointerButtonLeftEnabled(false);
+                            }
+                        }
+                        if (!handled) {
+                            for (ControlElement element : profile.getElements()) {
+                                if (element.getType() == ControlElement.Type.DYNAMIC_STICK &&
+                                        element.handleTouchDown(pointerId, x, y)) {
+                                    handled = true;
+                                    if (hapticsEnabled) performHapticFeedback(
+                                            android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                                    break;
+                                }
+                            }
+                        }
                     }
                     break;
                 }
@@ -761,8 +776,11 @@ public class InputControlsView extends View {
                         int pid = event.getPointerId(i);
 
                         handled = false;
-                        if (pid == tew2CameraPointerId && touchpadView != null) {
-                            touchpadView.mouseMove(x, y, MotionEvent.ACTION_MOVE);
+                        if (pid == tew2CameraPointerId) {
+                            if (touchpadView != null) {
+                                touchpadView.mouseMove(x, y, MotionEvent.ACTION_MOVE);
+                            }
+                            // Keep this pointer exclusively owned by the camera gesture.
                             continue;
                         }
                         ControlElement heldSwipe = null;
