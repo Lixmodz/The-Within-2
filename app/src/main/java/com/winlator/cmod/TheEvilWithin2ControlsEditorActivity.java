@@ -154,6 +154,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         larger.setOnClickListener(v -> resizeSelected(1.1f));
         save.setOnClickListener(v -> {
             controlsView.saveProfileNow();
+            if (profile != null && profile.isElementsLoaded()) profile.save();
             Toast.makeText(this, "Distribución guardada", Toast.LENGTH_SHORT).show();
             finish();
         });
@@ -185,6 +186,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         float scale = Math.max(0.55f, Math.min(2.0f, element.getScale() * factor));
         element.setScale(scale);
         controlsView.saveProfileNow();
+        if (profile != null && profile.isElementsLoaded()) profile.save();
         controlsView.invalidate();
         refreshSelection();
     }
