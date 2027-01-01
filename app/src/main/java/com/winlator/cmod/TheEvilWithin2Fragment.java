@@ -499,10 +499,10 @@ public final class TheEvilWithin2Fragment extends Fragment {
             FrameLayout settingsRoot = new FrameLayout(requireContext());
             ImageView settingsBackground = new ImageView(requireContext());
             settingsBackground.setImageDrawable(loadArtwork("cf_fondo.png"));
-            settingsBackground.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            settingsBackground.setScaleType(ImageView.ScaleType.FIT_XY);
             settingsRoot.addView(settingsBackground, new FrameLayout.LayoutParams(-1, -1));
             View settingsShade = new View(requireContext());
-            settingsShade.setBackgroundColor(0x3306090D);
+            settingsShade.setBackgroundColor(0x1606090D);
             settingsRoot.addView(settingsShade, new FrameLayout.LayoutParams(-1, -1));
             settingsRoot.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
 
@@ -510,8 +510,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     .setView(settingsRoot).create();
             settings.setOnShowListener(d -> {
                 if (settings.getWindow() != null) {
+                    // Keep the dialog window transparent so cf_fondo.png remains visible
+                    // across the complete configuration surface (no opaque grey frame).
                     settings.getWindow().setBackgroundDrawable(
-                            new android.graphics.drawable.ColorDrawable(0xFF111318));
+                            new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                    settings.getWindow().getDecorView().setBackgroundColor(android.graphics.Color.TRANSPARENT);
                     int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
                     int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.78f);
                     settings.getWindow().setLayout(width, height);
