@@ -742,7 +742,7 @@ public class InputControlsView extends View {
                         // element and cannot be moved, resized, or cover visible buttons.
                         if (tew2CameraPointerId == -1 && touchpadView != null) {
                             tew2CameraPointerId = pointerId;
-                            touchpadView.mouseMove(x, y, MotionEvent.ACTION_DOWN);
+                            touchpadView.cameraMove(x, y, MotionEvent.ACTION_DOWN);
                             handled = true;
                         }
                     } else if (!handled) {
@@ -779,7 +779,7 @@ public class InputControlsView extends View {
                         handled = false;
                         if (pid == tew2CameraPointerId) {
                             if (touchpadView != null) {
-                                touchpadView.mouseMove(x, y, MotionEvent.ACTION_MOVE);
+                                touchpadView.cameraMove(x, y, MotionEvent.ACTION_MOVE);
                             }
                             // Keep this pointer exclusively owned by the camera gesture.
                             continue;
@@ -815,7 +815,7 @@ public class InputControlsView extends View {
                 case MotionEvent.ACTION_POINTER_UP:
                     for (ControlElement element : profile.getElements()) if (element.handleTouchUp(pointerId)) handled = true;
                     if (pointerId == tew2CameraPointerId && touchpadView != null) {
-                        touchpadView.mouseMove(event.getX(actionIndex), event.getY(actionIndex), MotionEvent.ACTION_UP);
+                        touchpadView.cameraMove(event.getX(actionIndex), event.getY(actionIndex), MotionEvent.ACTION_UP);
                         tew2CameraPointerId = -1;
                     }
                     break;
@@ -825,7 +825,7 @@ public class InputControlsView extends View {
                         for (ControlElement element : profile.getElements()) element.handleTouchUp(cancelledPointerId);
                     }
                     if (tew2CameraPointerId != -1 && touchpadView != null) {
-                        touchpadView.mouseMove(event.getX(), event.getY(), MotionEvent.ACTION_CANCEL);
+                        touchpadView.cameraMove(event.getX(), event.getY(), MotionEvent.ACTION_CANCEL);
                     }
                     tew2CameraPointerId = -1;
                     break;
