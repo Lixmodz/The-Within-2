@@ -1540,7 +1540,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         public int getActiveWindowPid() {
                             return activeGameWindowPid;
                         }
-                    });
+                    }, thermalProtectionEnabled);
             performanceBooster.start();
         } else {
             Log.i("GamePerfBooster", "Not starting global Performance mode ("
