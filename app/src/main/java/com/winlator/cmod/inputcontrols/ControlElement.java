@@ -283,6 +283,26 @@ public class ControlElement {
         boundingBoxNeedsUpdate = true;
     }
 
+    /** Set a control's on-screen width in pixels while preserving its supplied PNG aspect ratio. */
+    public void setTargetWidthPx(int targetWidth) {
+        if (targetWidth <= 0 || inputControlsView == null) return;
+        float snapping = Math.max(1, inputControlsView.getSnappingSize());
+        float baseWidth;
+        if (type == Type.STICK || type == Type.TRACKPAD) {
+            baseWidth = snapping * 12f;
+        } else if (type == Type.BUTTON) {
+            float aspect = 1f;
+            Bitmap skin = getVisibleControlSkin();
+            if (skin != null && skin.getHeight() > 0) {
+                aspect = skin.getWidth() / (float) skin.getHeight();
+            }
+            baseWidth = snapping * 5.12f * aspect;
+        } else {
+            return;
+        }
+        if (baseWidth > 0f) setScale(targetWidth / baseWidth);
+    }
+
     public float getDeadZone() {
         return deadZone;
     }
