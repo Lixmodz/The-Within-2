@@ -174,7 +174,12 @@ private fun Editor(
             canvas.invalidate()
             localRevision++
         }
-        canvas.setOnEditSelectionChangedListener { if (selected != null) selected = canvas.selectedElement; localRevision++ }
+        canvas.setOnEditSelectionChangedListener {
+            selected = canvas.selectedElement
+            showTew2Settings = onDone != null && selected != null
+            colors = false
+            localRevision++
+        }
         onDispose {
             canvas.setOnEditBackgroundTapListener(null)
             canvas.setOnEditStartListener(null)
