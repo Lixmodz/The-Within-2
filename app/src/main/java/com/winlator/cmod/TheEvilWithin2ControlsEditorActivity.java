@@ -49,6 +49,10 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
             finish();
             return;
         }
+        // This dedicated name prevents bundled default profiles from replacing
+        // the user's saved TEW2 layout during future app-version migrations.
+        profile.setName("control_the_evil2");
+        profile.save();
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -204,7 +208,8 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
 
         controlsView.setOnEditSelectionChangedListener(this::refreshSelection);
         controlsView.post(() -> {
-            profile.loadElements(controlsView);
+            if (!profile.isElementsLoaded()) profile.loadElements(controlsView);
+            profile.setName("control_the_evil2");
             // Keep the PNG artwork's own silhouette and aspect ratio; never force
             // a generic circle/rectangle shape onto the supplied control images.
             controlsView.setProfile(profile);
