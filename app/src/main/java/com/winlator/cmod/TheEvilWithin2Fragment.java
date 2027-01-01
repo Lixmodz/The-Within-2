@@ -379,12 +379,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
             title.setPadding(0, 0, 0, dp(14));
             panel.addView(title, new android.widget.LinearLayout.LayoutParams(-1, -2));
 
-            android.widget.Button driver = makeArtworkButton("DRIVER", "bt_Driver.png");
+            android.widget.Button driver = makeArtworkButton("DRIVER", "bt_driver.png");
             android.widget.Button booster = makeArtworkButton("POTENCIADOR", "bt_potenciador.png");
             android.widget.Button beta = makeArtworkButton("BETA", "bt_beta.png");
-            android.widget.Button sensitivity = makeArtworkButton("SENSIBILIDAD TÁCTIL", "bt_sensibilidad.png");
+            android.widget.Button sensitivity = makeArtworkButton("SENSIBILIDAD", "bt_sensibilidad.png");
             android.widget.Button fps = makeArtworkButton("FPS", "bt_fps.png");
-            fps.setText("FPS");
             fps.setContentDescription("Activar o desactivar contador FPS");
             android.widget.FrameLayout fpsControl = new android.widget.FrameLayout(requireContext());
             android.view.View fpsIndicator = new android.view.View(requireContext());
@@ -393,7 +392,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             fpsDotLp.leftMargin = dp(18);
             fpsControl.addView(fps, new android.widget.FrameLayout.LayoutParams(-1, -1));
             fpsControl.addView(fpsIndicator, fpsDotLp);
-            android.widget.Button controls = makeButton("CONFIGURAR CONTROLES");
+            android.widget.Button controls = makeArtworkButton("CONTROLES", "bt_controles.png");
             controls.setTextSize(13);
             controls.setPadding(dp(10), dp(4), dp(10), dp(4));
 
@@ -423,19 +422,21 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
             cellTwoRightLp.leftMargin = dp(12);
             rowTwo.addView(beta, cellTwoLp);
-            rowTwo.addView(sensitivity, cellTwoRightLp);
+            rowTwo.addView(controls, cellTwoRightLp);
 
+            android.widget.LinearLayout rowThree = new android.widget.LinearLayout(requireContext());
+            rowThree.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            android.widget.LinearLayout.LayoutParams rowThreeLp =
+                    new android.widget.LinearLayout.LayoutParams(-1, dp(62));
+            rowThreeLp.topMargin = dp(12);
+            panel.addView(rowThree, rowThreeLp);
+            android.widget.LinearLayout.LayoutParams sensitivityLp =
+                    new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
+            rowThree.addView(sensitivity, sensitivityLp);
             android.widget.LinearLayout.LayoutParams fpsLp =
-                    new android.widget.LinearLayout.LayoutParams(dp(210), dp(62));
-            fpsLp.topMargin = dp(12);
-            panel.addView(fpsControl, fpsLp);
-
-            android.widget.LinearLayout.LayoutParams controlsLp =
-                    new android.widget.LinearLayout.LayoutParams(dp(232), dp(34));
-            controlsLp.topMargin = dp(8);
-            controlsLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-            panel.addView(controls, controlsLp);
-            controls.setTextSize(11);
+                    new android.widget.LinearLayout.LayoutParams(0, -1, 1f);
+            fpsLp.leftMargin = dp(12);
+            rowThree.addView(fpsControl, fpsLp);
             controls.setOnClickListener(v -> {
                 com.winlator.cmod.inputcontrols.InputControlsManager controlsManager =
                         new com.winlator.cmod.inputcontrols.InputControlsManager(requireContext());
@@ -463,10 +464,8 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.LinearLayout saveActions = new android.widget.LinearLayout(requireContext());
             saveActions.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             saveActions.setGravity(android.view.Gravity.CENTER);
-            android.widget.Button exportSave = makeButton("EXPORTAR PARTIDA");
-            android.widget.Button importSave = makeButton("IMPORTAR PARTIDA");
-            exportSave.setTextSize(10);
-            importSave.setTextSize(10);
+            android.widget.Button exportSave = makeArtworkButton("EXPORTAR PARTIDA", "bt_exportar_partida.png");
+            android.widget.Button importSave = makeArtworkButton("IMPORTAR PARTIDA", "bt_importar_partida.png");
             android.widget.LinearLayout.LayoutParams saveActionLp =
                     new android.widget.LinearLayout.LayoutParams(0, dp(42), 1f);
             saveActionLp.topMargin = dp(10);
@@ -476,7 +475,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             importActionLp.leftMargin = dp(8);
             importActionLp.topMargin = dp(10);
             saveActions.addView(importSave, importActionLp);
-            panel.addView(saveActions, new android.widget.LinearLayout.LayoutParams(-1, dp(52)));
+            panel.addView(saveActions, new android.widget.LinearLayout.LayoutParams(-1, dp(62)));
             exportSave.setOnClickListener(v -> {
                 activeSaveShortcut = createSaveShortcut(container);
                 if (activeSaveShortcut == null) return;
@@ -499,11 +498,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
 
             FrameLayout settingsRoot = new FrameLayout(requireContext());
             ImageView settingsBackground = new ImageView(requireContext());
-            settingsBackground.setImageDrawable(loadArtwork("ft_fondo.jpg"));
+            settingsBackground.setImageDrawable(loadArtwork("cf_fondo.png"));
             settingsBackground.setScaleType(ImageView.ScaleType.CENTER_CROP);
             settingsRoot.addView(settingsBackground, new FrameLayout.LayoutParams(-1, -1));
             View settingsShade = new View(requireContext());
-            settingsShade.setBackgroundColor(0x9906090D);
+            settingsShade.setBackgroundColor(0x3306090D);
             settingsRoot.addView(settingsShade, new FrameLayout.LayoutParams(-1, -1));
             settingsRoot.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
 
