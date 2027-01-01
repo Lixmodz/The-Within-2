@@ -1892,16 +1892,24 @@ public class XServerDisplayActivity extends AppCompatActivity {
         FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(-1, -1);
         rootView.addView(overlay, overlayLp);
 
-        android.widget.TextView menuButton = new android.widget.TextView(this);
-        menuButton.setText("MENU");
-        menuButton.setTextColor(Color.WHITE);
-        menuButton.setTextSize(10);
-        menuButton.setGravity(android.view.Gravity.CENTER);
-        menuButton.setBackground(makeTew2MenuSurface(true));
+        // Use the supplied transparent PNG as the actual in-game menu button.
+        // Keep its aspect ratio so the artwork is not stretched or clipped.
+        android.widget.ImageView menuButton = new android.widget.ImageView(this);
+        menuButton.setContentDescription("Abrir menú de The Evil Within 2");
+        menuButton.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        menuButton.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        menuButton.setClickable(true);
+        menuButton.setFocusable(true);
+        try (InputStream menuArtwork = getAssets().open("app_image/bt_menu.png")) {
+            android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(menuArtwork);
+            if (bitmap != null) menuButton.setImageBitmap(bitmap);
+        } catch (IOException error) {
+            Log.e("TEW2", "No se pudo cargar app_image/bt_menu.png", error);
+        }
         FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(
-                (int)(58*density), (int)(42*density),
+                (int)(76*density), (int)(54*density),
                 android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
-        menuLp.topMargin = (int)(10*density);
+        menuLp.topMargin = (int)(8*density);
         overlay.addView(menuButton, menuLp);
 
         android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
