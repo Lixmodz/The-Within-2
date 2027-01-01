@@ -311,7 +311,12 @@ public final class GameSaveManager {
     public static RestoreResult restoreLatest(Shortcut shortcut) {
         File archive = getLatestBackup(shortcut);
         if (archive == null) return new RestoreResult(false, 0, "No backup found");
+        return restoreArchive(shortcut, archive);
+    }
 
+    /** Restore an explicitly selected backup archive. */
+    public static RestoreResult restoreArchive(Shortcut shortcut, File archive) {
+        if (archive == null || !archive.isFile()) return new RestoreResult(false, 0, "Backup file not found");
         try {
             File profile = profileDir(shortcut);
             if (!profile.exists() && !profile.mkdirs()) {
@@ -370,6 +375,61 @@ public final class GameSaveManager {
             Log.e(TAG, "Restore failed", e);
             return new RestoreResult(false, 0,
                     e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Import a user-selected TEW2 save archive into the configured savegame folder.
+     * Accepts archives containing either the savegame contents directly or a parent
+     * folder such as "savegame/". Every output path is canonicalized to prevent ZIP slip.
+     */
+    public static RestoreResult restoreArchiveToCustomFolder(Shortcut shortcut, File archive) {
+        if (archive == null || !archive.isFile()) return new RestoreResult(false, 0, "Archivo ZIP no encontrado");
+        try {
+            File target = customSaveFolder(shortcut);
+            if (target == null) return new RestoreResult(false, 0, "No se configuró la carpeta de partidas");
+            if (!target.exists() && !target.mkdirs()) return new RestoreResult(false, 0, "No se pudo crear la carpeta de partidas");
+            File canonicalTarget = target.getCanonicalFile();
+            int written = 0;
+            try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new FileInputStream(archive)))) {
+                ZipEntry entry;
+                while ((entry = zis.getNextEntry()) != null) {
+                    String rel = entry.getName() == null ? "" : entry.getName().replace('\\', '/');
+                    while (rel.startsWith("./")) rel = rel.substring(2);
+                    while (rel.startsWith("/")) rel = rel.substring(1);
+                    if (rel.startsWith(CUSTOM_ENTRY_PREFIX)) rel = rel.substring(CUSTOM_ENTRY_PREFIX.length());
+                    String lower = rel.toLowerCase(Locale.ROOT);
+                    int savegameAt = lower.indexOf("savegame/");
+                    if (savegameAt >= 0) rel = rel.substring(savegameAt + "savegame/".length());
+                    if (rel.isEmpty() || rel.equals(".") || rel.equals("..") || rel.startsWith("../") || rel.contains("/../")) {
+                        zis.closeEntry();
+                        continue;
+                    }
+                    File out = new File(canonicalTarget, rel).getCanonicalFile();
+                    if (!out.getPath().startsWith(canonicalTarget.getPath() + File.separator)) {
+                        zis.closeEntry();
+                        continue;
+                    }
+                    if (entry.isDirectory()) {
+                        out.mkdirs();
+                    } else {
+                        File parent = out.getParentFile();
+                        if (parent != null) parent.mkdirs();
+                        try (BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(out))) {
+                            byte[] buffer = new byte[64 * 1024];
+                            int read;
+                            while ((read = zis.read(buffer)) != -1) bos.write(buffer, 0, read);
+                        }
+                        written++;
+                    }
+                    zis.closeEntry();
+                }
+            }
+            return written > 0 ? new RestoreResult(true, written, null)
+                    : new RestoreResult(false, 0, "El ZIP no contiene archivos de partida válidos");
+        } catch (Exception e) {
+            Log.e(TAG, "TEW2 save import failed", e);
+            return new RestoreResult(false, 0, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
         }
     }
 
