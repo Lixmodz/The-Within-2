@@ -881,7 +881,34 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.graphics.Bitmap cropped = android.graphics.Bitmap.createBitmap(
                     source, cropX, cropY, width, height);
             if (cropped != source) source.recycle();
-            return cropped;
+
+            // TEW2 main actions use a clipped industrial/octagonal silhouette:
+            // all four corners are cut diagonally while the center remains wide.
+            android.graphics.Bitmap beveled = android.graphics.Bitmap.createBitmap(
+                    cropped.getWidth(), cropped.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(beveled);
+            android.graphics.Paint maskPaint = new android.graphics.Paint(
+                    android.graphics.Paint.ANTI_ALIAS_FLAG);
+            android.graphics.Path bevel = new android.graphics.Path();
+            float w = cropped.getWidth();
+            float h = cropped.getHeight();
+            float cutX = Math.max(12f, w * 0.075f);
+            float cutY = Math.max(8f, h * 0.20f);
+            bevel.moveTo(cutX, 0f);
+            bevel.lineTo(w - cutX, 0f);
+            bevel.lineTo(w, cutY);
+            bevel.lineTo(w, h - cutY);
+            bevel.lineTo(w - cutX, h);
+            bevel.lineTo(cutX, h);
+            bevel.lineTo(0f, h - cutY);
+            bevel.lineTo(0f, cutY);
+            bevel.close();
+            canvas.drawPath(bevel, maskPaint);
+            maskPaint.setXfermode(new android.graphics.PorterDuffXfermode(
+                    android.graphics.PorterDuff.Mode.SRC_IN));
+            canvas.drawBitmap(cropped, 0f, 0f, maskPaint);
+            cropped.recycle();
+            return beveled;
         } catch (Exception ignored) {
             return null;
         }
