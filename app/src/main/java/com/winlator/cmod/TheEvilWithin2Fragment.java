@@ -467,7 +467,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.Button resolution = makeArtworkButton("RESOLUCIÓN", "bt_resolucion.png");
             resolution.setContentDescription("Cambiar resolución de pantalla");
             android.widget.LinearLayout.LayoutParams resolutionLp =
-                    new android.widget.LinearLayout.LayoutParams(-1, dp(56));
+                    new android.widget.LinearLayout.LayoutParams(-1, dp(58));
             resolutionLp.topMargin = dp(8);
             panel.addView(resolution, resolutionLp);
             resolution.setOnClickListener(v -> {
@@ -544,7 +544,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             FrameLayout settingsRoot = new FrameLayout(requireContext());
             ImageView settingsBackground = new ImageView(requireContext());
             settingsBackground.setImageDrawable(loadArtwork("cf_fondo.png"));
-            settingsBackground.setScaleType(ImageView.ScaleType.FIT_XY);
+            settingsBackground.setScaleType(ImageView.ScaleType.CENTER_CROP);
             settingsRoot.setBackgroundColor(android.graphics.Color.BLACK);
             settingsRoot.addView(settingsBackground, new FrameLayout.LayoutParams(-1, -1));
             View settingsShade = new View(requireContext());
@@ -562,8 +562,8 @@ public final class TheEvilWithin2Fragment extends Fragment {
                             new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
                     settings.getWindow().getDecorView().setBackgroundColor(android.graphics.Color.TRANSPARENT);
                     settings.getWindow().getDecorView().setPadding(0, 0, 0, 0);
-                    int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.98f);
-                    int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.96f);
+                    int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.90f);
+                    int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.88f);
                     settings.getWindow().setGravity(android.view.Gravity.CENTER);
                     settings.getWindow().setLayout(width, height);
                 }
@@ -665,8 +665,8 @@ public final class TheEvilWithin2Fragment extends Fragment {
             settings.show();
             if (settings.getWindow() != null) {
                 settings.getWindow().getDecorView().setPadding(0, 0, 0, 0);
-                int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.98f);
-                int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.96f);
+                int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.90f);
+                int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.88f);
                 settings.getWindow().setGravity(android.view.Gravity.CENTER);
                 settings.getWindow().setLayout(width, height);
             }
