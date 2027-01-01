@@ -262,10 +262,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         setNavigationViewItemTextColor(navigationView, Color.WHITE);
 
-        File winlatorDir = new File(SettingsFragment.DEFAULT_WINLATOR_PATH);
-        if (!winlatorDir.exists())
-            winlatorDir.mkdirs();
-
         Intent intent = getIntent();
         editInputControls = intent.getBooleanExtra("edit_input_controls", false);
         if (editInputControls) {
