@@ -80,6 +80,9 @@ public class InputControlsView extends View {
     private final PointF mouseMoveOffset = new PointF();
     private boolean showTouchscreenControls = true;
     private int activeTouchPointerCount = 0;
+    // One-finger, fixed right-half camera gesture. It is not a profile element,
+    // so it cannot be moved or resized in the control editor.
+    private int tew2CameraPointerId = -1;
 
     private Handler timeoutHandler; // Reference to the activity's timeout handler
     private Runnable hideControlsRunnable; // Runnable to hide the controls
@@ -740,7 +743,14 @@ public class InputControlsView extends View {
                             }
                         }
                     }
-                    if (!handled) touchpadView.onTouchEvent(event);
+                    // The unoccupied right half is a fixed camera surface. Visible
+                    // buttons above it keep priority; the camera itself is direct
+                    // finger-delta input, not a virtual right stick.
+                    if (!handled && x >= getWidth() * 0.5f && tew2CameraPointerId == -1
+                            && touchpadView != null) {
+                        tew2CameraPointerId = pointerId;
+                        touchpadView.mouseMove(x, y, MotionEvent.ACTION_DOWN);
+                    }
                     break;
                 }
                 case MotionEvent.ACTION_MOVE: {
@@ -751,6 +761,10 @@ public class InputControlsView extends View {
                         int pid = event.getPointerId(i);
 
                         handled = false;
+                        if (pid == tew2CameraPointerId && touchpadView != null) {
+                            touchpadView.mouseMove(x, y, MotionEvent.ACTION_MOVE);
+                            continue;
+                        }
                         ControlElement heldSwipe = null;
                         for (ControlElement element : profile.getElements()) {
                             if (element.isSwipeEnabled() && element.isHoldingPointer(pid)) {
@@ -772,24 +786,29 @@ public class InputControlsView extends View {
                                 }
                             }
                         }
-                        if (!handled && !forwardedToTouchpad) {
-                            forwardedToTouchpad = true;
-                            touchpadView.onTouchEvent(event);
-                        }
+                        // Unclaimed movement outside the fixed camera pointer is
+                        // ignored here; it must not create a second mouse gesture.
+                        if (!handled && pid == tew2CameraPointerId) forwardedToTouchpad = true;
                     }
                     break;
                 }
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_POINTER_UP:
                     for (ControlElement element : profile.getElements()) if (element.handleTouchUp(pointerId)) handled = true;
-                    if (!handled) touchpadView.onTouchEvent(event);
+                    if (pointerId == tew2CameraPointerId && touchpadView != null) {
+                        touchpadView.mouseMove(event.getX(actionIndex), event.getY(actionIndex), MotionEvent.ACTION_UP);
+                        tew2CameraPointerId = -1;
+                    }
                     break;
                 case MotionEvent.ACTION_CANCEL:
                     for (int i = 0; i < event.getPointerCount(); i++) {
                         int cancelledPointerId = event.getPointerId(i);
                         for (ControlElement element : profile.getElements()) element.handleTouchUp(cancelledPointerId);
                     }
-                    touchpadView.onTouchEvent(event);
+                    if (tew2CameraPointerId != -1 && touchpadView != null) {
+                        touchpadView.mouseMove(event.getX(), event.getY(), MotionEvent.ACTION_CANCEL);
+                    }
+                    tew2CameraPointerId = -1;
                     break;
             }
         }
