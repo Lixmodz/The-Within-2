@@ -368,12 +368,8 @@ public final class TheEvilWithin2Fragment extends Fragment {
             panel.setOrientation(android.widget.LinearLayout.VERTICAL);
             panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
             panel.setPadding(dp(18), dp(18), dp(18), dp(20));
-            android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xF20B0C10, 0xF2181A20, 0xF20B0C10});
-            panelBg.setCornerRadius(dp(18));
-            panelBg.setStroke(dp(1), 0xFF30343D);
-            panel.setBackground(panelBg);
+            // Reuse the exact launcher artwork as the configuration window background.
+            panel.setBackgroundColor(0x00000000);
 
             TextView title = new TextView(requireContext());
             title.setText("CONFIGURACIÓN");
@@ -388,6 +384,15 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.Button beta = makeArtworkButton("BETA", "bt_beta.png");
             android.widget.Button sensitivity = makeArtworkButton("SENSIBILIDAD TÁCTIL", "bt_sensibilidad.png");
             android.widget.Button fps = makeArtworkButton("FPS", "bt_fps.png");
+            fps.setText("FPS");
+            fps.setContentDescription("Activar o desactivar contador FPS");
+            android.widget.FrameLayout fpsControl = new android.widget.FrameLayout(requireContext());
+            android.view.View fpsIndicator = new android.view.View(requireContext());
+            android.widget.FrameLayout.LayoutParams fpsDotLp = new android.widget.FrameLayout.LayoutParams(
+                    dp(15), dp(15), android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.LEFT);
+            fpsDotLp.leftMargin = dp(18);
+            fpsControl.addView(fps, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            fpsControl.addView(fpsIndicator, fpsDotLp);
             android.widget.Button controls = makeButton("CONFIGURAR CONTROLES");
             controls.setTextSize(13);
             controls.setPadding(dp(10), dp(4), dp(10), dp(4));
@@ -423,7 +428,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.LinearLayout.LayoutParams fpsLp =
                     new android.widget.LinearLayout.LayoutParams(dp(210), dp(62));
             fpsLp.topMargin = dp(12);
-            panel.addView(fps, fpsLp);
+            panel.addView(fpsControl, fpsLp);
 
             android.widget.LinearLayout.LayoutParams controlsLp =
                     new android.widget.LinearLayout.LayoutParams(dp(232), dp(34));
@@ -489,10 +494,21 @@ public final class TheEvilWithin2Fragment extends Fragment {
             scroll.setVerticalScrollBarEnabled(true);
             scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
             scroll.setPadding(dp(6), dp(6), dp(6), dp(8));
+            scroll.setBackgroundColor(0x00000000);
             scroll.addView(panel, new android.widget.ScrollView.LayoutParams(-1, -2));
 
+            FrameLayout settingsRoot = new FrameLayout(requireContext());
+            ImageView settingsBackground = new ImageView(requireContext());
+            settingsBackground.setImageDrawable(loadArtwork("ft_fondo.jpg"));
+            settingsBackground.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            settingsRoot.addView(settingsBackground, new FrameLayout.LayoutParams(-1, -1));
+            View settingsShade = new View(requireContext());
+            settingsShade.setBackgroundColor(0x9906090D);
+            settingsRoot.addView(settingsShade, new FrameLayout.LayoutParams(-1, -1));
+            settingsRoot.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+
             android.app.AlertDialog settings = new android.app.AlertDialog.Builder(requireContext())
-                    .setView(scroll).create();
+                    .setView(settingsRoot).create();
             settings.setOnShowListener(d -> {
                 if (settings.getWindow() != null) {
                     settings.getWindow().setBackgroundDrawable(
@@ -589,11 +605,12 @@ public final class TheEvilWithin2Fragment extends Fragment {
                         .show();
             });
 
-            fps.setText(prefs.getBoolean("tew2_fps_enabled", false) ? "FPS: ACTIVADO" : "FPS: DESACTIVADO");
+            boolean fpsEnabled = prefs.getBoolean("tew2_fps_enabled", false);
+            updateFpsIndicator(fpsIndicator, fpsEnabled);
             fps.setOnClickListener(v -> {
                 boolean enabled = !prefs.getBoolean("tew2_fps_enabled", false);
                 prefs.edit().putBoolean("tew2_fps_enabled", enabled).apply();
-                fps.setText(enabled ? "FPS: ACTIVADO" : "FPS: DESACTIVADO");
+                updateFpsIndicator(fpsIndicator, enabled);
             });
             settings.show();
             if (settings.getWindow() != null) {
@@ -706,6 +723,16 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 })
                 .setNegativeButton("Cerrar", null)
                 .show();
+    }
+
+    private void updateFpsIndicator(View indicator, boolean enabled) {
+        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        dot.setColor(enabled ? 0xFF36D65A : 0xFFE33A3A);
+        dot.setStroke(dp(1), enabled ? 0xFFB8FFC5 : 0xFFFFB6B6);
+        indicator.setBackground(dot);
+        indicator.setElevation(dp(3));
+        indicator.setContentDescription(enabled ? "FPS activado" : "FPS desactivado");
     }
 
     private Button makeButton(String text) {
