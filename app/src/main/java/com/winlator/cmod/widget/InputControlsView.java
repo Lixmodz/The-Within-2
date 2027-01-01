@@ -718,40 +718,39 @@ public class InputControlsView extends View {
 
                     if (touchpadView != null) touchpadView.setPointerButtonLeftEnabled(true);
 
-                    // TEW2 camera: the complete right half of the screen is a fixed,
-                    // invisible finger-look surface. Only real on-screen BUTTONs are
-                    // allowed to take a touch away from it; sticks, trackpads and
-                    // invisible movement areas can never intercept camera gestures.
+                    // Always give visible action buttons first refusal, on both halves.
+                    // This prevents the fixed camera surface from stealing presses on
+                    // run/crouch or any other PNG button when several fingers are down.
                     boolean inCameraZone = x >= getWidth() * 0.5f;
-                    if (inCameraZone) {
-                        for (ControlElement element : profile.getElements()) {
-                            if (element.getType() == ControlElement.Type.BUTTON &&
-                                    element.handleTouchDown(pointerId, x, y)) {
-                                handled = true;
-                                if (hapticsEnabled) vibrateButtonPress();
-                                if (element.getBindingAt(0) == Binding.MOUSE_LEFT_BUTTON &&
-                                        touchpadView != null) {
-                                    touchpadView.setPointerButtonLeftEnabled(false);
-                                }
-                                break;
+                    for (ControlElement element : profile.getElements()) {
+                        if (element.getType() == ControlElement.Type.BUTTON &&
+                                element.handleTouchDown(pointerId, x, y)) {
+                            handled = true;
+                            if (hapticsEnabled) vibrateButtonPress();
+                            if (element.getBindingAt(0) == Binding.MOUSE_LEFT_BUTTON &&
+                                    touchpadView != null) {
+                                touchpadView.setPointerButtonLeftEnabled(false);
                             }
+                            break;
                         }
-                        if (!handled && tew2CameraPointerId == -1 && touchpadView != null) {
+                    }
+
+                    if (!handled && inCameraZone) {
+                        // Fixed invisible right-side camera region. It is not a profile
+                        // element and cannot be moved, resized, or cover visible buttons.
+                        if (tew2CameraPointerId == -1 && touchpadView != null) {
                             tew2CameraPointerId = pointerId;
                             touchpadView.mouseMove(x, y, MotionEvent.ACTION_DOWN);
                             handled = true;
                         }
-                    } else {
-                        // Left half keeps the movement pad and all configured controls.
+                    } else if (!handled) {
+                        // Left half: movement pad and other non-button controls.
                         for (ControlElement element : profile.getElements()) {
-                            if (element.getType() != ControlElement.Type.DYNAMIC_STICK &&
+                            if (element.getType() != ControlElement.Type.BUTTON &&
+                                    element.getType() != ControlElement.Type.DYNAMIC_STICK &&
                                     element.handleTouchDown(pointerId, x, y)) {
                                 handled = true;
                                 if (hapticsEnabled) vibrateButtonPress();
-                            }
-                            if (element.getBindingAt(0) == Binding.MOUSE_LEFT_BUTTON &&
-                                    touchpadView != null) {
-                                touchpadView.setPointerButtonLeftEnabled(false);
                             }
                         }
                         if (!handled) {
