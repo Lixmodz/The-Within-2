@@ -271,7 +271,10 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     controlsManager.getProfiles();
             int tew2ProfileIndex = -1;
             for (int i = 0; i < profiles.size(); i++) {
-                if (profiles.get(i).id == 3) {
+                if (profiles.get(i).id == 3 ||
+                        "control_the_evil2".equalsIgnoreCase(profiles.get(i).getName())) {
+                    profiles.get(i).setName("control_the_evil2");
+                    profiles.get(i).save();
                     tew2ProfileIndex = i;
                     break;
                 }
@@ -447,8 +450,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 com.winlator.cmod.inputcontrols.ControlsProfile selectedProfile = null;
                 int selectedIndex = -1;
                 for (int i = 0; i < profiles.size(); i++) {
-                    if (profiles.get(i).id == 3) {
+                    if (profiles.get(i).id == 3 ||
+                            "control_the_evil2".equalsIgnoreCase(profiles.get(i).getName())) {
                         selectedProfile = profiles.get(i);
+                        selectedProfile.setName("control_the_evil2");
+                        selectedProfile.save();
                         selectedIndex = i;
                         break;
                     }
