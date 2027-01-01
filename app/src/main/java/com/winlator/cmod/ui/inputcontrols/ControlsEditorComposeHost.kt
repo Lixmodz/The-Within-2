@@ -236,11 +236,7 @@ private fun Editor(
                     IconButton(onClick = { history.begin(); selected = canvas.selectedElement }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) }
                     IconButton(onClick = { history.begin(); colors = true }) { Icon(Icons.Outlined.Palette, uiStr(R.string.ui_text_630932a2805e)) }
                 }
-                if (onDone != null) {
-                    IconButton(onClick = { canvas.saveProfileNow(); onDone() }) {
-                        Icon(Icons.Outlined.Check, uiStr(R.string.save), tint = Color(0xffbdbdbd))
-                    }
-                }
+
             }
         }
         if (colors) {
