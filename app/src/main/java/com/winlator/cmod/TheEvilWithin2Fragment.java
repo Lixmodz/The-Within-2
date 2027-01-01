@@ -630,6 +630,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
     private void exportGameSave(Uri destination) {
         final com.winlator.cmod.container.Shortcut shortcut = activeSaveShortcut;
         if (shortcut == null) return;
+        final android.content.Context appContext = requireContext().getApplicationContext();
         Toast.makeText(requireContext(), "Preparando exportación…", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             com.winlator.cmod.core.GameSaveManager.BackupResult backup =
@@ -638,7 +639,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             boolean copied = false;
             if (backup.ok && backup.path != null) {
                 try (FileInputStream input = new FileInputStream(backup.path);
-                     OutputStream output = requireContext().getContentResolver().openOutputStream(destination, "wt")) {
+                     OutputStream output = appContext.getContentResolver().openOutputStream(destination, "wt")) {
                     if (output == null) throw new java.io.IOException("No se pudo abrir el archivo de destino");
                     byte[] buffer = new byte[64 * 1024];
                     int read;
@@ -658,13 +659,14 @@ public final class TheEvilWithin2Fragment extends Fragment {
     private void importGameSave(Uri source) {
         final com.winlator.cmod.container.Shortcut shortcut = activeSaveShortcut;
         if (shortcut == null) return;
+        final android.content.Context appContext = requireContext().getApplicationContext();
         Toast.makeText(requireContext(), "Importando partida…", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
-            File archive = new File(requireContext().getCacheDir(), "tew2-import-" + System.currentTimeMillis() + ".zip");
+            File archive = new File(appContext.getCacheDir(), "tew2-import-" + System.currentTimeMillis() + ".zip");
             String error = null;
             boolean success = false;
             int restored = 0;
-            try (InputStream input = requireContext().getContentResolver().openInputStream(source);
+            try (InputStream input = appContext.getContentResolver().openInputStream(source);
                  FileOutputStream output = new FileOutputStream(archive)) {
                 if (input == null) throw new java.io.IOException("No se pudo leer el ZIP seleccionado");
                 byte[] buffer = new byte[64 * 1024];
