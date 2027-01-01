@@ -446,6 +446,12 @@ public class ControlElement {
             halfWidth *= scale;
             halfHeight *= scale;
         }
+        // Use each supplied PNG's native aspect ratio for the visible and touch bounds.
+        if (type == Type.BUTTON) {
+            Bitmap skin = getVisibleControlSkin();
+            if (skin != null && skin.getHeight() > 0)
+                halfWidth = Math.max(1, Math.round(halfHeight * skin.getWidth() / (float)skin.getHeight()));
+        }
         boundingBox.set(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
         boundingBoxNeedsUpdate = false;
         return boundingBox;
@@ -751,6 +757,59 @@ public class ControlElement {
     }
 
     private static final java.util.Map<String, Bitmap> tew2ActionIcons = new java.util.HashMap<>();
+    private static final java.util.Map<String, Bitmap> tew2ControlSkins = new java.util.HashMap<>();
+
+    private String getTew2ControlSkinFile() {
+        Binding binding = getBindingAt(0);
+        if (type == Type.D_PAD) return "dpad.png";
+        if (type == Type.STICK || type == Type.DYNAMIC_STICK) return "stick_fondo.png";
+        switch (binding) {
+            case GAMEPAD_BUTTON_A: return "a.png";
+            case GAMEPAD_BUTTON_B: return "b.png";
+            case GAMEPAD_BUTTON_X: return "x.png";
+            case GAMEPAD_BUTTON_Y: return "y.png";
+            case GAMEPAD_BUTTON_L3: return "l3.png";
+            case GAMEPAD_BUTTON_R3: return "r3.png";
+            case GAMEPAD_BUTTON_L1: return "lb.png";
+            case GAMEPAD_BUTTON_L2: return "lt.png";
+            case GAMEPAD_BUTTON_R1: return "rb.png";
+            case GAMEPAD_BUTTON_R2: return "rt.png";
+            case GAMEPAD_BUTTON_START: return "menu.png";
+            default: return null;
+        }
+    }
+
+    private Bitmap loadBundledControlSkin(String file) {
+        if (file == null) return null;
+        synchronized (tew2ControlSkins) {
+            Bitmap bitmap = tew2ControlSkins.get(file);
+            if (bitmap != null && !bitmap.isRecycled()) return bitmap;
+            try (java.io.InputStream in = inputControlsView.getContext().getAssets()
+                    .open("app_image/controls/" + file)) {
+                bitmap = android.graphics.BitmapFactory.decodeStream(in);
+                if (bitmap != null) tew2ControlSkins.put(file, bitmap);
+            } catch (Exception error) {
+                android.util.Log.w("TEW2Controls", "Missing control skin " + file, error);
+            }
+            return bitmap;
+        }
+    }
+
+    private Bitmap getVisibleControlSkin() {
+        Bitmap custom = loadCustomIconBitmap();
+        if (custom != null) return custom;
+        return loadBundledControlSkin(getTew2ControlSkinFile());
+    }
+
+    private boolean hitInsideBitmap(Bitmap bitmap, Rect bounds, float touchX, float touchY) {
+        if (bitmap == null || bitmap.isRecycled() || !bounds.contains((int)touchX, (int)touchY)) return false;
+        int px = Math.max(0, Math.min(bitmap.getWidth() - 1,
+                (int)((touchX - bounds.left) * bitmap.getWidth() / Math.max(1f, bounds.width()))));
+        int py = Math.max(0, Math.min(bitmap.getHeight() - 1,
+                (int)((touchY - bounds.top) * bitmap.getHeight() / Math.max(1f, bounds.height()))));
+        return android.graphics.Color.alpha(bitmap.getPixel(px, py)) > 24;
+    }
+
 
     private boolean drawTew2Icon(Canvas canvas, float cx, float cy, float width, float height) {
         String file = null;
@@ -906,16 +965,13 @@ public class ControlElement {
                 // A PNG selected/imported by the user must take priority over the
                 // legacy bundled action glyph. Draw the complete bitmap canvas so
                 // its original silhouette, artwork and transparent edges are kept.
-                Bitmap selectedButtonSkin = loadCustomIconBitmap();
+                Bitmap selectedButtonSkin = getVisibleControlSkin();
                 if (selectedButtonSkin != null) {
                     drawSkinBitmap(canvas, selectedButtonSkin,
                             boundingBox.left, boundingBox.top,
                             boundingBox.right, boundingBox.bottom, active ? 255 : 238);
                     break;
                 }
-
-                // Bundled TEW2 button PNGs are also complete button skins.
-                if (drawTew2Icon(canvas, cx, cy, w, h)) break;
 
                 int accent = colorForText(label);
                 if (iconId > 0) {
@@ -935,7 +991,13 @@ public class ControlElement {
                         states.length > 0 && states[0], states.length > 1 && states[1],
                         states.length > 2 && states[2], states.length > 3 && states[3]
                 };
-                drawStarDPad(canvas, cx, cy, base * 0.94f, pressed);
+                Bitmap dpadSkin = getVisibleControlSkin();
+                if (dpadSkin != null) {
+                    drawSkinBitmap(canvas, dpadSkin, boundingBox.left, boundingBox.top,
+                            boundingBox.right, boundingBox.bottom, active ? 255 : 238);
+                } else {
+                    drawStarDPad(canvas, cx, cy, base * 0.94f, pressed);
+                }
                 break;
             }
 
@@ -1017,7 +1079,7 @@ public class ControlElement {
                     float idleCx = x;
                     float idleCy = y;
                     float idleThumbRadius = radius * 0.42f;
-                    Bitmap idleBaseSkin = loadCustomIconBitmap();
+                    Bitmap idleBaseSkin = getVisibleControlSkin();
                     if (idleBaseSkin != null) {
                         drawSkinBitmap(canvas, idleBaseSkin,
                                 idleCx - radius, idleCy - radius,
@@ -1027,6 +1089,7 @@ public class ControlElement {
                                 radius * 0.52f, snappingSize, false);
                     }
                     Bitmap idleThumbSkin = loadCustomThumbBitmap();
+                    if (idleThumbSkin == null) idleThumbSkin = loadBundledControlSkin("stick_bola.png");
                     if (idleThumbSkin != null) {
                         drawSkinBitmap(canvas, idleThumbSkin,
                                 idleCx - idleThumbRadius, idleCy - idleThumbRadius,
@@ -1040,7 +1103,7 @@ public class ControlElement {
                 float cx = currentPosition.x;
                 float cy = currentPosition.y;
                 float thumbR = radius * 0.42f;
-                Bitmap baseSkin = loadCustomIconBitmap();
+                Bitmap baseSkin = getVisibleControlSkin();
                 if (baseSkin != null) {
                     drawSkinBitmap(canvas, baseSkin, cx - radius, cy - radius, cx + radius, cy + radius, 235);
                 } else {
@@ -1051,6 +1114,7 @@ public class ControlElement {
                     canvas.drawCircle(cx, cy, radius, paint);
                 }
                 Bitmap thumbSkin = loadCustomThumbBitmap();
+                if (thumbSkin == null) thumbSkin = loadBundledControlSkin("stick_bola.png");
                 if (thumbSkin != null) {
                     drawSkinBitmap(canvas, thumbSkin, dynamicThumbX - thumbR, dynamicThumbY - thumbR, dynamicThumbX + thumbR, dynamicThumbY + thumbR, 255);
                 } else {
@@ -1070,7 +1134,7 @@ public class ControlElement {
                 float innerRing = outer * 0.52f;
                 float thumbRadius = outer * 0.42f;
 
-                Bitmap baseSkin = loadCustomIconBitmap();
+                Bitmap baseSkin = getVisibleControlSkin();
                 if (baseSkin != null) {
                     drawSkinBitmap(canvas, baseSkin, cx - outer, cy - outer, cx + outer, cy + outer, active ? 255 : 225);
                 } else {
@@ -1081,6 +1145,7 @@ public class ControlElement {
                 float thumbstickY = getCurrentPosition().y;
 
                 Bitmap thumbSkin = loadCustomThumbBitmap();
+                if (thumbSkin == null) thumbSkin = loadBundledControlSkin("stick_bola.png");
                 if (thumbSkin != null) {
                     drawSkinBitmap(canvas, thumbSkin, thumbstickX - thumbRadius, thumbstickY - thumbRadius, thumbstickX + thumbRadius, thumbstickY + thumbRadius, currentPointerId != -1 ? 255 : 235);
                 } else {
@@ -1328,7 +1393,13 @@ public class ControlElement {
     }
 
     public boolean containsPoint(float x, float y) {
-        return getBoundingBox().contains((int)(x + 0.5f), (int)(y + 0.5f));
+        Rect bounds = getBoundingBox();
+        if (!bounds.contains((int)(x + 0.5f), (int)(y + 0.5f))) return false;
+        if (type == Type.BUTTON || type == Type.D_PAD) {
+            Bitmap skin = getVisibleControlSkin();
+            if (skin != null) return hitInsideBitmap(skin, bounds, x, y);
+        }
+        return true;
     }
 
     private boolean isKeepButtonPressedAfterMinTime() {
