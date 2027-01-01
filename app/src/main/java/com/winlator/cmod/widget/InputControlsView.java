@@ -654,7 +654,7 @@ public class InputControlsView extends View {
     @Override
     public boolean onTouchEvent(MotionEvent event) {
 
-        boolean hapticsEnabled = preferences.getBoolean("touchscreen_haptics_enabled", true);
+        boolean hapticsEnabled = false; // TEW2: disable vibration for all touch controls and sticks.
 
         // Do not let the auto-hide runnable hide controls while a finger is still down.
         // This fixes controls disappearing under load or while holding a stick/button.
