@@ -1,6 +1,8 @@
 package com.winlator.cmod;
 
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
 import android.widget.ImageView;
@@ -69,7 +71,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         bar.setBackground(bg);
 
         selectedLabel = new TextView(this);
-        selectedLabel.setText("MOVER: arrastra · TAMAÑO: − / +");
+        selectedLabel.setText("MOVER: arrastra · TAMAÑO: rueda ← / →");
         selectedLabel.setTextColor(Color.WHITE);
         selectedLabel.setTextSize(9);
         selectedLabel.setSingleLine(true);
@@ -78,16 +80,22 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         selectedLabel.setPadding(dp(5), 0, dp(5), 0);
         bar.addView(selectedLabel, new LinearLayout.LayoutParams(0, -1, 1f));
 
-        Button smaller = makeButton("−");
-        Button larger = makeButton("+");
+        SizeWheel sizeWheel = new SizeWheel(this);
+        LinearLayout.LayoutParams wheelLp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        wheelLp.leftMargin = dp(5);
+        bar.addView(sizeWheel, wheelLp);
         Button save = makeButton("GUARDAR");
-        bar.addView(smaller, new LinearLayout.LayoutParams(dp(25), dp(25)));
-        LinearLayout.LayoutParams largerLp = new LinearLayout.LayoutParams(dp(25), dp(25));
-        largerLp.leftMargin = dp(6);
-        bar.addView(larger, largerLp);
-        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(54), dp(25));
-        saveLp.leftMargin = dp(8);
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(dp(58), dp(27));
+        saveLp.leftMargin = dp(7);
         bar.addView(save, saveLp);
+        sizeWheel.setOnScaleChanged(scale -> {
+            com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
+            if (element == null) return;
+            element.setScale(scale);
+            controlsView.saveProfileNow();
+            controlsView.invalidate();
+            refreshSelection();
+        });
 
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(204), dp(36), Gravity.BOTTOM | Gravity.LEFT);
         barLp.leftMargin = dp(10);
@@ -150,8 +158,6 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
             controlsView.invalidate();
             refreshSelection();
         });
-        smaller.setOnClickListener(v -> resizeSelected(0.9f));
-        larger.setOnClickListener(v -> resizeSelected(1.1f));
         save.setOnClickListener(v -> {
             controlsView.saveProfileNow();
             if (profile != null && profile.isElementsLoaded()) profile.save();
@@ -159,6 +165,92 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
             finish();
         });
         refreshSelection();
+    }
+
+    private interface ScaleChangedListener { void onScaleChanged(float scale); }
+
+    /** Compact rotary size control: turn left to shrink and right to enlarge. */
+    private final class SizeWheel extends View {
+        private final Paint dialPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float currentScale = 1.0f;
+        private float lastAngle;
+        private boolean tracking;
+        private ScaleChangedListener listener;
+
+        SizeWheel(android.content.Context context) {
+            super(context);
+            setContentDescription("Rueda de tamaño: gira a la izquierda para reducir y a la derecha para ampliar");
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
+
+        void setOnScaleChanged(ScaleChangedListener listener) { this.listener = listener; }
+
+        private float angle(float x, float y) {
+            return (float)Math.toDegrees(Math.atan2(y - getHeight() / 2f, x - getWidth() / 2f));
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float radius = Math.min(cx, cy) - dp(3);
+            dialPaint.setStyle(Paint.Style.FILL);
+            dialPaint.setColor(0xFF321417);
+            canvas.drawCircle(cx, cy, radius, dialPaint);
+            dialPaint.setStyle(Paint.Style.STROKE);
+            dialPaint.setStrokeWidth(dp(2));
+            dialPaint.setColor(0xFFB78A4B);
+            canvas.drawCircle(cx, cy, radius, dialPaint);
+            float progress = (currentScale - 0.55f) / (3.0f - 0.55f);
+            for (int i = 0; i <= 10; i++) {
+                float a = (float)Math.toRadians(-135 + i * 27);
+                float inner = radius * 0.56f, outer = radius * 0.82f;
+                dialPaint.setStrokeWidth(dp(i % 5 == 0 ? 1.5f : 1f));
+                dialPaint.setColor(i / 10f <= progress ? 0xFFFFD28A : 0xFF777777);
+                canvas.drawLine(cx + (float)Math.cos(a) * inner, cy + (float)Math.sin(a) * inner,
+                        cx + (float)Math.cos(a) * outer, cy + (float)Math.sin(a) * outer, dialPaint);
+            }
+            float needle = (float)Math.toRadians(-135 + progress * 270f);
+            dialPaint.setStrokeWidth(dp(2));
+            dialPaint.setColor(Color.WHITE);
+            canvas.drawLine(cx, cy, cx + (float)Math.cos(needle) * radius * 0.52f,
+                    cy + (float)Math.sin(needle) * radius * 0.52f, dialPaint);
+            dialPaint.setStyle(Paint.Style.FILL);
+            dialPaint.setColor(0xFFE9C28B);
+            canvas.drawCircle(cx, cy, dp(2), dialPaint);
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            float x = event.getX(), y = event.getY();
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                tracking = true;
+                lastAngle = angle(x, y);
+                getParent().requestDisallowInterceptTouchEvent(true);
+                return true;
+            }
+            if (event.getAction() == MotionEvent.ACTION_MOVE && tracking) {
+                float next = angle(x, y);
+                float delta = next - lastAngle;
+                while (delta > 180f) delta -= 360f;
+                while (delta < -180f) delta += 360f;
+                // A full turn changes the control size smoothly without a tiny touch target.
+                currentScale = Math.max(0.55f, Math.min(3.0f, currentScale + delta / 180f * 0.65f));
+                lastAngle = next;
+                if (listener != null) listener.onScaleChanged(currentScale);
+                invalidate();
+                return true;
+            }
+            if ((event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) && tracking) {
+                tracking = false;
+                performClick();
+                return true;
+            }
+            return true;
+        }
+
+        @Override public boolean performClick() {
+            super.performClick();
+            return true;
+        }
     }
 
     private Button makeButton(String text) {
@@ -183,7 +275,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
             Toast.makeText(this, "Primero toca el control que quieres cambiar.", Toast.LENGTH_SHORT).show();
             return;
         }
-        float scale = Math.max(0.55f, Math.min(2.0f, element.getScale() * factor));
+        float scale = Math.max(0.55f, Math.min(3.0f, element.getScale() * factor));
         element.setScale(scale);
         controlsView.saveProfileNow();
         if (profile != null && profile.isElementsLoaded()) profile.save();
@@ -195,7 +287,7 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         if (selectedLabel == null || controlsView == null) return;
         com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
         selectedLabel.setText(element == null
-                ? "Selecciona y arrastra · tamaño − / +"
+                ? "Selecciona y arrastra · rueda ← / →"
                 : controlName(element) + " · " + Math.round(element.getScale() * 100) + "%");
     }
 
