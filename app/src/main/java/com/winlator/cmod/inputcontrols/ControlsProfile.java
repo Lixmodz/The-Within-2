@@ -109,7 +109,7 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
         return elementsLoaded;
     }
 
-    public void save() {
+    public synchronized void save() {
         File file = getProfileFile(context, id);
 
         try {
@@ -140,9 +140,25 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
             }
             if (controllersJSONArray.length() > 0) data.put("controllers", controllersJSONArray);
 
-            FileUtils.writeString(file, data.toString());
+            // Write through a temporary file so a fast sequence of editor saves cannot
+            // leave a truncated profile that reloads the default control layout.
+            File parent = file.getParentFile();
+            if (parent != null && !parent.isDirectory()) parent.mkdirs();
+            File temporary = new File(parent, file.getName() + ".tmp");
+            FileUtils.writeString(temporary, data.toString());
+            if (temporary.isFile() && temporary.length() > 0) {
+                if (file.exists() && !file.delete()) {
+                    FileUtils.writeString(file, data.toString());
+                    temporary.delete();
+                } else if (!temporary.renameTo(file)) {
+                    FileUtils.writeString(file, data.toString());
+                    temporary.delete();
+                }
+            }
         }
-        catch (JSONException e) {}
+        catch (JSONException e) {
+            android.util.Log.e("ControlsProfile", "Could not serialize control profile " + id, e);
+        }
     }
 
     public static File getProfileFile(Context context, int id) {
