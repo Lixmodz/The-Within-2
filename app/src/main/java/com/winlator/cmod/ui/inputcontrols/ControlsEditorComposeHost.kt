@@ -155,6 +155,7 @@ private fun Editor(
 ) {
     var selected by remember { mutableStateOf<ControlElement?>(null) }
     var colors by remember { mutableStateOf(false) }
+    var showTew2Settings by remember { mutableStateOf(false) }
     var localRevision by remember { mutableIntStateOf(0) }
     val history = remember(profile, canvas) { EditorHistory(profile, canvas) }
     val touchRevision: () -> Unit = {
@@ -206,27 +207,38 @@ private fun Editor(
             shadowElevation = 8.dp
         ) {
             Row(Modifier.width((LocalConfiguration.current.screenWidthDp - 16).coerceAtMost(if (onDone != null) 510 else 460).dp).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.DragIndicator, uiStr(R.string.ui_move_toolbar), Modifier.size(28.dp).pointerInput(screenWidth, screenHeight, toolbarWidth) {
-                    detectDragGestures { change, delta ->
-                        change.consume()
-                        val maxX = ((screenWidth - toolbarWidth) / 2).coerceAtLeast(0f)
-                        dragX = (dragX + delta.x).coerceIn(-maxX, maxX)
-                        dragY = (dragY + delta.y).coerceIn(0f, (screenHeight - 64.dp.toPx()).coerceAtLeast(0f))
+                if (onDone != null) {
+                    // TEW2 editor: keep only the gear in the floating toolbar.
+                    IconButton(onClick = {
+                        showTew2Settings = !showTew2Settings
+                        selected = if (showTew2Settings) canvas.selectedElement else null
+                        colors = false
+                    }) {
+                        Icon(Icons.Outlined.Settings, stringResource(R.string.settings), tint = Color(0xffbdbdbd))
                     }
-                })
-                Column(Modifier.width(80.dp).padding(horizontal = 4.dp)) {
-                    Text(stringResource(R.string.profile), style = MaterialTheme.typography.labelSmall)
-                    Text(profile.name, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                } else {
+                    Icon(Icons.Outlined.DragIndicator, uiStr(R.string.ui_move_toolbar), Modifier.size(28.dp).pointerInput(screenWidth, screenHeight, toolbarWidth) {
+                        detectDragGestures { change, delta ->
+                            change.consume()
+                            val maxX = ((screenWidth - toolbarWidth) / 2).coerceAtLeast(0f)
+                            dragX = (dragX + delta.x).coerceIn(-maxX, maxX)
+                            dragY = (dragY + delta.y).coerceIn(0f, (screenHeight - 64.dp.toPx()).coerceAtLeast(0f))
+                        }
+                    })
+                    Column(Modifier.width(80.dp).padding(horizontal = 4.dp)) {
+                        Text(stringResource(R.string.profile), style = MaterialTheme.typography.labelSmall)
+                        Text(profile.name, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    }
+                    IconButton(onClick = { history.begin(); canvas.addElement(); history.commit(); localRevision++ }) { Icon(Icons.Outlined.Add, stringResource(R.string.add)) }
+                    IconButton(onClick = { history.begin(); canvas.removeElement(); selected = null; history.commit(); localRevision++ }) { Icon(Icons.Outlined.Delete, stringResource(R.string.remove)) }
+                    IconButton(onClick = { history.duplicate(); localRevision++ }) { Icon(Icons.Outlined.ContentCopy, uiStr(R.string.duplicate)) }
+                    IconButton(onClick = { history.undo(); selected = null; localRevision++ }, enabled = history.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, uiStr(R.string.ui_undo)) }
+                    IconButton(onClick = { history.begin(); selected = canvas.selectedElement }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) }
+                    IconButton(onClick = { history.begin(); colors = true }) { Icon(Icons.Outlined.Palette, uiStr(R.string.ui_text_630932a2805e)) }
                 }
-                IconButton(onClick = { history.begin(); canvas.addElement(); history.commit(); localRevision++ }) { Icon(Icons.Outlined.Add, stringResource(R.string.add)) }
-                IconButton(onClick = { history.begin(); canvas.removeElement(); selected = null; history.commit(); localRevision++ }) { Icon(Icons.Outlined.Delete, stringResource(R.string.remove)) }
-                IconButton(onClick = { history.duplicate(); localRevision++ }) { Icon(Icons.Outlined.ContentCopy, uiStr(R.string.duplicate)) }
-                IconButton(onClick = { history.undo(); selected = null; localRevision++ }, enabled = history.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, uiStr(R.string.ui_undo)) }
-                IconButton(onClick = { history.begin(); selected = canvas.selectedElement }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) }
-                IconButton(onClick = { history.begin(); colors = true }) { Icon(Icons.Outlined.Palette, uiStr(R.string.ui_text_630932a2805e)) }
                 if (onDone != null) {
                     IconButton(onClick = { canvas.saveProfileNow(); onDone() }) {
-                        Icon(Icons.Outlined.Check, uiStr(R.string.save), tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Outlined.Check, uiStr(R.string.save), tint = Color(0xffbdbdbd))
                     }
                 }
             }
@@ -239,13 +251,53 @@ private fun Editor(
             }
         }
         selected?.let { element ->
-            // The canvas remains interactive while the settings panel is open.
+            // The TEW2 gear opens a compact square panel with only size and opacity.
             key(element, revision) {
-                EditorPanel(stringResource(R.string.settings), { canvas.saveProfileNow(); selected = null }, if (element.x > canvas.maxWidth / 2) Alignment.CenterStart else Alignment.CenterEnd) {
-                    val stateRevision = localRevision
-                    ElementFields(element, profile, canvas, callbacks, stateRevision, touchRevision)
+                if (onDone != null && showTew2Settings) {
+                    Tew2ElementPanel(
+                        element = element,
+                        onSave = { canvas.saveProfileNow(); showTew2Settings = false; selected = null },
+                        alignment = if (element.x > canvas.maxWidth / 2) Alignment.CenterStart else Alignment.CenterEnd
+                    )
+                } else if (onDone == null) {
+                    EditorPanel(stringResource(R.string.settings), { canvas.saveProfileNow(); selected = null }, if (element.x > canvas.maxWidth / 2) Alignment.CenterStart else Alignment.CenterEnd) {
+                        val stateRevision = localRevision
+                        ElementFields(element, profile, canvas, callbacks, stateRevision, touchRevision)
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.Tew2ElementPanel(
+    element: ControlElement,
+    onSave: () -> Unit,
+    alignment: Alignment
+) {
+    Surface(
+        modifier = Modifier.align(alignment).padding(8.dp).width(250.dp).heightIn(min = 190.dp, max = 220.dp),
+        shape = RoundedCornerShape(4.dp),
+        color = Color(0xff29292d),
+        tonalElevation = 0.dp,
+        shadowElevation = 10.dp
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onSave) {
+                    Icon(Icons.Outlined.Check, contentDescription = "Guardar", tint = Color(0xffc7c7c7))
+                }
+            }
+            Percent("Tamaño", element.scale, 1,
+                { element.scale = it }, { /* persisted by the checkmark */ },
+                0.5f..2.5f)
+            Percent("Opacidad", element.opacity, 1,
+                { element.opacity = it }, { /* persisted by the checkmark */ },
+                0f..1f)
         }
     }
 }
@@ -346,11 +398,11 @@ private fun Percent(label: String, value: Float, step: Int, onChange: (Float) ->
             },
             onValueChangeFinished = onFinished,
             colors = SliderDefaults.colors(
-                thumbColor = Color(0xfff0d7d0),
-                activeTrackColor = Color(0xffb72b3d),
-                inactiveTrackColor = Color(0xff51343a),
-                activeTickColor = Color(0xffffc6c6),
-                inactiveTickColor = Color(0xff51343a)
+                thumbColor = Color(0xffd0d0d0),
+                activeTrackColor = Color(0xff858585),
+                inactiveTrackColor = Color(0xff484848),
+                activeTickColor = Color(0xffe0e0e0),
+                inactiveTickColor = Color(0xff484848)
             )
         )
     }
