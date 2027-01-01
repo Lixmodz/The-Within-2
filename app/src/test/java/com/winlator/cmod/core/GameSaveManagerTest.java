@@ -42,6 +42,11 @@ public class GameSaveManagerTest {
         GameSaveManager.BackupResult backup = GameSaveManager.backup(reloaded, true);
         assertTrue(backup.error, backup.ok);
         assertEquals(1, backup.fileCount);
+        // Exported TEW2 archives use the same root folder layout as Ludashi:
+        // .ludashi-save-folder/<save files and folders>.
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(backup.path)) {
+            assertNotNull(zip.getEntry(".ludashi-save-folder/slot1.sav"));
+        }
         assertTrue(save.delete());
         assertTrue(GameSaveManager.restoreLatest(reloaded).ok);
         assertArrayEquals(contents, Files.readAllBytes(save.toPath()));
