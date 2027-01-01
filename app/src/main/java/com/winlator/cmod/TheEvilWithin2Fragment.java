@@ -367,14 +367,16 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.LinearLayout panel = new android.widget.LinearLayout(requireContext());
             panel.setOrientation(android.widget.LinearLayout.VERTICAL);
             panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-            panel.setPadding(dp(18), dp(18), dp(18), dp(20));
+            panel.setPadding(dp(26), dp(20), dp(26), dp(22));
             // Reuse the exact launcher artwork as the configuration window background.
             panel.setBackgroundColor(0x00000000);
 
             TextView title = new TextView(requireContext());
             title.setText("CONFIGURACIÓN");
             title.setTextColor(android.graphics.Color.WHITE);
-            title.setTextSize(22);
+            title.setTextSize(21);
+            title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            title.setShadowLayer(dp(2), 0, dp(1), 0x99000000);
             title.setGravity(android.view.Gravity.CENTER);
             title.setPadding(0, 0, 0, dp(14));
             panel.addView(title, new android.widget.LinearLayout.LayoutParams(-1, -2));
@@ -401,7 +403,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.LinearLayout rowTwo = new android.widget.LinearLayout(requireContext());
             rowTwo.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             android.widget.LinearLayout.LayoutParams rowLp =
-                    new android.widget.LinearLayout.LayoutParams(-1, dp(62));
+                    new android.widget.LinearLayout.LayoutParams(-1, dp(56));
             rowLp.topMargin = dp(10);
             panel.addView(rowOne, rowLp);
             android.widget.LinearLayout.LayoutParams rowTwoLp =
@@ -467,7 +469,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.widget.Button exportSave = makeArtworkButton("EXPORTAR PARTIDA", "bt_exportar_partida.png");
             android.widget.Button importSave = makeArtworkButton("IMPORTAR PARTIDA", "bt_importar_partida.png");
             android.widget.LinearLayout.LayoutParams saveActionLp =
-                    new android.widget.LinearLayout.LayoutParams(0, dp(42), 1f);
+                    new android.widget.LinearLayout.LayoutParams(0, dp(48), 1f);
             saveActionLp.topMargin = dp(10);
             saveActions.addView(exportSave, saveActionLp);
             android.widget.LinearLayout.LayoutParams importActionLp =
@@ -475,7 +477,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             importActionLp.leftMargin = dp(8);
             importActionLp.topMargin = dp(10);
             saveActions.addView(importSave, importActionLp);
-            panel.addView(saveActions, new android.widget.LinearLayout.LayoutParams(-1, dp(62)));
+            panel.addView(saveActions, new android.widget.LinearLayout.LayoutParams(-1, dp(60)));
             exportSave.setOnClickListener(v -> {
                 activeSaveShortcut = createSaveShortcut(container);
                 if (activeSaveShortcut == null) return;
@@ -499,10 +501,11 @@ public final class TheEvilWithin2Fragment extends Fragment {
             FrameLayout settingsRoot = new FrameLayout(requireContext());
             ImageView settingsBackground = new ImageView(requireContext());
             settingsBackground.setImageDrawable(loadArtwork("cf_fondo.png"));
-            settingsBackground.setScaleType(ImageView.ScaleType.FIT_XY);
+            settingsBackground.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            settingsRoot.setBackgroundColor(android.graphics.Color.BLACK);
             settingsRoot.addView(settingsBackground, new FrameLayout.LayoutParams(-1, -1));
             View settingsShade = new View(requireContext());
-            settingsShade.setBackgroundColor(0x1606090D);
+            settingsShade.setBackgroundColor(0x0806090D);
             settingsRoot.addView(settingsShade, new FrameLayout.LayoutParams(-1, -1));
             settingsRoot.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
 
@@ -515,8 +518,9 @@ public final class TheEvilWithin2Fragment extends Fragment {
                     settings.getWindow().setBackgroundDrawable(
                             new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
                     settings.getWindow().getDecorView().setBackgroundColor(android.graphics.Color.TRANSPARENT);
-                    int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
-                    int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.78f);
+                    settings.getWindow().getDecorView().setPadding(0, 0, 0, 0);
+                    int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.97f);
+                    int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.90f);
                     settings.getWindow().setLayout(width, height);
                 }
             });
@@ -616,8 +620,9 @@ public final class TheEvilWithin2Fragment extends Fragment {
             });
             settings.show();
             if (settings.getWindow() != null) {
-                int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
-                int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.78f);
+                settings.getWindow().getDecorView().setPadding(0, 0, 0, 0);
+                int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.97f);
+                int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.90f);
                 settings.getWindow().setLayout(width, height);
             }
         });
