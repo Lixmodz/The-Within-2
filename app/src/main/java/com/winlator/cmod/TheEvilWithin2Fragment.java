@@ -41,6 +41,8 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
@@ -54,9 +56,18 @@ public final class TheEvilWithin2Fragment extends Fragment {
     private ImageView gameArtwork;
     private Button play;
     private File gameExe;
+    private ActivityResultLauncher<String> saveExportPicker;
+    private ActivityResultLauncher<String[]> saveImportPicker;
+    private com.winlator.cmod.container.Shortcut activeSaveShortcut;
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        saveExportPicker = registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
+            if (uri != null) exportGameSave(uri);
+        });
+        saveImportPicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+            if (uri != null) importGameSave(uri);
+        });
         folderPicker = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
             if (uri == null) return;
             requireContext().getContentResolver().takePersistableUriPermission(uri,
@@ -444,6 +455,34 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 startActivity(editorIntent);
             });
 
+            android.widget.LinearLayout saveActions = new android.widget.LinearLayout(requireContext());
+            saveActions.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            saveActions.setGravity(android.view.Gravity.CENTER);
+            android.widget.Button exportSave = makeButton("EXPORTAR PARTIDA");
+            android.widget.Button importSave = makeButton("IMPORTAR PARTIDA");
+            exportSave.setTextSize(10);
+            importSave.setTextSize(10);
+            android.widget.LinearLayout.LayoutParams saveActionLp =
+                    new android.widget.LinearLayout.LayoutParams(0, dp(42), 1f);
+            saveActionLp.topMargin = dp(10);
+            saveActions.addView(exportSave, saveActionLp);
+            android.widget.LinearLayout.LayoutParams importActionLp =
+                    new android.widget.LinearLayout.LayoutParams(0, dp(42), 1f);
+            importActionLp.leftMargin = dp(8);
+            importActionLp.topMargin = dp(10);
+            saveActions.addView(importSave, importActionLp);
+            panel.addView(saveActions, new android.widget.LinearLayout.LayoutParams(-1, dp(52)));
+            exportSave.setOnClickListener(v -> {
+                activeSaveShortcut = createSaveShortcut(container);
+                if (activeSaveShortcut == null) return;
+                saveExportPicker.launch("The-Evil-Within-2-save.zip");
+            });
+            importSave.setOnClickListener(v -> {
+                activeSaveShortcut = createSaveShortcut(container);
+                if (activeSaveShortcut == null) return;
+                saveImportPicker.launch(new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
+            });
+
             android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
             scroll.setFillViewport(false);
             scroll.setClipToPadding(false);
@@ -565,7 +604,94 @@ public final class TheEvilWithin2Fragment extends Fragment {
         });
     }
 
-        private void showBetaRendererDialog(android.content.SharedPreferences prefs) {
+        private com.winlator.cmod.container.Shortcut createSaveShortcut(Container container) {
+        try {
+            File desktop = container.getDesktopDir();
+            if (!desktop.isDirectory() && !desktop.mkdirs()) throw new java.io.IOException("No se pudo acceder al contenedor");
+            File shortcutFile = new File(desktop, "The Evil Within 2.desktop");
+            if (!shortcutFile.isFile()) {
+                String content = "[Desktop Entry]\\nName=The Evil Within 2\\nExec=wine \\"F:\\\\TEW2.exe\\"\\nType=Application\\nStartupWMClass=EvilWithin2\\n\\n[Extra Data]\\nhideCursor=1\\ndisableMouse=1\\nsimTouchScreen=1\\n";
+                try (FileOutputStream output = new FileOutputStream(shortcutFile)) {
+                    output.write(content.getBytes(StandardCharsets.UTF_8));
+                }
+                FileUtils.chmod(shortcutFile, 0755);
+            }
+            com.winlator.cmod.container.Shortcut shortcut = new com.winlator.cmod.container.Shortcut(container, shortcutFile);
+            String saveFolder = "Users/" + com.winlator.cmod.xenvironment.ImageFs.USER
+                    + "/Saved Games/TangoGameworks/The Evil Within 2/base/savegame";
+            com.winlator.cmod.core.GameSaveManager.setLocations(shortcut, saveFolder, "");
+            return shortcut;
+        } catch (Exception error) {
+            Toast.makeText(requireContext(), "No se pudo preparar la carpeta de partidas: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            return null;
+        }
+    }
+
+    private void exportGameSave(Uri destination) {
+        final com.winlator.cmod.container.Shortcut shortcut = activeSaveShortcut;
+        if (shortcut == null) return;
+        Toast.makeText(requireContext(), "Preparando exportación…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            com.winlator.cmod.core.GameSaveManager.BackupResult backup =
+                    com.winlator.cmod.core.GameSaveManager.backup(shortcut, false);
+            String error = backup.error;
+            boolean copied = false;
+            if (backup.ok && backup.path != null) {
+                try (FileInputStream input = new FileInputStream(backup.path);
+                     OutputStream output = requireContext().getContentResolver().openOutputStream(destination, "wt")) {
+                    if (output == null) throw new java.io.IOException("No se pudo abrir el archivo de destino");
+                    byte[] buffer = new byte[64 * 1024];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                    output.flush();
+                    copied = true;
+                } catch (Exception e) { error = e.getMessage(); }
+            }
+            final boolean success = copied;
+            final String message = success ? "Partida exportada correctamente." :
+                    "No se pudo exportar la partida: " + (error == null ? "no se encontraron archivos de guardado" : error);
+            if (isAdded()) requireActivity().runOnUiThread(() ->
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show());
+        }).start();
+    }
+
+    private void importGameSave(Uri source) {
+        final com.winlator.cmod.container.Shortcut shortcut = activeSaveShortcut;
+        if (shortcut == null) return;
+        Toast.makeText(requireContext(), "Importando partida…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            File archive = new File(requireContext().getCacheDir(), "tew2-import-" + System.currentTimeMillis() + ".zip");
+            String error = null;
+            boolean success = false;
+            int restored = 0;
+            try (InputStream input = requireContext().getContentResolver().openInputStream(source);
+                 FileOutputStream output = new FileOutputStream(archive)) {
+                if (input == null) throw new java.io.IOException("No se pudo leer el ZIP seleccionado");
+                byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+            } catch (Exception e) { error = e.getMessage(); }
+
+            if (error == null) {
+                // Preserve the current progress before replacing any save files.
+                com.winlator.cmod.core.GameSaveManager.backup(shortcut, false);
+                com.winlator.cmod.core.GameSaveManager.RestoreResult result =
+                        com.winlator.cmod.core.GameSaveManager.restoreArchiveToCustomFolder(shortcut, archive);
+                success = result.ok;
+                restored = result.fileCount;
+                error = result.error;
+            }
+            archive.delete();
+            final boolean done = success;
+            final int count = restored;
+            final String message = done ? "Partida importada. Archivos restaurados: " + count :
+                    "No se pudo importar la partida: " + (error == null ? "archivo ZIP inválido" : error);
+            if (isAdded()) requireActivity().runOnUiThread(() ->
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show());
+        }).start();
+    }
+
+    private void showBetaRendererDialog(android.content.SharedPreferences prefs) {
         String[] labels = {"X1", "PFx2"};
         String[] values = {"x1", "pfx2"};
         String saved = prefs.getString("tew2_beta_renderer", "x1");
