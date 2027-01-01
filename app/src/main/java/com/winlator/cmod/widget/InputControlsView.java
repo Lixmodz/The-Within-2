@@ -629,6 +629,27 @@ public class InputControlsView extends View {
         }
     }
 
+    /** Use a mouse/trackpad scroll wheel to move the selected control vertically in the editor. */
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        if (editMode && event.getAction() == MotionEvent.ACTION_SCROLL &&
+                selectedElement != null && profile != null) {
+            float wheel = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
+            if (Math.abs(wheel) > 0.01f) {
+                if (onEditStartListener != null) onEditStartListener.run();
+                int step = Math.max(snappingSize, Math.round(snappingSize * 2.0f));
+                int nextY = selectedElement.getY() - Math.round(wheel * step);
+                nextY = Math.max(0, Math.min(getMaxHeight(), nextY));
+                selectedElement.setY(nextY);
+                saveProfileNow();
+                invalidate();
+                if (onEditEndListener != null) onEditEndListener.run();
+                return true;
+            }
+        }
+        return super.onGenericMotionEvent(event);
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
 
