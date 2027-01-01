@@ -848,6 +848,7 @@ public class ControlElement {
             case GAMEPAD_BUTTON_R1: file = "pegar.png"; break;
             case GAMEPAD_BUTTON_L1: file = "agacharse.png"; break;
             case GAMEPAD_BUTTON_L3: file = "correr.png"; break;
+            case GAMEPAD_BUTTON_R3: file = "agacharse.png"; break;
             case GAMEPAD_BUTTON_SELECT: file = "mapa.png"; break;
             default: return false;
         }
