@@ -257,7 +257,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
         File desktop = container.getDesktopDir();
         if (!desktop.exists()) desktop.mkdirs();
         File shortcutFile = new File(desktop, "The Evil Within 2.desktop");
-        String content = "[Desktop Entry]\nName=The Evil Within 2\nExec=wine \"" + windowsPath + "\"\nType=Application\nStartupWMClass=EvilWithin2\n\n[Extra Data]\nhideCursor=1\nsimTouchScreen=1\n";
+        String content = "[Desktop Entry]\nName=The Evil Within 2\nExec=wine \"" + windowsPath + "\"\nType=Application\nStartupWMClass=EvilWithin2\n\n[Extra Data]\nhideCursor=1\ndisableMouse=1\nsimTouchScreen=1\n";
         try (FileOutputStream output = new FileOutputStream(shortcutFile)) {
             output.write(content.getBytes(StandardCharsets.UTF_8));
             FileUtils.chmod(shortcutFile, 0755);
