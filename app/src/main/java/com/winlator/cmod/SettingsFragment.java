@@ -190,6 +190,38 @@ public class SettingsFragment extends Fragment {
             betaParams.topMargin = 16;
             panel.addView(betaButton, betaParams);
 
+            android.widget.Switch thermalSwitch = new android.widget.Switch(context);
+            thermalSwitch.setText("Protección térmica");
+            thermalSwitch.setTextColor(android.graphics.Color.WHITE);
+            thermalSwitch.setTextSize(17);
+            thermalSwitch.setPadding(0, 18, 0, 4);
+            thermalSwitch.setChecked(preferences.getBoolean("tew2_thermal_protection", true));
+            panel.addView(thermalSwitch, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView thermalDescription = new TextView(context);
+            thermalDescription.setText("Reduce el impulso de rendimiento cuando Android detecta temperatura elevada.");
+            thermalDescription.setTextColor(0xFFAAAAAA);
+            thermalDescription.setTextSize(13);
+            panel.addView(thermalDescription);
+
+            android.widget.Switch adpfSwitch = new android.widget.Switch(context);
+            adpfSwitch.setText("ADPF (sugerencias de rendimiento de Android)");
+            adpfSwitch.setTextColor(android.graphics.Color.WHITE);
+            adpfSwitch.setTextSize(17);
+            adpfSwitch.setPadding(0, 18, 0, 4);
+            adpfSwitch.setChecked(preferences.getBoolean("tew2_adpf_enabled", true));
+            panel.addView(adpfSwitch, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView adpfDescription = new TextView(context);
+            adpfDescription.setText("Android ajusta el rendimiento de la CPU según la carga del juego.");
+            adpfDescription.setTextColor(0xFFAAAAAA);
+            adpfDescription.setTextSize(13);
+            panel.addView(adpfDescription);
+            thermalSwitch.setOnCheckedChangeListener((button, checked) ->
+                    preferences.edit().putBoolean("tew2_thermal_protection", checked).apply());
+            adpfSwitch.setOnCheckedChangeListener((button, checked) ->
+                    preferences.edit().putBoolean("tew2_adpf_enabled", checked).apply());
+
             driverButton.setOnClickListener(v -> {
                 Context appContext = requireContext();
                 AdrenotoolsManager driverManager = new AdrenotoolsManager(appContext);
