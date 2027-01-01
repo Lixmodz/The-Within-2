@@ -296,7 +296,13 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         return button;
     }
 
-    @Override protected void onPause() {\n        if (controlsView != null) controlsView.saveProfileNow();\n        if (profile != null && profile.isElementsLoaded()) profile.save();\n        super.onPause();\n    }\n\n    private void resizeSelected(float factor) {
+    @Override protected void onPause() {
+        if (controlsView != null) controlsView.saveProfileNow();
+        if (profile != null && profile.isElementsLoaded()) profile.save();
+        super.onPause();
+    }
+
+    private void resizeSelected(float factor) {
         if (controlsView == null) return;
         com.winlator.cmod.inputcontrols.ControlElement element = controlsView.getSelectedElement();
         if (element == null) {
