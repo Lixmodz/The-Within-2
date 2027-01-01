@@ -474,7 +474,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
                 String[] choices = {"1280x720", "1680x720", "1260x540"};
                 String current = prefs.getString("tew2_resolution", "1280x720");
                 int selected = java.util.Arrays.asList(choices).indexOf(current);
-                new android.app.AlertDialog.Builder(requireContext())
+                android.app.AlertDialog resolutionDialog = new android.app.AlertDialog.Builder(requireContext())
                         .setTitle("Resolución")
                         .setSingleChoiceItems(choices, Math.max(0, selected), (dialog, which) -> {
                             String chosen = choices[which];
@@ -487,7 +487,22 @@ public final class TheEvilWithin2Fragment extends Fragment {
                                     Toast.LENGTH_LONG).show();
                         })
                         .setNegativeButton("Cerrar", null)
-                        .show();
+                        .create();
+                resolutionDialog.setOnShowListener(ignored -> {
+                    if (resolutionDialog.getWindow() != null) {
+                        resolutionDialog.getWindow().setBackgroundDrawable(loadArtwork("ft_fondo.jpg"));
+                        resolutionDialog.getWindow().setLayout(
+                                (int)(getResources().getDisplayMetrics().widthPixels * 0.78f),
+                                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                    }
+                });
+                resolutionDialog.show();
+                if (resolutionDialog.getWindow() != null) {
+                    resolutionDialog.getWindow().setBackgroundDrawable(loadArtwork("ft_fondo.jpg"));
+                    resolutionDialog.getWindow().setLayout(
+                            (int)(getResources().getDisplayMetrics().widthPixels * 0.78f),
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                }
             });
 
             android.widget.LinearLayout saveActions = new android.widget.LinearLayout(requireContext());
