@@ -727,36 +727,74 @@ public final class TheEvilWithin2Fragment extends Fragment {
         return button;
     }
 
+    /** Button whose touchable area follows the non-transparent silhouette of its PNG. */
+    private static final class PngShapeButton extends Button {
+        private android.graphics.Bitmap hitMask;
+        private boolean trackingInside;
+
+        PngShapeButton(android.content.Context context) { super(context); }
+
+        void setHitMask(android.graphics.Bitmap bitmap) { hitMask = bitmap; }
+
+        private boolean isOnArtwork(float x, float y) {
+            if (hitMask == null || getWidth() <= 0 || getHeight() <= 0) return true;
+            int px = Math.max(0, Math.min(hitMask.getWidth() - 1,
+                    (int)(x * hitMask.getWidth() / getWidth())));
+            int py = Math.max(0, Math.min(hitMask.getHeight() - 1,
+                    (int)(y * hitMask.getHeight() / getHeight())));
+            return android.graphics.Color.alpha(hitMask.getPixel(px, py)) >= 96;
+        }
+
+        @Override public boolean onTouchEvent(android.view.MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == android.view.MotionEvent.ACTION_DOWN) {
+                trackingInside = isOnArtwork(event.getX(), event.getY());
+                if (!trackingInside) return false;
+                return super.onTouchEvent(event);
+            }
+            if (!trackingInside) return false;
+            if ((action == android.view.MotionEvent.ACTION_MOVE ||
+                    action == android.view.MotionEvent.ACTION_UP) &&
+                    !isOnArtwork(event.getX(), event.getY())) {
+                trackingInside = false;
+                android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
+                cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                super.onTouchEvent(cancel);
+                cancel.recycle();
+                return true;
+            }
+            boolean handled = super.onTouchEvent(event);
+            if (action == android.view.MotionEvent.ACTION_UP ||
+                    action == android.view.MotionEvent.ACTION_CANCEL) trackingInside = false;
+            return handled;
+        }
+    }
+
     private Button makeArtworkButton(String fallbackText, String assetName) {
-        Button button = new Button(requireContext());
+        PngShapeButton button = new PngShapeButton(requireContext());
         button.setText(fallbackText);
         button.setTextColor(0xFFFFFFFF);
         button.setTextSize(13);
         button.setAllCaps(false);
-        Drawable artwork = loadButtonArtwork(assetName);
+        android.graphics.Bitmap artwork = loadButtonArtwork(assetName);
         if (artwork != null) {
             button.setText("");
-            button.setBackground(artwork);
+            button.setBackground(new BitmapDrawable(getResources(), artwork));
+            button.setHitMask(artwork);
             button.setPadding(0, 0, 0, 0);
-            // Clip the artwork to a capsule silhouette (pill button).
-            button.setOutlineProvider(new ViewOutlineProvider() {
-                @Override public void getOutline(View view, Outline outline) {
-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
-                            view.getHeight() / 2.0f);
-                }
-            });
-            button.setClipToOutline(true);
+            // Do not apply a rounded-rectangle outline: the PNG alpha channel is the hitbox.
+            button.setClipToOutline(false);
         } else {
             button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8E171B));
         }
         return button;
     }
 
-    @Nullable private Drawable loadButtonArtwork(String assetName) {
+    @Nullable private android.graphics.Bitmap loadButtonArtwork(String assetName) {
         try (InputStream input = requireContext().getAssets().open("app_image/" + assetName)) {
             android.graphics.Bitmap source = BitmapFactory.decodeStream(input);
             if (source == null) return null;
-            // Trim the unused outer edge of the button artwork so the metal panel fills its view.
+            // Crop the same transparent border used by the displayed artwork and hit mask.
             int cropX = Math.max(1, Math.round(source.getWidth() * 0.035f));
             int cropY = Math.max(1, Math.round(source.getHeight() * 0.025f));
             int width = source.getWidth() - (cropX * 2);
@@ -764,7 +802,7 @@ public final class TheEvilWithin2Fragment extends Fragment {
             android.graphics.Bitmap cropped = android.graphics.Bitmap.createBitmap(
                     source, cropX, cropY, width, height);
             if (cropped != source) source.recycle();
-            return new BitmapDrawable(getResources(), cropped);
+            return cropped;
         } catch (Exception ignored) {
             return null;
         }
