@@ -139,19 +139,13 @@ public final class TheEvilWithin2ControlsEditorActivity extends AppCompatActivit
         controlsView.setOnEditSelectionChangedListener(this::refreshSelection);
         controlsView.post(() -> {
             profile.loadElements(controlsView);
-            // Keep the four face buttons circular in the TEW2 touch layout.
-            for (com.winlator.cmod.inputcontrols.ControlElement element : profile.getElements()) {
-                com.winlator.cmod.inputcontrols.Binding binding = element.getBindingAt(0);
-                if (binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_A ||
-                    binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_B ||
-                    binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_X ||
-                    binding == com.winlator.cmod.inputcontrols.Binding.GAMEPAD_BUTTON_Y) {
-                    element.setShape(com.winlator.cmod.inputcontrols.ControlElement.Shape.CIRCLE);
-                }
-            }
+            // Keep the PNG artwork's own silhouette and aspect ratio; never force
+            // a generic circle/rectangle shape onto the supplied control images.
             controlsView.setProfile(profile);
             controlsView.setShowTouchscreenControls(true);
-            // Persist only after the profile has been loaded into the real editor view.
+            // The profile is now fully loaded against the laid-out editor view.
+            // Save the loaded element list immediately so the first edit is durable.
+            if (profile.isElementsLoaded()) profile.save();
             controlsView.saveProfileNow();
             controlsView.invalidate();
             refreshSelection();
